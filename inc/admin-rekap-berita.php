@@ -998,7 +998,42 @@ function mtsn1_render_admin_rekap_berita_page() {
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 12mm 14mm 14mm 14mm;
+                margin-top: 12mm;
+                margin-bottom: 16mm;
+                margin-left: 14mm;
+                margin-right: 14mm;
+
+                /* Running Footer di Setiap Lembar Halaman Cetak (Sisi Kiri) */
+                @bottom-left {
+                    content: "Rekapitulasi Publikasi Humas MTsN 1 Blitar \2022  <?php echo esc_js( $data['period_short'] ); ?>";
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+                    font-size: 8pt;
+                    font-weight: 700;
+                    color: #334155;
+                    border-top: 1.5px solid #047857;
+                    padding-top: 3mm;
+                    vertical-align: top;
+                }
+
+                /* Garis Penyambung Footer Tengah */
+                @bottom-center {
+                    content: "";
+                    border-top: 1.5px solid #047857;
+                    padding-top: 3mm;
+                    vertical-align: top;
+                }
+
+                /* Nomor Halaman Otomatis di Setiap Lembar Halaman Cetak (Sisi Kanan) */
+                @bottom-right {
+                    content: "Halaman " counter(page) " dari " counter(pages);
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+                    font-size: 8pt;
+                    font-weight: 700;
+                    color: #64748b;
+                    border-top: 1.5px solid #047857;
+                    padding-top: 3mm;
+                    vertical-align: top;
+                }
             }
             html, body {
                 background: #ffffff !important;
@@ -1109,6 +1144,12 @@ function mtsn1_render_admin_rekap_berita_page() {
             .mtsn1-card-head {
                 margin-bottom: 8px !important;
                 padding-bottom: 6px !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+            .mtsn1-page-break-detail {
+                break-before: page !important;
+                page-break-before: always !important;
             }
             .mtsn1-card-title { font-size: 10pt !important; }
             .mtsn1-chart-box { height: auto !important; }
@@ -1495,7 +1536,7 @@ function mtsn1_render_admin_rekap_berita_page() {
         </div>
 
         <!-- TABEL 2: DAFTAR RINCIAN BERITA -->
-        <div class="mtsn1-card" id="mtsn1-detail-card">
+        <div class="mtsn1-card <?php echo ( count( $data['summary_table'] ) >= 6 ) ? 'mtsn1-page-break-detail' : ''; ?>" id="mtsn1-detail-card">
             <div class="mtsn1-card-head">
                 <h2 class="mtsn1-card-title">
                     <span class="dot" style="background:#059669;"></span>
@@ -1585,10 +1626,6 @@ function mtsn1_render_admin_rekap_berita_page() {
                     <div class="print-ttd-name" id="printTtdHumasNama">Tim Humas MTsN 1 Blitar</div>
                     <div class="print-ttd-nip" id="printTtdHumasNip"></div>
                 </div>
-            </div>
-            <div class="print-footer-note">
-                <span>Dokumen Rekapitulasi Publikasi Resmi &mdash; Website MTsN 1 Blitar (mtsn1blitar.sch.id)</span>
-                <span>Periode: <?php echo esc_html( $data['period_short'] ); ?></span>
             </div>
         </div>
 
