@@ -1244,8 +1244,8 @@ function mtsn1_render_admin_rekap_berita_page() {
             .mtsn1-chart-print-img { display: block !important; max-height: 210px !important; object-fit: contain !important; margin: 0 auto !important; }
 
             .mtsn1-table { font-size: 8.5pt !important; }
-            .mtsn1-table th { padding: 5px 6px !important; font-size: 7.5pt !important; border: 1px solid #94a3b8 !important; background: #ecfdf5 !important; color: #064e3b !important; }
-            .mtsn1-table td { padding: 5px 6px !important; border: 1px solid #cbd5e1 !important; }
+            .mtsn1-table th { padding: 4.5px 6px !important; font-size: 7.5pt !important; border: 1px solid #94a3b8 !important; background: #ecfdf5 !important; color: #064e3b !important; }
+            .mtsn1-table td { padding: 4px 6px !important; border: 1px solid #cbd5e1 !important; }
             .mtsn1-table thead { display: table-header-group; }
             .mtsn1-table tr { break-inside: avoid; page-break-inside: avoid; }
             .mtsn1-table a { color: #0f172a !important; text-decoration: none !important; }
@@ -1261,9 +1261,22 @@ function mtsn1_render_admin_rekap_berita_page() {
                 display: none !important;
             }
 
-            /* Blok Tanda Tangan Resmi */
+            /* Blok Penutup & Tanda Tangan Resmi (Menyatu Utuh - TTD Tidak Pernah Sendirian di Halaman Baru) */
+            #mtsn1-ttd-block {
+                margin-top: 14px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .print-closing-text {
+                font-size: 9pt !important;
+                line-height: 1.55 !important;
+                color: #1e293b !important;
+                text-align: justify !important;
+                margin: 0 0 14px 0 !important;
+                text-indent: 24px !important;
+            }
             .print-ttd-block {
-                margin-top: 22px;
+                margin-top: 6px;
                 display: grid !important;
                 grid-template-columns: 1fr 1fr;
                 gap: 30px;
@@ -1277,7 +1290,7 @@ function mtsn1_render_admin_rekap_berita_page() {
                 line-height: 1.4;
             }
             .print-ttd-space {
-                height: 58px;
+                height: 54px;
             }
             .print-ttd-name {
                 font-weight: 800;
@@ -1286,15 +1299,6 @@ function mtsn1_render_admin_rekap_berita_page() {
             .print-ttd-nip {
                 font-size: 8.5pt;
                 color: #334155;
-            }
-            .print-footer-note {
-                margin-top: 16px;
-                padding-top: 6px;
-                border-top: 1px solid #cbd5e1;
-                font-size: 7.5pt;
-                color: #64748b;
-                display: flex !important;
-                justify-content: space-between;
             }
         }
     </style>
@@ -1696,8 +1700,16 @@ function mtsn1_render_admin_rekap_berita_page() {
             <?php endif; ?>
         </div>
 
-        <!-- BLOK TANDA TANGAN RESMI (Tampil Saat Cetak A4) -->
+        <!-- BLOK PENUTUP & TANDA TANGAN RESMI (Menyatu Utuh Saat Cetak A4) -->
         <div class="mtsn1-print-only" id="mtsn1-ttd-block">
+            <p class="print-closing-text">
+                Demikian laporan rekapitulasi publikasi <strong><?php echo esc_html( strtolower( $data['ptype_label'] ) ); ?></strong>
+                Madrasah Tsanawiyah Negeri 1 Blitar periode <strong><?php echo esc_html( $data['period_short'] ); ?></strong>
+                dengan total <strong><?php echo esc_html( number_format_i18n( $data['total_posts'] ) ); ?> publikasi</strong>
+                dan akumulasi <strong><?php echo esc_html( number_format_i18n( $data['total_views'] ) ); ?> pembaca</strong>
+                ini disusun dengan sebenar-benarnya sebagai bahan evaluasi, dokumentasi arsip, serta pertanggungjawaban kegiatan kehumasan madrasah.
+                Atas perhatian dan kerja sama seluruh pihak, disampaikan terima kasih.
+            </p>
             <div class="print-ttd-block">
                 <div class="print-ttd-col">
                     <div>Mengetahui,</div>
