@@ -435,6 +435,7 @@ require_once get_template_directory() . '/inc/opengraph.php';
 require_once get_template_directory() . '/inc/word-editor.php';
 require_once get_template_directory() . '/inc/admin-berita-redaksi.php';
 require_once get_template_directory() . '/inc/print-berita.php';
+require_once get_template_directory() . '/inc/admin-rekap-berita.php';
 require_once get_template_directory() . '/inc/statistik-publikasi.php';
 require_once get_template_directory() . '/inc/auto-webp-converter.php';
 require_once get_template_directory() . '/inc/post-views.php';
