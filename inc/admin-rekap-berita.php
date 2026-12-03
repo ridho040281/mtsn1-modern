@@ -977,7 +977,7 @@ function mtsn1_render_admin_rekap_berita_page() {
         }
         .mtsn1-ttd-config-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 10px;
         }
 
@@ -1324,20 +1324,28 @@ function mtsn1_render_admin_rekap_berita_page() {
             <div class="mtsn1-ttd-config" id="mtsn1TtdConfig">
                 <div class="mtsn1-ttd-config-grid">
                     <div class="mtsn1-field">
-                        <label for="ttd_kepala_nama">Nama Kepala Madrasah</label>
+                        <label for="ttd_kepala_jab">Jabatan Kolom Kiri</label>
+                        <input type="text" id="ttd_kepala_jab" value="Kepala MTsN 1 Blitar">
+                    </div>
+                    <div class="mtsn1-field">
+                        <label for="ttd_kepala_nama">Nama Pejabat Kiri</label>
                         <input type="text" id="ttd_kepala_nama" value="<?php echo esc_attr( $kepala_nama ); ?>">
                     </div>
                     <div class="mtsn1-field">
-                        <label for="ttd_kepala_nip">NIP Kepala Madrasah</label>
+                        <label for="ttd_kepala_nip">NIP Pejabat Kiri</label>
                         <input type="text" id="ttd_kepala_nip" placeholder="NIP. 19xxxxxxxxxxxxxx" value="">
                     </div>
                     <div class="mtsn1-field">
-                        <label for="ttd_humas_jab">Jabatan Penanggung Jawab</label>
+                        <label for="ttd_humas_jab">Jabatan Kolom Kanan</label>
                         <input type="text" id="ttd_humas_jab" value="Koordinator Humas / Admin Web">
                     </div>
                     <div class="mtsn1-field">
-                        <label for="ttd_humas_nama">Nama Penanggung Jawab</label>
+                        <label for="ttd_humas_nama">Nama Pejabat Kanan</label>
                         <input type="text" id="ttd_humas_nama" value="Tim Humas MTsN 1 Blitar">
+                    </div>
+                    <div class="mtsn1-field">
+                        <label for="ttd_humas_nip">NIP Pejabat Kanan</label>
+                        <input type="text" id="ttd_humas_nip" placeholder="NIP. 19xxxxxxxxxxxxxx" value="">
                     </div>
                 </div>
             </div>
@@ -1565,7 +1573,7 @@ function mtsn1_render_admin_rekap_berita_page() {
             <div class="print-ttd-block">
                 <div class="print-ttd-col">
                     <div>Mengetahui,</div>
-                    <div>Kepala MTsN 1 Blitar</div>
+                    <div id="printTtdKepalaJab">Kepala MTsN 1 Blitar</div>
                     <div class="print-ttd-space"></div>
                     <div class="print-ttd-name" id="printTtdKepalaNama"><?php echo esc_html( $kepala_nama ); ?></div>
                     <div class="print-ttd-nip" id="printTtdKepalaNip"></div>
@@ -1575,7 +1583,7 @@ function mtsn1_render_admin_rekap_berita_page() {
                     <div id="printTtdHumasJab">Koordinator Humas / Admin Web</div>
                     <div class="print-ttd-space"></div>
                     <div class="print-ttd-name" id="printTtdHumasNama">Tim Humas MTsN 1 Blitar</div>
-                    <div class="print-ttd-nip">MTs Negeri 1 Blitar</div>
+                    <div class="print-ttd-nip" id="printTtdHumasNip"></div>
                 </div>
             </div>
             <div class="print-footer-note">
@@ -1618,10 +1626,12 @@ function mtsn1_render_admin_rekap_berita_page() {
         }
 
         var ttdMap = [
+            { input: 'ttd_kepala_jab',  target: 'printTtdKepalaJab',  key: 'mtsn1_rekap_kepala_jab'  },
             { input: 'ttd_kepala_nama', target: 'printTtdKepalaNama', key: 'mtsn1_rekap_kepala_nama' },
             { input: 'ttd_kepala_nip',  target: 'printTtdKepalaNip',  key: 'mtsn1_rekap_kepala_nip'  },
             { input: 'ttd_humas_jab',   target: 'printTtdHumasJab',   key: 'mtsn1_rekap_humas_jab'   },
-            { input: 'ttd_humas_nama',  target: 'printTtdHumasNama',  key: 'mtsn1_rekap_humas_nama'  }
+            { input: 'ttd_humas_nama',  target: 'printTtdHumasNama',  key: 'mtsn1_rekap_humas_nama'  },
+            { input: 'ttd_humas_nip',   target: 'printTtdHumasNip',   key: 'mtsn1_rekap_humas_nip'   }
         ];
 
         ttdMap.forEach(function(item) {
