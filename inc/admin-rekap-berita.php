@@ -81,6 +81,69 @@ function mtsn1_rekap_get_months_short() {
 }
 
 /**
+ * Helper: Normalisasi Nama Penulis (Gabungkan variasi huruf besar/kecil, spasi, dan gelar)
+ * Contoh: "NINA NUR AINI", "Nina Nur Aini, S.Pd.", "NINA NURAINI" -> key "ninanuraini", display "Nina Nur Aini"
+ */
+function mtsn1_rekap_normalize_author( $raw_name ) {
+    $raw = trim( preg_replace( '/\s+/', ' ', (string) $raw_name ) );
+    if ( '' === $raw ) {
+        return array(
+            'key'     => 'timhumasmtsn1blitar',
+            'display' => 'Tim Humas MTsN 1 Blitar',
+        );
+    }
+
+    // 1. Hilangkan gelar belakang setelah koma (contoh: ", S.Pd.", ", M.Pd.I", dll.)
+    $no_suffix = preg_replace( '/,.*$/u', '', $raw );
+    // Hilangkan juga gelar belakang tanpa koma jika ada di akhir nama
+    $no_suffix = preg_replace( '/\b(s\.?\s*pd\.?\s*i?|m\.?\s*pd\.?\s*i?|s\.?\s*ag\.?|m\.?\s*ag\.?|s\.?\s*si\.?|m\.?\s*si\.?|s\.?\s*kom\.?|s\.?\s*e\.?|s\.?\s*h\.?|s\.?\s*sos\.?|m\.?\s*m\.?)\b\.?$/iu', '', $no_suffix );
+    $no_suffix = trim( preg_replace( '/\s+/', ' ', $no_suffix ), " \t\n\r\0\x0B,." );
+
+    // 2. Buat kunci kanonik tanpa gelar depan, tanpa spasi, tanpa tanda baca, huruf kecil semua
+    $for_key = preg_replace( '/^(prof\.?|dr\.?|drs\.?|dra\.?|k\.?h\.?|h\.?|hj\.?|ust\.?|ustadz\.?|ustadzah\.?)\s+/iu', '', $no_suffix );
+    $for_key = preg_replace( '/^(prof\.?|dr\.?|drs\.?|dra\.?|k\.?h\.?|h\.?|hj\.?|ust\.?|ustadz\.?|ustadzah\.?)\s+/iu', '', $for_key );
+    $key     = preg_replace( '/[^a-z0-9]/', '', strtolower( $for_key ) );
+    if ( '' === $key ) {
+        $key = preg_replace( '/[^a-z0-9]/', '', strtolower( $raw ) );
+    }
+
+    // 3. Rapikan tampilan Title Case (hindari ALL CAPS atau all lowercase)
+    $clean_display = $no_suffix ? $no_suffix : $raw;
+    $words         = explode( ' ', strtolower( $clean_display ) );
+    $formatted     = array();
+    $special_map   = array(
+        'mtsn'  => 'MTsN',
+        'drs.'  => 'Drs.',
+        'drs'   => 'Drs.',
+        'dra.'  => 'Dra.',
+        'dra'   => 'Dra.',
+        'dr.'   => 'Dr.',
+        'h.'    => 'H.',
+        'hj.'   => 'Hj.',
+        'kh.'   => 'KH.',
+        'prof.' => 'Prof.',
+    );
+
+    foreach ( $words as $w ) {
+        if ( '' === $w ) {
+            continue;
+        }
+        if ( isset( $special_map[ $w ] ) ) {
+            $formatted[] = $special_map[ $w ];
+        } else {
+            $formatted[] = ucfirst( $w );
+        }
+    }
+
+    $display = implode( ' ', $formatted );
+
+    return array(
+        'key'     => $key,
+        'display' => $display ? $display : $raw,
+    );
+}
+
+/**
  * Helper: Kumpulkan & Olah Data Rekapitulasi Sesuai Filter
  */
 function mtsn1_rekap_collect_data( $params = array() ) {
@@ -176,8 +239,9 @@ function mtsn1_rekap_collect_data( $params = array() ) {
 
     $query = new WP_Query( $args );
 
-    $all_authors_in_period = array();
-    $rows                  = array();
+    $selected_author_key   = ( '' !== $selected_author ) ? mtsn1_rekap_normalize_author( $selected_author )['key'] : '';
+    $author_canonical_map  = array(); // key => best display name
+    $temp_rows             = array();
 
     if ( $query->have_posts() ) {
         foreach ( $query->posts as $p ) {
@@ -187,22 +251,29 @@ function mtsn1_rekap_collect_data( $params = array() ) {
             // Tentukan nama penulis (prioritaskan metadata redaksi / blog author agar akurat)
             if ( 'blog' === $p_type && function_exists( 'mtsn1_get_blog_author_data' ) ) {
                 $b_auth = mtsn1_get_blog_author_data( $pid );
-                $author = ! empty( $b_auth['name'] ) ? trim( $b_auth['name'] ) : get_the_author_meta( 'display_name', $p->post_author );
+                $author_raw = ! empty( $b_auth['name'] ) ? trim( $b_auth['name'] ) : get_the_author_meta( 'display_name', $p->post_author );
             } elseif ( 'post' === $p_type && function_exists( 'mtsn1_get_berita_redaksi' ) ) {
-                $red    = mtsn1_get_berita_redaksi( $pid );
-                $author = ! empty( $red['penulis'] ) ? trim( $red['penulis'] ) : get_the_author_meta( 'display_name', $p->post_author );
+                $red        = mtsn1_get_berita_redaksi( $pid );
+                $author_raw = ! empty( $red['penulis'] ) ? trim( $red['penulis'] ) : get_the_author_meta( 'display_name', $p->post_author );
             } else {
-                $author = get_the_author_meta( 'display_name', $p->post_author );
+                $author_raw = get_the_author_meta( 'display_name', $p->post_author );
             }
-            if ( empty( $author ) ) {
-                $author = 'Tim Humas MTsN 1 Blitar';
+            if ( empty( $author_raw ) ) {
+                $author_raw = 'Tim Humas MTsN 1 Blitar';
             }
 
-            $all_authors_in_period[ $author ] = true;
+            $norm       = mtsn1_rekap_normalize_author( $author_raw );
+            $author_key = $norm['key'];
+            $author_dsp = $norm['display'];
 
-            // Filter penulis (jika dipilih)
-            if ( '' !== $selected_author && $author !== $selected_author ) {
-                continue;
+            // Pilih label tampilan paling rapi (utamakan yang memiliki spasi/gelar depan lengkap)
+            if ( ! isset( $author_canonical_map[ $author_key ] ) ) {
+                $author_canonical_map[ $author_key ] = $author_dsp;
+            } else {
+                $cur_dsp = $author_canonical_map[ $author_key ];
+                if ( substr_count( $author_dsp, ' ' ) > substr_count( $cur_dsp, ' ' ) ) {
+                    $author_canonical_map[ $author_key ] = $author_dsp;
+                }
             }
 
             // Kategori / Rubrik
@@ -217,25 +288,41 @@ function mtsn1_rekap_collect_data( $params = array() ) {
             $views = function_exists( 'mtsn1_get_post_views' ) ? (int) mtsn1_get_post_views( $pid ) : 0;
             $ts    = strtotime( $p->post_date );
 
-            $rows[] = array(
-                'id'        => $pid,
-                'post_type' => $p_type,
-                'title'     => get_the_title( $pid ),
-                'permalink' => get_permalink( $pid ),
-                'edit_link' => get_edit_post_link( $pid ),
-                'date_raw'  => $p->post_date,
-                'date_fmt'  => sprintf( '%02d %s %04d', (int) date( 'd', $ts ), $months_id[ (int) date( 'n', $ts ) ], (int) date( 'Y', $ts ) ),
-                'year'      => (int) date( 'Y', $ts ),
-                'month'     => (int) date( 'n', $ts ),
-                'day'       => (int) date( 'j', $ts ),
-                'author'    => $author,
-                'category'  => $cat_name,
-                'views'     => $views,
+            $temp_rows[] = array(
+                'id'         => $pid,
+                'post_type'  => $p_type,
+                'title'      => get_the_title( $pid ),
+                'permalink'  => get_permalink( $pid ),
+                'edit_link'  => get_edit_post_link( $pid ),
+                'date_raw'   => $p->post_date,
+                'date_fmt'   => sprintf( '%02d %s %04d', (int) date( 'd', $ts ), $months_id[ (int) date( 'n', $ts ) ], (int) date( 'Y', $ts ) ),
+                'year'       => (int) date( 'Y', $ts ),
+                'month'      => (int) date( 'n', $ts ),
+                'day'        => (int) date( 'j', $ts ),
+                'author_key' => $author_key,
+                'author_raw' => $author_raw,
+                'category'   => $cat_name,
+                'views'      => $views,
             );
         }
     }
 
-    $author_options = array_keys( $all_authors_in_period );
+    // Terapkan nama tampilan kanonik & filter penulis (toleran gelar/kapitalisasi/spasi)
+    $rows = array();
+    foreach ( $temp_rows as $tr ) {
+        $tr['author'] = $author_canonical_map[ $tr['author_key'] ] ?? $tr['author_raw'];
+        if ( '' !== $selected_author_key && $tr['author_key'] !== $selected_author_key ) {
+            continue;
+        }
+        $rows[] = $tr;
+    }
+
+    // Jika parameter penulis dipilih, pastikan nama tampilannya selaras dengan dropdown kanonik
+    if ( '' !== $selected_author_key && isset( $author_canonical_map[ $selected_author_key ] ) ) {
+        $selected_author = $author_canonical_map[ $selected_author_key ];
+    }
+
+    $author_options = array_values( $author_canonical_map );
     sort( $author_options, SORT_NATURAL | SORT_FLAG_CASE );
 
     // Hitung KPI & Agregasi Grafik
@@ -1641,14 +1728,17 @@ function mtsn1_render_admin_rekap_berita_page() {
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        // 1. Live Search Tabel Rincian
+        // 1. Live Search Tabel Rincian (Toleran Spasi: "nina nuraini" tetap cocok dengan "Nina Nur Aini")
         var searchInput = document.getElementById('mtsn1DetailSearch');
         if (searchInput) {
             searchInput.addEventListener('input', function() {
                 var q = this.value.toLowerCase().trim();
+                var qNoSpace = q.replace(/\s+/g, '');
                 document.querySelectorAll('#mtsn1DetailTable .mtsn1-detail-row').forEach(function(tr) {
                     var hay = tr.getAttribute('data-search') || '';
-                    tr.style.display = hay.indexOf(q) !== -1 ? '' : 'none';
+                    var hayNoSpace = hay.replace(/\s+/g, '');
+                    var matched = (hay.indexOf(q) !== -1) || (qNoSpace !== '' && hayNoSpace.indexOf(qNoSpace) !== -1);
+                    tr.style.display = matched ? '' : 'none';
                 });
             });
         }
@@ -1713,6 +1803,34 @@ function mtsn1_render_admin_rekap_berita_page() {
         var mainChartInstance   = null;
         var authorChartInstance = null;
 
+        // Plugin ringan untuk menampilkan angka nilai tepat di ujung batang grafik (sangat jelas saat cetak A4)
+        var mtsn1BarValuePlugin = {
+            id: 'mtsn1BarValuePlugin',
+            afterDatasetsDraw: function(chart) {
+                var ctx = chart.ctx;
+                var isHorizontal = chart.options.indexAxis === 'y';
+                var meta = chart.getDatasetMeta(0);
+                if (!meta || !meta.data) return;
+                ctx.save();
+                ctx.font = 'bold 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+                ctx.fillStyle = '#0f172a';
+                meta.data.forEach(function(bar, i) {
+                    var val = chart.data.datasets[0].data[i];
+                    if (val === null || val === undefined || val === 0) return;
+                    if (isHorizontal) {
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(String(val), bar.x + 6, bar.y);
+                    } else if (chart.config.type === 'bar') {
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillText(String(val), bar.x, bar.y - 4);
+                    }
+                });
+                ctx.restore();
+            }
+        };
+
         function buildMainChart(type) {
             var ctx = document.getElementById('mtsn1MainChart');
             if (!ctx || typeof Chart === 'undefined') return;
@@ -1722,6 +1840,7 @@ function mtsn1_render_admin_rekap_berita_page() {
 
             mainChartInstance = new Chart(ctx, {
                 type: type,
+                plugins: [mtsn1BarValuePlugin],
                 data: {
                     labels: mainLabels,
                     datasets: [
@@ -1755,26 +1874,28 @@ function mtsn1_render_admin_rekap_berita_page() {
                     maintainAspectRatio: false,
                     animation: { duration: 400 },
                     interaction: { mode: 'index', intersect: false },
+                    layout: { padding: { top: 10 } },
                     plugins: {
-                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11, weight: 'bold' } } },
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11.5, weight: 'bold' }, color: '#0f172a' } },
                         tooltip: { padding: 10 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } },
+                        x: { grid: { display: false }, ticks: { font: { size: 11.5, weight: '700' }, color: '#1e293b' } },
                         y: {
                             type: 'linear',
                             position: 'left',
                             beginAtZero: true,
-                            ticks: { precision: 0, font: { size: 11 } },
-                            title: { display: true, text: 'Jumlah Publikasi', font: { size: 10.5, weight: 'bold' }, color: '#047857' }
+                            grace: '15%',
+                            ticks: { precision: 0, font: { size: 11 }, color: '#334155' },
+                            title: { display: true, text: 'Jumlah Publikasi', font: { size: 11, weight: 'bold' }, color: '#047857' }
                         },
                         y1: {
                             type: 'linear',
                             position: 'right',
                             beginAtZero: true,
                             grid: { drawOnChartArea: false },
-                            ticks: { precision: 0, font: { size: 11 } },
-                            title: { display: true, text: 'Pembaca (Views)', font: { size: 10.5, weight: 'bold' }, color: '#b45309' }
+                            ticks: { precision: 0, font: { size: 11 }, color: '#334155' },
+                            title: { display: true, text: 'Pembaca (Views)', font: { size: 11, weight: 'bold' }, color: '#b45309' }
                         }
                     }
                 }
@@ -1790,6 +1911,7 @@ function mtsn1_render_admin_rekap_berita_page() {
             }
             authorChartInstance = new Chart(ctx, {
                 type: 'bar',
+                plugins: [mtsn1BarValuePlugin],
                 data: {
                     labels: authorLabels,
                     datasets: [{
@@ -1799,7 +1921,8 @@ function mtsn1_render_admin_rekap_berita_page() {
                             '#047857', '#059669', '#10b981', '#d97706',
                             '#f59e0b', '#2563eb', '#3b82f6', '#7c3aed'
                         ],
-                        borderRadius: 6
+                        borderRadius: 6,
+                        maxBarThickness: 28
                     }]
                 },
                 options: {
@@ -1807,12 +1930,13 @@ function mtsn1_render_admin_rekap_berita_page() {
                     responsive: true,
                     maintainAspectRatio: false,
                     animation: { duration: 400 },
+                    layout: { padding: { right: 26 } },
                     plugins: {
                         legend: { display: false }
                     },
                     scales: {
-                        x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } } },
-                        y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+                        x: { beginAtZero: true, grace: '15%', ticks: { precision: 0, font: { size: 11 }, color: '#334155' } },
+                        y: { grid: { display: false }, ticks: { font: { size: 12, weight: '700' }, color: '#0f172a' } }
                     }
                 }
             });
