@@ -15,9 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Buat Kanvas Open Graph Universal (1200 x 760 px) dengan Safe-Zone Ganda
- * agar gambar/banner (baik 21:9, 16:9, maupun flyer 4:5) tampil 100% UTUH
- * tanpa terpotong di WhatsApp Chat (1.91:1) MAUPUN WhatsApp Story/Status (~1.58:1).
+ * Optimasi Gambar Open Graph Dinamis (Proporsional Mengikuti Ukuran Asli, Tanpa Blur)
+ *
+ * Menjaga rasio asli foto/banner 100% penuh dari tepi ke tepi tanpa latar blur atau bingkai tambahan,
+ * sekaligus mengonversi WebP/foto beresolusi besar menjadi JPEG ringan (maks. sisi terpanjang 1200px)
+ * agar selalu terbaca cepat dan tajam di WhatsApp, Facebook, Telegram, dan Twitter/X.
  *
  * @param string $source_url URL gambar asli
  * @param int    $thumb_id   Attachment ID (opsional)
@@ -70,8 +72,26 @@ function mtsn1_generate_social_og_canvas( $source_url, $thumb_id = 0 ) {
     $src_h = (int) $info[1];
     $mime  = $info['mime'] ?? '';
 
-    $canvas_w = 1200;
-    $canvas_h = 760;
+    // Hitung ukuran dinamis proporsional mengikuti rasio asli gambar (tanpa blur / tanpa letterbox)
+    $max_side = 1200;
+    if ( $src_w >= $src_h ) {
+        $dst_w = min( $src_w, $max_side );
+        $dst_h = max( 1, (int) round( $src_h * ( $dst_w / $src_w ) ) );
+    } else {
+        $dst_h = min( $src_h, $max_side );
+        $dst_w = max( 1, (int) round( $src_w * ( $dst_h / $src_h ) ) );
+    }
+
+    // Jika file asli sudah berupa JPEG proporsional <= 1200px dan ringan (<= 300 KB), pakai langsung
+    $filesize = @filesize( $local_path );
+    if ( 'image/jpeg' === $mime && $src_w <= $max_side && $src_h <= $max_side && $filesize > 0 && $filesize <= 307200 ) {
+        return array(
+            'url'    => $source_url,
+            'width'  => $src_w,
+            'height' => $src_h,
+            'type'   => 'image/jpeg',
+        );
+    }
 
     // Direktori cache di wp-content/uploads/mtsn1-og/
     $og_dir_path = trailingslashit( $upload_dir['basedir'] ) . 'mtsn1-og';
@@ -82,16 +102,16 @@ function mtsn1_generate_social_og_canvas( $source_url, $thumb_id = 0 ) {
     }
 
     $mtime      = @filemtime( $local_path );
-    $hash       = substr( md5( 'og_v2_story_chat_' . $local_path . '_' . $mtime ), 0, 14 );
-    $cache_file = 'og-' . $hash . '.jpg';
+    $hash       = substr( md5( 'og_v3_dyn_noblur_' . $local_path . '_' . $mtime ), 0, 14 );
+    $cache_file = 'og-dyn-' . $hash . '.jpg';
     $cache_path = trailingslashit( $og_dir_path ) . $cache_file;
     $cache_url  = trailingslashit( $og_dir_url ) . $cache_file;
 
     if ( file_exists( $cache_path ) && filesize( $cache_path ) > 1024 ) {
         return array(
             'url'    => $cache_url,
-            'width'  => $canvas_w,
-            'height' => $canvas_h,
+            'width'  => $dst_w,
+            'height' => $dst_h,
             'type'   => 'image/jpeg',
         );
     }
@@ -116,57 +136,29 @@ function mtsn1_generate_social_og_canvas( $source_url, $thumb_id = 0 ) {
         return false;
     }
 
-    $canvas = imagecreatetruecolor( $canvas_w, $canvas_h );
+    $canvas = imagecreatetruecolor( $dst_w, $dst_h );
     if ( ! $canvas ) {
         imagedestroy( $src_img );
         return false;
     }
 
-    // 1. Buat Ambient Blurred Backdrop dari warna asli gambar agar menyatu elegan
-    $blur_w = 120;
-    $blur_h = 76;
-    $blur_buf = imagecreatetruecolor( $blur_w, $blur_h );
-    if ( $blur_buf ) {
-        imagecopyresampled( $blur_buf, $src_img, 0, 0, 0, 0, $blur_w, $blur_h, $src_w, $src_h );
-        if ( function_exists( 'imagefilter' ) ) {
-            for ( $i = 0; $i < 10; $i++ ) {
-                @imagefilter( $blur_buf, IMG_FILTER_GAUSSIAN_BLUR );
-            }
-            @imagefilter( $blur_buf, IMG_FILTER_SMOOTH, 6 );
-            @imagefilter( $blur_buf, IMG_FILTER_BRIGHTNESS, -18 );
-        }
-        imagecopyresampled( $canvas, $blur_buf, 0, 0, 0, 0, $canvas_w, $canvas_h, $blur_w, $blur_h );
-        imagedestroy( $blur_buf );
-    } else {
-        $bg_col = imagecolorallocate( $canvas, 6, 78, 59 );
-        imagefilledrectangle( $canvas, 0, 0, $canvas_w, $canvas_h, $bg_col );
-    }
-
-    // 2. Hitung Safe-Zone Universal (1152 x 588) di tengah kanvas 1200 x 760
-    // - Di WhatsApp Story (~1.58:1 = 1200x760): seluruh 1200x760 tampil utuh
-    // - Di WhatsApp Chat (1.91:1 = 1200x628): area tengah y=66..694 tampil utuh
-    // Karena safe-zone berada di x=24..1176 dan y=86..674, gambar 100% aman di Chat maupun Story!
-    $safe_w = 1152;
-    $safe_h = 588;
-
-    $scale = min( $safe_w / $src_w, $safe_h / $src_h );
-    $dst_w = max( 1, (int) round( $src_w * $scale ) );
-    $dst_h = max( 1, (int) round( $src_h * $scale ) );
-    $dst_x = (int) round( ( $canvas_w - $dst_w ) / 2 );
-    $dst_y = (int) round( ( $canvas_h - $dst_h ) / 2 );
-
+    // Latar putih bersih hanya untuk PNG transparan (tanpa blur)
+    $white = imagecolorallocate( $canvas, 255, 255, 255 );
+    imagefilledrectangle( $canvas, 0, 0, $dst_w, $dst_h, $white );
     imagealphablending( $canvas, true );
-    imagecopyresampled( $canvas, $src_img, $dst_x, $dst_y, 0, 0, $dst_w, $dst_h, $src_w, $src_h );
 
-    $saved = @imagejpeg( $canvas, $cache_path, 90 );
+    imagecopyresampled( $canvas, $src_img, 0, 0, 0, 0, $dst_w, $dst_h, $src_w, $src_h );
+
+    // Simpan sebagai JPEG berkualitas 86 (tajam & di bawah batas ukuran preview WhatsApp)
+    $saved = @imagejpeg( $canvas, $cache_path, 86 );
     imagedestroy( $canvas );
     imagedestroy( $src_img );
 
     if ( $saved && file_exists( $cache_path ) ) {
         return array(
             'url'    => $cache_url,
-            'width'  => $canvas_w,
-            'height' => $canvas_h,
+            'width'  => $dst_w,
+            'height' => $dst_h,
             'type'   => 'image/jpeg',
         );
     }
@@ -264,8 +256,7 @@ function mtsn1_opengraph_meta_tags() {
                 }
             }
 
-            // 5. Konversi otomatis ke Kanvas Universal WhatsApp Chat & Story (1200x760 Safe-Zone)
-            // agar banner 21:9, 16:9, maupun flyer 4:5 tidak terpotong di WhatsApp Story maupun Chat
+            // 5. Optimasi otomatis ke JPEG Dinamis Proporsional (maks. 1200px, tanpa blur & tanpa padding)
             if ( ! empty( $og_image ) ) {
                 $og_canvas = mtsn1_generate_social_og_canvas( $og_image, $thumb_id ?? 0 );
                 if ( $og_canvas && ! empty( $og_canvas['url'] ) ) {
