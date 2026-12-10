@@ -6,9 +6,8 @@
  * Fitur:
  * - Filter Per Bulan, Per Tahun (Jan–Des), atau Semua Tahun (Lintas Tahun)
  * - Filter Tingkat Kejuaraan (Internasional, Nasional, Provinsi, Kab/Kota, Kecamatan)
- * - Filter Peringkat / Medali (Juara Umum, Juara 1/Emas, Juara 2/Perak, Juara 3/Perunggu, Harapan, Finalis/Lainnya)
- * - 4 Kartu Ringkasan KPI Prestasi
- * - 3 Diagram / Grafik Interaktif (Chart.js): Tren Capaian, Diagram Donat Tingkat Kejuaraan, Diagram Batang Peringkat
+ * - 4 Kartu Ringkasan KPI Prestasi (100% berbasis data Tingkat Kejuaraan resmi)
+ * - 2 Diagram / Grafik Interaktif (Chart.js): Tren Capaian & Diagram Tingkat Kejuaraan
  * - Tabel Ringkasan Periode (rincian tiap tingkat + persentase) & Daftar Rincian Prestasi + Pencarian Toleran Spasi
  * - Cetak Laporan Resmi Format A4 (Kop Surat Kemenag RI MTsN 1 Blitar + Diagram Tajam + Running Footer & No. Halaman + Paragraf Penutup Menyatu dengan Blok TTD 2 Kolom)
  * - Export Data ke Microsoft Excel (.xls)
@@ -99,29 +98,6 @@ function mtsn1_rekap_pres_normalize_tingkat( $raw_tingkat ) {
 }
 
 /**
- * Helper: Kelompokkan Label Peringkat ke Grup Podium Utama untuk Diagram & Filter
- */
-function mtsn1_rekap_pres_peringkat_group( $peringkat_label ) {
-    $low = strtolower( trim( (string) $peringkat_label ) );
-    if ( strpos( $low, 'umum' ) !== false ) {
-        return 'Juara Umum';
-    }
-    if ( strpos( $low, 'harapan' ) !== false ) {
-        return 'Juara Harapan';
-    }
-    if ( strpos( $low, 'juara 1' ) !== false || strpos( $low, 'gold' ) !== false || strpos( $low, 'emas' ) !== false || strpos( $low, 'utama' ) !== false || strpos( $low, 'terbaik' ) !== false ) {
-        return 'Juara 1 / Emas';
-    }
-    if ( strpos( $low, 'juara 2' ) !== false || strpos( $low, 'silver' ) !== false || strpos( $low, 'perak' ) !== false ) {
-        return 'Juara 2 / Perak';
-    }
-    if ( strpos( $low, 'juara 3' ) !== false || strpos( $low, 'bronze' ) !== false || strpos( $low, 'perunggu' ) !== false ) {
-        return 'Juara 3 / Perunggu';
-    }
-    return 'Finalis / Lainnya';
-}
-
-/**
  * Helper: Ambil Nama Peraih Prestasi (dengan fallback cerdas)
  */
 function mtsn1_rekap_pres_get_peraih( $post_id, $title ) {
@@ -189,12 +165,6 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
         $selected_tingkat = '';
     }
 
-    $peringkat_groups = array( 'Juara Umum', 'Juara 1 / Emas', 'Juara 2 / Perak', 'Juara 3 / Perunggu', 'Juara Harapan', 'Finalis / Lainnya' );
-    $selected_peringkat = isset( $params['peringkat'] ) ? sanitize_text_field( wp_unslash( $params['peringkat'] ) ) : '';
-    if ( '' !== $selected_peringkat && ! in_array( $selected_peringkat, $peringkat_groups, true ) ) {
-        $selected_peringkat = '';
-    }
-
     // Query postingan prestasi
     $args = array(
         'post_type'      => 'prestasi',
@@ -235,53 +205,34 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
                 continue;
             }
 
-            $peringkat_data  = function_exists( 'mtsn1_get_peringkat_data' ) ? mtsn1_get_peringkat_data( $pid ) : array( 'label' => 'Juara', 'bg' => '#fef3c7', 'color' => '#78350f', 'border' => '#f59e0b' );
-            $peringkat_label = ! empty( $peringkat_data['label'] ) ? $peringkat_data['label'] : 'Prestasi';
-            $peringkat_grp   = mtsn1_rekap_pres_peringkat_group( $peringkat_label );
-
-            if ( '' !== $selected_peringkat && $peringkat_grp !== $selected_peringkat ) {
-                continue;
-            }
-
             $peraih = mtsn1_rekap_pres_get_peraih( $pid, $title );
             $views  = function_exists( 'mtsn1_get_post_views' ) ? (int) mtsn1_get_post_views( $pid ) : 0;
             $ts     = strtotime( $p->post_date );
 
             $rows[] = array(
-                'id'               => $pid,
-                'title'            => $title,
-                'permalink'        => get_permalink( $pid ),
-                'edit_link'        => get_edit_post_link( $pid ),
-                'date_raw'         => $p->post_date,
-                'date_fmt'         => sprintf( '%02d %s %04d', (int) date( 'd', $ts ), $months_id[ (int) date( 'n', $ts ) ], (int) date( 'Y', $ts ) ),
-                'year'             => (int) date( 'Y', $ts ),
-                'month'            => (int) date( 'n', $ts ),
-                'day'              => (int) date( 'j', $ts ),
-                'peraih'           => $peraih,
-                'tingkat'          => $tingkat,
-                'peringkat_label'  => $peringkat_label,
-                'peringkat_group'  => $peringkat_grp,
-                'peringkat_style'  => $peringkat_data,
-                'views'            => $views,
+                'id'        => $pid,
+                'title'     => $title,
+                'permalink' => get_permalink( $pid ),
+                'edit_link' => get_edit_post_link( $pid ),
+                'date_raw'  => $p->post_date,
+                'date_fmt'  => sprintf( '%02d %s %04d', (int) date( 'd', $ts ), $months_id[ (int) date( 'n', $ts ) ], (int) date( 'Y', $ts ) ),
+                'year'      => (int) date( 'Y', $ts ),
+                'month'     => (int) date( 'n', $ts ),
+                'day'       => (int) date( 'j', $ts ),
+                'peraih'    => $peraih,
+                'tingkat'   => $tingkat,
+                'views'     => $views,
             );
         }
     }
 
-    // Agregasi Tingkat & Peringkat
+    // Agregasi Tingkat Kejuaraan
     $tingkat_counts = array(
         'Internasional' => 0,
         'Nasional'      => 0,
         'Provinsi'      => 0,
         'Kab/Kota'      => 0,
         'Kecamatan'     => 0,
-    );
-    $peringkat_counts = array(
-        'Juara Umum'         => 0,
-        'Juara 1 / Emas'     => 0,
-        'Juara 2 / Perak'    => 0,
-        'Juara 3 / Perunggu' => 0,
-        'Juara Harapan'      => 0,
-        'Finalis / Lainnya'  => 0,
     );
 
     $total_prestasi = count( $rows );
@@ -292,14 +243,11 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
         if ( isset( $tingkat_counts[ $r['tingkat'] ] ) ) {
             $tingkat_counts[ $r['tingkat'] ]++;
         }
-        if ( isset( $peringkat_counts[ $r['peringkat_group'] ] ) ) {
-            $peringkat_counts[ $r['peringkat_group'] ]++;
-        }
     }
 
     $total_unggulan = $tingkat_counts['Internasional'] + $tingkat_counts['Nasional'];
-    $total_regional = $tingkat_counts['Provinsi'] + $tingkat_counts['Kab/Kota'] + $tingkat_counts['Kecamatan'];
-    $total_podium1  = $peringkat_counts['Juara Umum'] + $peringkat_counts['Juara 1 / Emas'];
+    $total_provinsi = $tingkat_counts['Provinsi'];
+    $total_kab_kec  = $tingkat_counts['Kab/Kota'] + $tingkat_counts['Kecamatan'];
 
     // Susun Tabel Ringkasan Periode + Data Grafik Tren
     $summary_table = array();
@@ -332,7 +280,6 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
                     'tahun'     => $selected_year,
                     'bulan'     => $m,
                     'tingkat'   => $selected_tingkat,
-                    'peringkat' => $selected_peringkat,
                 ),
                 admin_url( 'edit.php' )
             );
@@ -376,7 +323,6 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
                     'mode'      => 'tahunan',
                     'tahun'     => $yr,
                     'tingkat'   => $selected_tingkat,
-                    'peringkat' => $selected_peringkat,
                 ),
                 admin_url( 'edit.php' )
             );
@@ -416,28 +362,25 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
     }
 
     return array(
-        'mode'               => $mode,
-        'tahun'              => $selected_year,
-        'bulan'              => $selected_month,
-        'tingkat'            => $selected_tingkat,
-        'peringkat'          => $selected_peringkat,
-        'available_years'    => $available_years,
-        'tingkat_list'       => $tingkat_list,
-        'peringkat_groups'   => $peringkat_groups,
-        'period_title'       => $period_title,
-        'period_short'       => $period_short,
-        'total_prestasi'     => $total_prestasi,
-        'total_unggulan'     => $total_unggulan,
-        'total_regional'     => $total_regional,
-        'total_podium1'      => $total_podium1,
-        'total_views'        => $total_views,
-        'tingkat_counts'     => $tingkat_counts,
-        'peringkat_counts'   => $peringkat_counts,
-        'summary_table'      => $summary_table,
-        'chart_labels'       => $chart_labels,
-        'chart_totals'       => $chart_totals,
-        'chart_unggul'       => $chart_unggul,
-        'rows'               => $rows,
+        'mode'            => $mode,
+        'tahun'           => $selected_year,
+        'bulan'           => $selected_month,
+        'tingkat'         => $selected_tingkat,
+        'available_years' => $available_years,
+        'tingkat_list'    => $tingkat_list,
+        'period_title'    => $period_title,
+        'period_short'    => $period_short,
+        'total_prestasi'  => $total_prestasi,
+        'total_unggulan'  => $total_unggulan,
+        'total_provinsi'  => $total_provinsi,
+        'total_kab_kec'   => $total_kab_kec,
+        'total_views'     => $total_views,
+        'tingkat_counts'  => $tingkat_counts,
+        'summary_table'   => $summary_table,
+        'chart_labels'    => $chart_labels,
+        'chart_totals'    => $chart_totals,
+        'chart_unggul'    => $chart_unggul,
+        'rows'            => $rows,
     );
 }
 
@@ -495,14 +438,14 @@ function mtsn1_handle_rekap_prestasi_export_excel() {
             <tr>
                 <th colspan="2">Total Prestasi</th>
                 <th colspan="2">Unggulan (Int. &amp; Nas.)</th>
-                <th colspan="2">Regional (Prov/Kab/Kec)</th>
-                <th colspan="3">Juara Umum &amp; Juara 1 / Emas</th>
+                <th colspan="2">Tingkat Provinsi</th>
+                <th colspan="3">Kab/Kota &amp; Kecamatan</th>
             </tr>
             <tr>
                 <td colspan="2" class="ctr"><strong><?php echo (int) $data['total_prestasi']; ?></strong></td>
                 <td colspan="2" class="ctr"><strong><?php echo (int) $data['total_unggulan']; ?></strong></td>
-                <td colspan="2" class="ctr"><strong><?php echo (int) $data['total_regional']; ?></strong></td>
-                <td colspan="3" class="ctr"><strong><?php echo (int) $data['total_podium1']; ?></strong></td>
+                <td colspan="2" class="ctr"><strong><?php echo (int) $data['total_provinsi']; ?></strong></td>
+                <td colspan="3" class="ctr"><strong><?php echo (int) $data['total_kab_kec']; ?></strong></td>
             </tr>
             <tr><td colspan="9" style="border:none;">&nbsp;</td></tr>
 
@@ -551,9 +494,8 @@ function mtsn1_handle_rekap_prestasi_export_excel() {
             <tr>
                 <th>No</th>
                 <th>Tanggal</th>
-                <th colspan="2">Judul Kejuaraan / Prestasi</th>
+                <th colspan="3">Judul Kejuaraan / Prestasi</th>
                 <th colspan="2">Siswa / Tim Peraih</th>
-                <th>Peringkat</th>
                 <th>Tingkat</th>
                 <th>Tautan</th>
             </tr>
@@ -564,9 +506,8 @@ function mtsn1_handle_rekap_prestasi_export_excel() {
                 <tr>
                     <td class="ctr"><?php echo $no++; ?></td>
                     <td class="ctr"><?php echo esc_html( $row['date_fmt'] ); ?></td>
-                    <td colspan="2"><?php echo esc_html( $row['title'] ); ?></td>
+                    <td colspan="3"><?php echo esc_html( $row['title'] ); ?></td>
                     <td colspan="2"><?php echo esc_html( $row['peraih'] ); ?></td>
-                    <td class="ctr"><?php echo esc_html( $row['peringkat_label'] ); ?></td>
                     <td class="ctr"><?php echo esc_html( $row['tingkat'] ); ?></td>
                     <td><?php echo esc_url( $row['permalink'] ); ?></td>
                 </tr>
@@ -599,7 +540,6 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                 'tahun'        => $data['tahun'],
                 'bulan'        => $data['bulan'],
                 'tingkat'      => $data['tingkat'],
-                'peringkat'    => $data['peringkat'],
                 'export_excel' => '1',
             ),
             admin_url( 'edit.php' )
@@ -614,7 +554,7 @@ function mtsn1_render_admin_rekap_prestasi_page() {
     $kepala_nama     = get_theme_mod( 'kepala_sekolah', 'Drs. H. SIHABBUDIN' );
     $today_indo      = sprintf( '%d %s %04d', (int) current_time( 'j' ), $months_id[ (int) current_time( 'n' ) ], (int) current_time( 'Y' ) );
 
-    $podium1_pct = $data['total_prestasi'] > 0 ? round( ( $data['total_podium1'] / $data['total_prestasi'] ) * 100, 1 ) : 0;
+    $prov_pct = $data['total_prestasi'] > 0 ? round( ( $data['total_provinsi'] / $data['total_prestasi'] ) * 100, 1 ) : 0;
 
     // Warna Badge Tingkat untuk Tabel
     $tingkat_badge_styles = array(
@@ -864,11 +804,6 @@ function mtsn1_render_admin_rekap_prestasi_page() {
             width: 100%;
             height: 270px;
         }
-        .mtsn1-chart-box-sm {
-            position: relative;
-            width: 100%;
-            height: 215px;
-        }
         .mtsn1-chart-print-img {
             display: none;
             width: 100%;
@@ -1071,10 +1006,9 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                 page-break-after: avoid !important;
             }
             .mtsn1-card-title { font-size: 9.5pt !important; }
-            .mtsn1-chart-box, .mtsn1-chart-box-sm { height: auto !important; }
-            .mtsn1-chart-box canvas, .mtsn1-chart-box-sm canvas { display: none !important; }
+            .mtsn1-chart-box { height: auto !important; }
+            .mtsn1-chart-box canvas { display: none !important; }
             .mtsn1-chart-print-img { display: block !important; max-height: 185px !important; object-fit: contain !important; margin: 0 auto !important; }
-            #mtsn1PeringkatChartImg { max-height: 155px !important; }
 
             .mtsn1-page-break-detail {
                 break-before: page !important;
@@ -1143,9 +1077,6 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                     Periode: <strong><?php echo esc_html( $data['period_title'] ); ?></strong>
                     <?php if ( '' !== $data['tingkat'] ) : ?>
                         &bull; Tingkat: <strong><?php echo esc_html( $data['tingkat'] ); ?></strong>
-                    <?php endif; ?>
-                    <?php if ( '' !== $data['peringkat'] ) : ?>
-                        &bull; Peringkat: <strong><?php echo esc_html( $data['peringkat'] ); ?></strong>
                     <?php endif; ?>
                     &bull; Tanggal Cetak: <?php echo esc_html( $today_indo ); ?>
                 </p>
@@ -1223,16 +1154,6 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                         </select>
                     </div>
 
-                    <div class="mtsn1-field">
-                        <label for="rp_peringkat">Peringkat / Medali</label>
-                        <select name="peringkat" id="rp_peringkat">
-                            <option value="">Semua Peringkat</option>
-                            <?php foreach ( $data['peringkat_groups'] as $p_opt ) : ?>
-                                <option value="<?php echo esc_attr( $p_opt ); ?>" <?php selected( $data['peringkat'], $p_opt ); ?>><?php echo esc_html( $p_opt ); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-
                     <div class="mtsn1-field" style="min-width:auto; flex-direction:row; align-items:center; gap:8px;">
                         <button type="submit" class="mtsn1-btn mtsn1-btn-primary">
                             <span class="dashicons dashicons-filter"></span> Tampilkan
@@ -1303,18 +1224,17 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                 </div>
             </div>
             <div class="mtsn1-kpi-card" style="--kpi-accent:#2563eb;">
-                <div class="mtsn1-kpi-label">Regional (Prov / Kab / Kec)</div>
-                <div class="mtsn1-kpi-val"><?php echo esc_html( number_format_i18n( $data['total_regional'] ) ); ?></div>
-                <div class="mtsn1-kpi-sub">
-                    Prov: <strong><?php echo (int) $data['tingkat_counts']['Provinsi']; ?></strong> &bull;
-                    Kab: <strong><?php echo (int) $data['tingkat_counts']['Kab/Kota']; ?></strong> &bull;
-                    Kec: <strong><?php echo (int) $data['tingkat_counts']['Kecamatan']; ?></strong>
-                </div>
+                <div class="mtsn1-kpi-label">Tingkat Provinsi</div>
+                <div class="mtsn1-kpi-val"><?php echo esc_html( number_format_i18n( $data['total_provinsi'] ) ); ?></div>
+                <div class="mtsn1-kpi-sub"><?php echo esc_html( $prov_pct ); ?>% dari total capaian</div>
             </div>
             <div class="mtsn1-kpi-card" style="--kpi-accent:#d97706;">
-                <div class="mtsn1-kpi-label">Juara Umum &amp; Juara 1 / Emas</div>
-                <div class="mtsn1-kpi-val"><?php echo esc_html( number_format_i18n( $data['total_podium1'] ) ); ?></div>
-                <div class="mtsn1-kpi-sub"><?php echo esc_html( $podium1_pct ); ?>% dari total prestasi</div>
+                <div class="mtsn1-kpi-label">Kab/Kota &amp; Kecamatan</div>
+                <div class="mtsn1-kpi-val"><?php echo esc_html( number_format_i18n( $data['total_kab_kec'] ) ); ?></div>
+                <div class="mtsn1-kpi-sub">
+                    Kab/Kota: <strong><?php echo (int) $data['tingkat_counts']['Kab/Kota']; ?></strong> &bull;
+                    Kec: <strong><?php echo (int) $data['tingkat_counts']['Kecamatan']; ?></strong>
+                </div>
             </div>
         </div>
 
@@ -1359,20 +1279,6 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                         <canvas id="mtsn1RpTingkatChart"></canvas>
                         <img id="mtsn1RpTingkatChartImg" class="mtsn1-chart-print-img" alt="Diagram Tingkat Kejuaraan">
                     </div>
-                </div>
-            </div>
-
-            <!-- Diagram 3: Sebaran Peringkat / Medali -->
-            <div class="mtsn1-card">
-                <div class="mtsn1-card-head">
-                    <h2 class="mtsn1-card-title">
-                        <span class="dot" style="background:#d97706;"></span>
-                        Diagram Sebaran Peringkat &amp; Medali
-                    </h2>
-                </div>
-                <div class="mtsn1-chart-box-sm">
-                    <canvas id="mtsn1RpPeringkatChart"></canvas>
-                    <img id="mtsn1PeringkatChartImg" class="mtsn1-chart-print-img" alt="Diagram Sebaran Peringkat">
                 </div>
             </div>
         </div>
@@ -1471,12 +1377,11 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                     <table class="mtsn1-table" id="mtsn1RpDetailTable">
                         <thead>
                             <tr>
-                                <th style="width:38px; text-align:center;">No</th>
-                                <th style="width:112px;">Tanggal</th>
+                                <th style="width:40px; text-align:center;">No</th>
+                                <th style="width:118px;">Tanggal</th>
                                 <th>Kejuaraan / Lomba</th>
-                                <th style="width:175px;">Siswa / Tim Peraih</th>
-                                <th style="width:112px; text-align:center;">Peringkat</th>
-                                <th style="width:98px; text-align:center;">Tingkat</th>
+                                <th style="width:205px;">Siswa / Tim Peraih</th>
+                                <th style="width:105px; text-align:center;">Tingkat</th>
                                 <th class="col-aksi" style="width:65px; text-align:center;">Aksi</th>
                             </tr>
                         </thead>
@@ -1485,15 +1390,8 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                             $no = 1;
                             foreach ( $data['rows'] as $row ) :
                                 $t_style = $tingkat_badge_styles[ $row['tingkat'] ] ?? 'background:#f1f5f9;color:#334155;border-color:#cbd5e1;';
-                                $p_st    = $row['peringkat_style'];
-                                $p_css   = sprintf(
-                                    'background:%s;color:%s;border-color:%s;',
-                                    esc_attr( $p_st['bg'] ?? '#fef3c7' ),
-                                    esc_attr( $p_st['color'] ?? '#78350f' ),
-                                    esc_attr( $p_st['border'] ?? '#f59e0b' )
-                                );
                             ?>
-                                <tr class="mtsn1-rp-row" data-search="<?php echo esc_attr( strtolower( $row['title'] . ' ' . $row['peraih'] . ' ' . $row['tingkat'] . ' ' . $row['peringkat_label'] ) ); ?>">
+                                <tr class="mtsn1-rp-row" data-search="<?php echo esc_attr( strtolower( $row['title'] . ' ' . $row['peraih'] . ' ' . $row['tingkat'] ) ); ?>">
                                     <td style="text-align:center; color:#64748b;"><?php echo $no++; ?></td>
                                     <td style="white-space:nowrap; font-size:12px; color:#334155;"><?php echo esc_html( $row['date_fmt'] ); ?></td>
                                     <td style="font-weight:700; line-height:1.35;">
@@ -1502,11 +1400,6 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                                         </a>
                                     </td>
                                     <td style="font-size:12px; font-weight:600; color:#1e293b;"><?php echo esc_html( $row['peraih'] ); ?></td>
-                                    <td style="text-align:center;">
-                                        <span class="mtsn1-badge" style="<?php echo $p_css; ?>">
-                                            <?php echo esc_html( $row['peringkat_label'] ); ?>
-                                        </span>
-                                    </td>
                                     <td style="text-align:center;">
                                         <span class="mtsn1-badge" style="<?php echo esc_attr( $t_style ); ?>">
                                             <?php echo esc_html( $row['tingkat'] ); ?>
@@ -1526,7 +1419,7 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                 <div style="text-align:center; padding:36px 16px; color:#64748b;">
                     <span class="dashicons dashicons-awards" style="font-size:36px; width:36px; height:36px; color:#cbd5e1; margin-bottom:8px;"></span>
                     <p style="margin:0; font-weight:700; color:#334155;">Belum ada data prestasi pada periode atau filter yang dipilih.</p>
-                    <p style="margin:4px 0 0 0; font-size:12.5px;">Silakan ubah pilihan periode, tahun, tingkat, atau peringkat di bagian atas.</p>
+                    <p style="margin:4px 0 0 0; font-size:12.5px;">Silakan ubah pilihan periode, tahun, atau tingkat di bagian atas.</p>
                 </div>
             <?php endif; ?>
         </div>
@@ -1644,17 +1537,14 @@ function mtsn1_render_admin_rekap_prestasi_page() {
         syncPrintClasses();
 
         // 4. Data Grafik & Diagram Chart.js
-        var trendLabels     = <?php echo wp_json_encode( $data['chart_labels'] ); ?>;
-        var trendTotals     = <?php echo wp_json_encode( $data['chart_totals'] ); ?>;
-        var trendUnggulan   = <?php echo wp_json_encode( $data['chart_unggul'] ); ?>;
-        var tingkatLabels   = <?php echo wp_json_encode( array_keys( $data['tingkat_counts'] ) ); ?>;
-        var tingkatVals     = <?php echo wp_json_encode( array_values( $data['tingkat_counts'] ) ); ?>;
-        var peringkatLabels = <?php echo wp_json_encode( array_keys( $data['peringkat_counts'] ) ); ?>;
-        var peringkatVals   = <?php echo wp_json_encode( array_values( $data['peringkat_counts'] ) ); ?>;
+        var trendLabels   = <?php echo wp_json_encode( $data['chart_labels'] ); ?>;
+        var trendTotals   = <?php echo wp_json_encode( $data['chart_totals'] ); ?>;
+        var trendUnggulan = <?php echo wp_json_encode( $data['chart_unggul'] ); ?>;
+        var tingkatLabels = <?php echo wp_json_encode( array_keys( $data['tingkat_counts'] ) ); ?>;
+        var tingkatVals   = <?php echo wp_json_encode( array_values( $data['tingkat_counts'] ) ); ?>;
 
-        var trendChart     = null;
-        var tingkatChart   = null;
-        var peringkatChart = null;
+        var trendChart   = null;
+        var tingkatChart = null;
 
         // Plugin ringan: tampilkan angka nilai langsung di batang grafik (sangat jelas saat cetak A4)
         var barValuePlugin = {
@@ -1773,42 +1663,6 @@ function mtsn1_render_admin_rekap_prestasi_page() {
             });
         }
 
-        function buildPeringkatChart() {
-            var ctx = document.getElementById('mtsn1RpPeringkatChart');
-            if (!ctx || typeof Chart === 'undefined') return;
-            var totalAll = peringkatVals.reduce(function(a, b) { return a + b; }, 0);
-            if (!totalAll) {
-                ctx.parentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:12.5px;">Belum ada data peringkat pada periode ini.</div>';
-                return;
-            }
-            peringkatChart = new Chart(ctx, {
-                type: 'bar',
-                plugins: [barValuePlugin],
-                data: {
-                    labels: peringkatLabels,
-                    datasets: [{
-                        label: 'Jumlah Prestasi',
-                        data: peringkatVals,
-                        backgroundColor: ['#9333ea', '#f59e0b', '#64748b', '#ea580c', '#10b981', '#3b82f6'],
-                        borderRadius: 6,
-                        maxBarThickness: 24
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: { duration: 350 },
-                    layout: { padding: { right: 32 } },
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { beginAtZero: true, grace: '15%', ticks: { precision: 0, font: { size: 11 }, color: '#334155' } },
-                        y: { grid: { display: false }, ticks: { font: { size: 12, weight: '700' }, color: '#0f172a' } }
-                    }
-                }
-            });
-        }
-
         function initChartsWhenReady() {
             if (typeof Chart === 'undefined') {
                 setTimeout(initChartsWhenReady, 150);
@@ -1816,7 +1670,6 @@ function mtsn1_render_admin_rekap_prestasi_page() {
             }
             buildTrendChart('bar');
             buildTingkatChart();
-            buildPeringkatChart();
         }
         initChartsWhenReady();
 
@@ -1833,9 +1686,8 @@ function mtsn1_render_admin_rekap_prestasi_page() {
         function prepareChartsForPrint() {
             syncPrintClasses();
             var pairs = [
-                { chart: trendChart,     imgId: 'mtsn1RpTrendChartImg' },
-                { chart: tingkatChart,   imgId: 'mtsn1RpTingkatChartImg' },
-                { chart: peringkatChart, imgId: 'mtsn1PeringkatChartImg' }
+                { chart: trendChart,   imgId: 'mtsn1RpTrendChartImg' },
+                { chart: tingkatChart, imgId: 'mtsn1RpTingkatChartImg' }
             ];
             pairs.forEach(function(pair) {
                 var img = document.getElementById(pair.imgId);
