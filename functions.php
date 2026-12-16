@@ -422,6 +422,7 @@ require_once get_template_directory() . '/inc/admin-editorial-headline.php';
 require_once get_template_directory() . '/inc/admin-medsos.php';
 require_once get_template_directory() . '/inc/admin-instagram-sync.php';
 require_once get_template_directory() . '/inc/admin-prestasi-meta.php';
+require_once get_template_directory() . '/inc/admin-gtk-meta.php';
 
 // Hanya muat migrasi auto-sync jika belum pernah disinkronkan atau dipicu manual (?mtsn1_run_sync=1)
 if ( isset( $_GET['mtsn1_run_sync'] ) || get_option( 'mtsn1_alqalam_sync_version' ) !== 'v3_clean_series' || get_option( 'mtsn1_menu_and_slug_fix_version' ) !== 'v5_unify_sambutan_editorial' ) {

@@ -18,7 +18,6 @@ get_header();
         $tmpt  = get_post_meta( $id, '_tmpt', true );
         $tgl   = get_post_meta( $id, '_tgl', true );
         $sex   = get_post_meta( $id, '_sex', true );
-        $rel   = get_post_meta( $id, '_rel', true );
         $pen   = get_post_meta( $id, '_pen', true );
         $stat  = get_post_meta( $id, '_stat', true );
         $jen   = get_post_meta( $id, '_jen', true );
@@ -212,19 +211,10 @@ get_header();
               </div>
               <?php endif; ?>
 
-              <?php if ( $rel ) : ?>
-              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Agama</span>
-                <p class="text-sm font-black text-slate-800 mt-0.5"><?php echo esc_html( $rel ); ?></p>
-              </div>
-              <?php endif; ?>
-
-              <?php if ( $add ) : ?>
               <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 sm:col-span-2">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Alamat / Domisili</span>
-                <p class="text-sm font-medium text-slate-700 mt-0.5"><?php echo esc_html( $add ); ?></p>
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Alamat</span>
+                <p class="text-sm font-black text-slate-800 mt-0.5"><?php echo esc_html( $add ? $add : '-' ); ?></p>
               </div>
-              <?php endif; ?>
             </div>
 
             <!-- Riwayat Pendidikan (Educational History) -->
