@@ -312,3 +312,208 @@ function mtsn1_gtk_admin_column_content( $column, $post_id ) {
         echo $add ? esc_html( $add ) : '<span style="color:#94a3b8;">&mdash;</span>';
     }
 }
+
+/**
+ * 5. Normalisasi Nama Inti GTK untuk Pencocokan NIP yang Akurat
+ *    Menghapus gelar depan/belakang, tanda petik/backtick, dan variasi spasi/titik
+ *    agar perbedaan penulisan kecil (misal "Hj.", "S.Pd." vs "M.Pd", backtick vs apostrof)
+ *    tetap cocok tanpa salah sasaran ke orang lain.
+ */
+function mtsn1_normalize_gtk_core_name( $raw ) {
+    $name = html_entity_decode( (string) $raw, ENT_QUOTES, 'UTF-8' );
+    $name = mb_strtolower( trim( $name ), 'UTF-8' );
+
+    // Samakan & hapus karakter petik / backtick (Rofi`ah, Rofi’Ah, A'maliah, Nadi`In, Nisa')
+    $name = str_replace( array( "'", "`", "’", "‘", "´", "ʻ" ), '', $name );
+
+    // Potong gelar belakang setelah koma pertama (jika ada)
+    if ( strpos( $name, ',' ) !== false ) {
+        $parts = explode( ',', $name, 2 );
+        $name  = trim( $parts[0] );
+    }
+
+    // Hapus gelar belakang yang tidak diawali koma (misal: "Dewi Maria Ulva S.Pd", "Eka Gusstiyani S.SI", "Yuriati SS")
+    $suffix_pattern = '/(?:\s+|\.)(?:s\.?\s*pd\.?\s*i?|s\.?\s*ag|s\.?\s*si|s\.?\s*s|ss|s\.?\s*e|se|s\.?\s*kom|s\.?\s*hum|s\.?\s*ip|s\.?\s*sos|s\.?\s*t|m\.?\s*pd\.?\s*i?|m\.?\s*m|m\.?\s*si|a\.?\s*md\.?\s*kep)\.?\s*$/u';
+    for ( $i = 0; $i < 3; $i++ ) {
+        $cleaned = preg_replace( $suffix_pattern, '', $name );
+        if ( $cleaned === $name ) {
+            break;
+        }
+        $name = trim( $cleaned );
+    }
+
+    // Hapus gelar/sapaan depan berulang (Drs., Dra., Dr., H., Hj., KH., Prof.)
+    $prefix_pattern = '/^(?:prof|drs|dra|dr|kh|hj|h)\.?\s+/u';
+    for ( $i = 0; $i < 4; $i++ ) {
+        $cleaned = preg_replace( $prefix_pattern, '', $name );
+        if ( $cleaned === $name ) {
+            break;
+        }
+        $name = trim( $cleaned );
+    }
+
+    // Bersihkan tanda baca & rapikan spasi
+    $name = preg_replace( '/[.,\-_]+/', ' ', $name );
+    $name = preg_replace( '/\s+/', ' ', trim( $name ) );
+
+    // Alias resmi untuk perbedaan ejaan/singkatan yang sudah terverifikasi
+    $aliases = array(
+        'achamad saechoni'      => 'achmad saechoni',
+        'mainar amalia sasmita' => 'mainar amalia s',
+        'wahyu endang lestari'  => 'wahyu endang l',
+    );
+    if ( isset( $aliases[ $name ] ) ) {
+        $name = $aliases[ $name ];
+    }
+
+    return $name;
+}
+
+/**
+ * 6. Sinkronisasi Otomatis NIP GTK Berdasarkan Daftar Resmi (Jalan 1x Otomatis Saat Deploy)
+ *    - Hanya mengisi/memperbarui _nip pada GTK yang namanya cocok di website.
+ *    - Jika nama di website tidak ada di daftar -> dilewati (tidak diubah).
+ *    - Jika nama di daftar tidak ada di website -> dilewati (tidak membuat data baru).
+ *    - Dapat dipicu ulang secara manual oleh admin lewat parameter ?mtsn1_sync_gtk_nip=1.
+ */
+function mtsn1_run_gtk_nip_sync() {
+    $daftar_nip = array(
+        'Awang Mahaja, S.Pd.'               => '196610262007011017',
+        'Cholidya Noor Rahmadina, S.S'      => '20514655194002',
+        'Dewi Maria Ulva, M.Pd'             => '197803112005012003',
+        'Dhaniar Kumala Dewi, S.Pd'         => '198806192023212038',
+        'Dra. Atnawati'                     => '196612011998032001',
+        'Dra. Hj. Rofi’Ah, M.Pd.I'          => '196808172003122001',
+        'Dra. Ukhti Karomah'                => '196708072007012038',
+        'Drs. Achmad Saechoni, M.M'         => '196707041998031002',
+        'Drs. Agus Syaifudin'               => '196808161998031001',
+        'Drs. Dwi Santoso, M.Si'            => '196712271997031009',
+        'Drs. Matroni, M.Pd'                => '196608221998031001',
+        'Drs. Mikwan Umami, M.M'            => '196608092005011001',
+        'Drs. Sihabbudin'                   => '196804061997031001',
+        'Eny Fahliyah, M.Pd'                => '198103072005012003',
+        'Fajar Cahyono, S.Pd'               => '198807102019031001',
+        'Fatkul Aspar, S.Pd.I'              => '197501242007101001',
+        "Fitria Zahrotun Nisa', S.Pd"       => '1997071213242345',
+        'Happy Nur Firdausi, S.Pd'          => '198901242019032009',
+        'Iis Nadi`In Nuha, S.Pd.I'          => '198011032023212012',
+        'Imam Masrukin, M.Pd'               => '197510172007101003',
+        'Irma Noor Ilmi, S.Pd'              => '199106142025212006',
+        'Irnada Al Anati, S.Pd'             => '20514655189005',
+        'Isnaini Fauziyah, S.Pd'            => '199602122023212034',
+        'Ita Pradita, SE, M.Pd.I'           => '197807222007102003',
+        'Iva Asmaul Khusna, S.Pd'           => '198907142023212053',
+        'Khoirul A`maliah, S.Pd.I'          => '198405012019032010',
+        'Khoirul Anam, S.Pd'                => '197506172024211004',
+        'Khoirul Anwar, M.Pd'               => '198210082011011007',
+        'Khoirul Mutaqin, S.Pd.I'           => '198004082023211008',
+        'Lia Muafiqul Anjani, S.Pd'         => '199310152025052009',
+        'Lilik Wahyuningati, S.Pd'          => '197304302005012001',
+        'Mainar Amalia S., S.Pd'            => '199705132023212020',
+        "Mali'is Suroya, S.Pd"              => '198506022023212039',
+        'Miftahurroifah, S.Ag'              => '197202102006042029',
+        'Miqdarur Ridho, S.Pd.I'            => '198104022023211010',
+        'Misbahudin, S.Pd'                  => '197711012007101006',
+        'Mohamad Jamil, S.Pd.'              => '196811051994031002',
+        'Munawaroh, S.Ag'                   => '197410042007102003',
+        'Nada Firmana, M.Pd'                => '197805252007101001',
+        'Nila Yafie, S.Pd.'                 => '199205302025052004',
+        'Nina Nur Aini, S.Pd.'              => '199308022025052001',
+        'Nisma Rifqotun Nukma, S.Pd'        => '1997071213242344',
+        'Nova Dwi Wahyuni, S.Pd'            => '198911072025212020',
+        'Nurul Faridha, S.Pd'               => '197005191997032008',
+        'Nuzuli Rohmah, S.Pd'               => '200011052025052008',
+        'Peni Yuliana, S.Pd'                => '199707112025212011',
+        'Samsuri, S.Ag., M.Pd.I'            => '196908292005011002',
+        'Santi Finalia, S.Si'               => '198409092025212013',
+        'Setyowati, S.Pd'                   => '196905252023212005',
+        'Siti Afidatul Karomah, S.Pd'       => '199904082025052006',
+        'Siti Khodijah, S.Pd'               => '196607231994122002',
+        'Siti Nining Khoirun Nisa, S.Pd'    => '199604032019032016',
+        'Suci Lestari, S.Pd.'               => '197802142005012006',
+        'Sugeng Widodo, S.Ag'               => '197407052007011048',
+        'Sulistiyowati, S.Pd'               => '197107032005012003',
+        'Umi Masyitoh, S.Pd'                => '197106102007102001',
+        'Wahyu Endang L., S.Pd.'            => '199002122025212011',
+        'Wijiatin, S.Pd.'                   => '198310102023212035',
+        'Yuriati, S.Si'                     => '198306062025212015',
+        'Zulfatul Hana, S.E.'               => '197304102025212014',
+    );
+
+    $map = array();
+    foreach ( $daftar_nip as $label => $nip ) {
+        $core = mtsn1_normalize_gtk_core_name( $label );
+        if ( '' !== $core ) {
+            $map[ $core ] = array(
+                'label' => $label,
+                'nip'   => $nip,
+            );
+        }
+    }
+
+    $gtk_posts = get_posts( array(
+        'post_type'      => 'gtk',
+        'posts_per_page' => -1,
+        'post_status'    => array( 'publish', 'draft', 'pending', 'private' ),
+    ) );
+
+    $updated   = array();
+    $unchanged = array();
+    $matched   = array();
+
+    foreach ( $gtk_posts as $post ) {
+        $core = mtsn1_normalize_gtk_core_name( $post->post_title );
+        if ( ! isset( $map[ $core ] ) ) {
+            continue;
+        }
+
+        $target_nip   = $map[ $core ]['nip'];
+        $current_nip  = trim( (string) get_post_meta( $post->ID, '_nip', true ) );
+        $matched[ $core ] = true;
+
+        if ( $current_nip !== $target_nip ) {
+            update_post_meta( $post->ID, '_nip', $target_nip );
+            $updated[] = array(
+                'id'    => $post->ID,
+                'title' => $post->post_title,
+                'old'   => $current_nip,
+                'new'   => $target_nip,
+            );
+        } else {
+            $unchanged[] = array(
+                'id'    => $post->ID,
+                'title' => $post->post_title,
+                'nip'   => $target_nip,
+            );
+        }
+    }
+
+    $not_in_web = array();
+    foreach ( $map as $core => $info ) {
+        if ( ! isset( $matched[ $core ] ) ) {
+            $not_in_web[] = $info['label'];
+        }
+    }
+
+    update_option( 'mtsn1_gtk_nip_sync_version', 'v1_20261217', false );
+
+    if ( ! empty( $updated ) && function_exists( 'do_action' ) ) {
+        do_action( 'litespeed_purge_all' );
+    }
+
+    return array(
+        'updated'    => $updated,
+        'unchanged'  => $unchanged,
+        'not_in_web' => $not_in_web,
+    );
+}
+
+add_action( 'init', 'mtsn1_maybe_auto_sync_gtk_nip', 25 );
+function mtsn1_maybe_auto_sync_gtk_nip() {
+    $force = isset( $_GET['mtsn1_sync_gtk_nip'] ) && current_user_can( 'manage_options' );
+    if ( ! $force && 'v1_20261217' === get_option( 'mtsn1_gtk_nip_sync_version' ) ) {
+        return;
+    }
+    mtsn1_run_gtk_nip_sync();
+}
+
