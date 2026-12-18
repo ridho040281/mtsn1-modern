@@ -129,6 +129,25 @@ function mtsn1_parse_ig_caption( $caption ) {
 }
 
 /**
+ * Buat slug ASCII bersih tanpa karakter emoji atau percent-encoding (%xx)
+ * agar nama file gambar & permalink aman di semua server web (Linux/LiteSpeed/Cloudflare).
+ */
+function mtsn1_sanitize_ig_ascii_slug( $text, $fallback = 'prestasi-siswa', $max_len = 80 ) {
+    $clean = preg_replace( '/%[0-9a-f]{2}/i', '-', (string) $text );
+    $clean = remove_accents( $clean );
+    $clean = preg_replace( '/[^a-zA-Z0-9\s\-_]/', ' ', $clean );
+    $clean = sanitize_title( $clean );
+    $clean = preg_replace( '/%[0-9a-f]{2}/i', '', $clean );
+    $clean = trim( preg_replace( '/-+/', '-', $clean ), '-' );
+
+    if ( $max_len > 0 && strlen( $clean ) > $max_len ) {
+        $clean = trim( substr( $clean, 0, $max_len ), '-' );
+    }
+
+    return ! empty( $clean ) ? $clean : $fallback;
+}
+
+/**
  * Unduh Gambar dan Otomatis Konversi ke WebP Ringan (< 100 KB)
  */
 function mtsn1_download_and_convert_to_webp( $image_url, $title_slug ) {
@@ -142,10 +161,13 @@ function mtsn1_download_and_convert_to_webp( $image_url, $title_slug ) {
         return $tmp_file;
     }
 
-    $upload_dir = wp_upload_dir();
-    $filename_base = 'prestasi-ig-' . sanitize_title( $title_slug ) . '-' . time();
-    $final_path = $upload_dir['path'] . '/' . $filename_base . '.webp';
-    $final_url  = $upload_dir['url'] . '/' . $filename_base . '.webp';
+    $upload_dir    = wp_upload_dir();
+    $clean_slug    = mtsn1_sanitize_ig_ascii_slug( $title_slug, 'flyer', 80 );
+    $base_candidate = 'prestasi-ig-' . $clean_slug . '-' . time();
+    $unique_webp   = wp_unique_filename( $upload_dir['path'], $base_candidate . '.webp' );
+    $filename_base = pathinfo( $unique_webp, PATHINFO_FILENAME );
+    $final_path    = $upload_dir['path'] . '/' . $filename_base . '.webp';
+    $final_url     = $upload_dir['url'] . '/' . $filename_base . '.webp';
 
     $img_info = @getimagesize( $tmp_file );
     $converted = false;
@@ -255,9 +277,10 @@ function mtsn1_create_prestasi_from_ig_data( $item ) {
     $settings = mtsn1_get_ig_sync_settings();
     $status = ! empty( $settings['default_status'] ) ? $settings['default_status'] : 'publish';
 
-    // Buat Postingan Baru di Post Type 'prestasi'
+    // Buat Postingan Baru di Post Type 'prestasi' dengan permalink ASCII bersih
     $post_data = [
         'post_title'    => $parsed['title'],
+        'post_name'     => mtsn1_sanitize_ig_ascii_slug( $parsed['title'], 'prestasi-siswa', 100 ),
         'post_content'  => $parsed['content'],
         'post_status'   => $status,
         'post_type'     => 'prestasi',
@@ -718,4 +741,105 @@ function mtsn1_render_ig_sync_page() {
         </div>
     </div>
     <?php
+}
+
+/**
+ * Perbaikan otomatis satu kali untuk file gambar/slug prestasi IG lama yang terlanjur
+ * mengandung percent-encoding (%f0%9f...) akibat emoji di judul caption.
+ */
+add_action( 'init', 'mtsn1_fix_broken_ig_emoji_filenames', 25 );
+function mtsn1_fix_broken_ig_emoji_filenames() {
+    $option_key = 'mtsn1_ig_emoji_filename_fix_v1';
+    if ( get_option( $option_key ) === 'done' ) {
+        return;
+    }
+
+    global $wpdb;
+    $upload_dir = wp_upload_dir();
+    $basedir    = trailingslashit( $upload_dir['basedir'] );
+    $baseurl    = trailingslashit( $upload_dir['baseurl'] );
+    $touched    = false;
+
+    // 1. Rename file attachment yang mengandung karakter literal '%' di nama file
+    $broken_files = $wpdb->get_results(
+        "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND INSTR(meta_value, '%') > 0"
+    );
+
+    if ( ! empty( $broken_files ) ) {
+        foreach ( $broken_files as $row ) {
+            $att_id   = (int) $row->post_id;
+            $old_rel  = ltrim( str_replace( '\\', '/', $row->meta_value ), '/' );
+            $dir_rel  = dirname( $old_rel );
+            $dir_rel  = ( '.' === $dir_rel || '' === $dir_rel ) ? '' : trailingslashit( $dir_rel );
+            $old_base = basename( $old_rel );
+            $info     = pathinfo( $old_base );
+            $ext      = ! empty( $info['extension'] ) ? strtolower( $info['extension'] ) : 'webp';
+
+            $clean_stem = mtsn1_sanitize_ig_ascii_slug( $info['filename'], 'prestasi-ig-flyer', 0 );
+            $target_dir = $basedir . $dir_rel;
+            $new_base   = wp_unique_filename( $target_dir, $clean_stem . '.' . $ext );
+            $new_rel    = $dir_rel . $new_base;
+            $old_abs    = $basedir . $old_rel;
+            $new_abs    = $basedir . $new_rel;
+
+            if ( file_exists( $old_abs ) && @rename( $old_abs, $new_abs ) ) {
+                update_post_meta( $att_id, '_wp_attached_file', $new_rel );
+                $wpdb->update( $wpdb->posts, [ 'guid' => $baseurl . $new_rel ], [ 'ID' => $att_id ] );
+
+                $meta = wp_get_attachment_metadata( $att_id );
+                if ( is_array( $meta ) ) {
+                    $meta['file'] = $new_rel;
+                    if ( ! empty( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
+                        foreach ( $meta['sizes'] as $size_name => $size_data ) {
+                            if ( empty( $size_data['file'] ) ) {
+                                continue;
+                            }
+                            $old_thumb = $size_data['file'];
+                            if ( $old_thumb === $old_base ) {
+                                $meta['sizes'][ $size_name ]['file'] = $new_base;
+                                continue;
+                            }
+                            $t_info    = pathinfo( $old_thumb );
+                            $t_ext     = ! empty( $t_info['extension'] ) ? strtolower( $t_info['extension'] ) : $ext;
+                            $new_thumb = mtsn1_sanitize_ig_ascii_slug( $t_info['filename'], $clean_stem . '-' . $size_name, 0 ) . '.' . $t_ext;
+
+                            if ( $old_thumb !== $new_thumb && file_exists( $target_dir . $old_thumb ) && @rename( $target_dir . $old_thumb, $target_dir . $new_thumb ) ) {
+                                $meta['sizes'][ $size_name ]['file'] = $new_thumb;
+                            }
+                        }
+                    }
+                    wp_update_attachment_metadata( $att_id, $meta );
+                }
+                clean_post_cache( $att_id );
+                $touched = true;
+            }
+        }
+    }
+
+    // 2. Rapikan permalink slug post prestasi yang masih mengandung percent-encoding emoji (%)
+    $broken_posts = $wpdb->get_results(
+        "SELECT ID, post_title, post_name, post_status, post_type, post_parent FROM {$wpdb->posts} WHERE post_type = 'prestasi' AND INSTR(post_name, '%') > 0"
+    );
+    if ( ! empty( $broken_posts ) ) {
+        foreach ( $broken_posts as $bp ) {
+            $clean_slug  = mtsn1_sanitize_ig_ascii_slug( $bp->post_title, 'prestasi-siswa-' . $bp->ID, 100 );
+            $unique_slug = wp_unique_post_slug( $clean_slug, (int) $bp->ID, $bp->post_status, $bp->post_type, (int) $bp->post_parent );
+            if ( ! empty( $bp->post_name ) && $bp->post_name !== $unique_slug ) {
+                add_post_meta( (int) $bp->ID, '_wp_old_slug', $bp->post_name );
+            }
+            $wpdb->update(
+                $wpdb->posts,
+                [ 'post_name' => $unique_slug ],
+                [ 'ID' => (int) $bp->ID ]
+            );
+            clean_post_cache( (int) $bp->ID );
+            $touched = true;
+        }
+    }
+
+    update_option( $option_key, 'done', true );
+
+    if ( $touched && has_action( 'litespeed_purge_all' ) ) {
+        do_action( 'litespeed_purge_all' );
+    }
 }
