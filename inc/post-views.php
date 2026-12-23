@@ -137,17 +137,18 @@ function mtsn1_render_post_views_tracker_script() {
             alreadyCounted = sessionStorage.getItem(sessionKey) === '1';
           } catch(e) {}
 
+          // Jika sudah dihitung di sesi ini, cukup gunakan angka yang sudah dirender HTML (hemat admin-ajax.php)
+          if (alreadyCounted) return;
+
           var ajaxUrl = '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>';
-          var url = ajaxUrl + '?action=mtsn1_track_view&post_id=' + encodeURIComponent(postId) + (alreadyCounted ? '&only_get=1' : '');
+          var url = ajaxUrl + '?action=mtsn1_track_view&post_id=' + encodeURIComponent(postId);
 
           fetch(url)
             .then(function(res) { return res.json(); })
             .then(function(data) {
               if (data && data.success && data.data && data.data.formatted) {
                 el.textContent = data.data.formatted;
-                if (!alreadyCounted) {
-                  try { sessionStorage.setItem(sessionKey, '1'); } catch(e) {}
-                }
+                try { sessionStorage.setItem(sessionKey, '1'); } catch(e) {}
               }
             })
             .catch(function(err) {});

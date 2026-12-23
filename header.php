@@ -17,21 +17,6 @@
   <link rel="icon" type="image/png" sizes="32x32" href="<?php echo esc_url( get_template_directory_uri() . '/assets/img/pwa/favicon-32.png' ); ?>">
   <link rel="icon" type="image/png" sizes="16x16" href="<?php echo esc_url( get_template_directory_uri() . '/assets/img/pwa/favicon-16.png' ); ?>">
 
-  <!-- Instant Page Preloading (Speculation Rules API) -->
-  <script type="speculationrules">
-  {
-    "prerender": [
-      {
-        "source": "list",
-        "urls": [
-          "<?php echo esc_url( home_url( '/' ) ); ?>",
-          "<?php echo esc_url( home_url( '/prestasi/' ) ); ?>",
-          "<?php echo esc_url( home_url( '/gtk/' ) ); ?>"
-        ]
-      }
-    ]
-  }
-  </script>
   <!-- Fail-safe: Sembunyikan item Statistik Publikasi di bawah dropdown Info Publikasi -->
   <style>
     li[data-menu*="PUBLIKASI"] li:has(a[href*="statistik"]),
@@ -113,20 +98,37 @@
         <marquee onmouseover="this.stop();" onmouseout="this.start();" scrollamount="6" class="font-medium text-slate-100 block align-middle">
           <div class="inline-flex items-center gap-8 whitespace-nowrap">
             <?php
-            $ticker_q = new WP_Query( array(
-                'post_type'      => array( 'pengumuman', 'post' ),
-                'posts_per_page' => 5,
-                'post_status'    => 'publish',
-            ) );
-            if ( $ticker_q->have_posts() ) :
-                while ( $ticker_q->have_posts() ) : $ticker_q->the_post();
+            $ticker_items = get_transient( 'mtsn1_header_ticker_v1' );
+            if ( false === $ticker_items ) {
+                $ticker_items = array();
+                $ticker_q     = new WP_Query( array(
+                    'post_type'              => array( 'pengumuman', 'post' ),
+                    'posts_per_page'         => 5,
+                    'post_status'            => 'publish',
+                    'no_found_rows'          => true,
+                    'update_post_meta_cache' => false,
+                    'update_post_term_cache' => false,
+                ) );
+                if ( $ticker_q->have_posts() ) {
+                    while ( $ticker_q->have_posts() ) {
+                        $ticker_q->the_post();
+                        $ticker_items[] = array(
+                            'url'   => get_permalink(),
+                            'title' => get_the_title(),
+                        );
+                    }
+                    wp_reset_postdata();
+                }
+                set_transient( 'mtsn1_header_ticker_v1', $ticker_items, 10 * MINUTE_IN_SECONDS );
+            }
+            if ( ! empty( $ticker_items ) ) :
+                foreach ( $ticker_items as $t_item ) :
                     ?>
-                    <a href="<?php the_permalink(); ?>" class="hover:text-gold-300 transition inline-flex items-center gap-2 whitespace-nowrap text-slate-100">
-                      <span>📢 <?php the_title(); ?></span>
+                    <a href="<?php echo esc_url( $t_item['url'] ); ?>" class="hover:text-gold-300 transition inline-flex items-center gap-2 whitespace-nowrap text-slate-100">
+                      <span>📢 <?php echo esc_html( $t_item['title'] ); ?></span>
                     </a>
                     <?php
-                endwhile;
-                wp_reset_postdata();
+                endforeach;
             else :
                 ?>
                 <span class="whitespace-nowrap">📢 Selamat Datang di Website Resmi MTsN 1 Blitar (Madrasah Mandiri Berprestasi).</span>

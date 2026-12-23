@@ -47,8 +47,8 @@ add_action( 'after_setup_theme', 'mtsn1_setup' );
  * Enqueue scripts and styles.
  */
 function mtsn1_scripts() {
-    // Google Fonts - Plus Jakarta Sans
-    wp_enqueue_style( 'mtsn1-google-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap', array(), null );
+    // Google Fonts - Plus Jakarta Sans (bobot esensial saja agar lebih cepat diunduh)
+    wp_enqueue_style( 'mtsn1-google-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap', array(), null );
 
     // Font Awesome 6
     wp_enqueue_style( 'mtsn1-font-awesome', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css', array(), '6.5.1' );
@@ -326,6 +326,49 @@ class MTSN1_Walker_Nav_Menu extends Walker_Nav_Menu {
 }
 
 /**
+ * Helper ter-cache untuk mengambil permalink postingan Editorial terbaru (hemat query di menu)
+ */
+function mtsn1_get_latest_editorial_permalink() {
+    static $cached_url = null;
+    if ( null !== $cached_url ) {
+        return $cached_url;
+    }
+
+    $transient_url = get_transient( 'mtsn1_editorial_permalink_v1' );
+    if ( false !== $transient_url ) {
+        $cached_url = (string) $transient_url;
+        return $cached_url;
+    }
+
+    $editorial_posts = get_posts( array(
+        'post_type'              => 'editorial',
+        'posts_per_page'         => 1,
+        'post_status'            => 'publish',
+        'fields'                 => 'ids',
+        'no_found_rows'          => true,
+        'update_post_meta_cache' => false,
+        'update_post_term_cache' => false,
+    ) );
+
+    $cached_url = ! empty( $editorial_posts ) ? get_permalink( $editorial_posts[0] ) : '';
+    set_transient( 'mtsn1_editorial_permalink_v1', $cached_url, HOUR_IN_SECONDS );
+    return $cached_url;
+}
+
+// Bersihkan cache transient ticker & editorial otomatis saat postingan terkait disimpan
+add_action( 'save_post', function( $post_id ) {
+    if ( wp_is_post_revision( $post_id ) ) {
+        return;
+    }
+    $ptype = get_post_type( $post_id );
+    if ( in_array( $ptype, array( 'post', 'pengumuman' ), true ) ) {
+        delete_transient( 'mtsn1_header_ticker_v1' );
+    } elseif ( 'editorial' === $ptype ) {
+        delete_transient( 'mtsn1_editorial_permalink_v1' );
+    }
+} );
+
+/**
  * Filter objek menu navigasi WordPress:
  * 1. Buang submenu 'Statistik' dari dropdown manapun (karena sudah diwakili oleh menu 'Bidang Humas').
  * 2. Pastikan submenu 'Bidang Humas' selalu mengarah ke /statistik-publikasi/.
@@ -356,13 +399,9 @@ function mtsn1_filter_nav_menu_objects( $items, $args ) {
 
         // Pastikan menu Sambutan Kepala Madrasah mengarah ke postingan Editorial resmi
         if ( stripos( $title, 'Sambutan Kepala Madrasah' ) !== false || ( stripos( $title, 'Sambutan' ) !== false && stripos( $title, 'Kepala' ) !== false ) ) {
-            $editorial_posts = get_posts( array(
-                'post_type'      => 'editorial',
-                'posts_per_page' => 1,
-                'post_status'    => 'publish',
-            ) );
-            if ( ! empty( $editorial_posts ) ) {
-                $item->url = get_permalink( $editorial_posts[0]->ID );
+            $ed_url = mtsn1_get_latest_editorial_permalink();
+            if ( '' !== $ed_url ) {
+                $item->url = $ed_url;
             }
         }
     }

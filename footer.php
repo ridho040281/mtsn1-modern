@@ -5,7 +5,7 @@
         <!-- Kolom 1: Profil Lembaga -->
         <div class="space-y-4">
           <div class="flex items-center gap-3">
-            <img src="<?php echo esc_url( home_url( '/wp-content/uploads/2024/01/ikon_mtsn1blitar.png' ) ); ?>" alt="Logo MTsN 1 Blitar" class="w-11 h-11 object-contain" onerror="this.onerror=null; this.src='<?php echo esc_url( get_template_directory_uri() . '/screenshot.png' ); ?>';">
+            <img src="<?php echo esc_url( home_url( '/wp-content/uploads/2024/01/ikon_mtsn1blitar.png' ) ); ?>" alt="Logo MTsN 1 Blitar" width="44" height="44" loading="lazy" decoding="async" class="w-11 h-11 object-contain" onerror="this.onerror=null; this.src='<?php echo esc_url( get_template_directory_uri() . '/screenshot.png' ); ?>';">
             <div>
               <h4 class="text-lg font-black text-white leading-tight">MTsN 1 BLITAR</h4>
               <p class="text-[11px] text-emerald-400 font-bold">Kementerian Agama RI</p>
@@ -152,7 +152,7 @@
   <!-- PWA INSTALL APP BANNER (Mobile & Desktop App Install Toast) -->
   <div id="pwaInstallBanner" class="hidden fixed bottom-20 left-4 right-4 sm:bottom-6 sm:right-6 sm:left-auto sm:max-w-sm z-40 bg-slate-950/95 backdrop-blur-md text-white p-3.5 rounded-2xl shadow-2xl border border-emerald-500/30 flex items-center justify-between gap-3 animate-fade-in">
     <div class="flex items-center gap-2.5">
-      <img src="<?php echo esc_url( home_url( '/pwa-icon-192.png' ) ); ?>" alt="Logo MTsN 1 Blitar" class="w-9 h-9 rounded-xl shadow">
+      <img src="<?php echo esc_url( home_url( '/pwa-icon-192.png' ) ); ?>" alt="Logo MTsN 1 Blitar" width="36" height="36" loading="lazy" decoding="async" class="w-9 h-9 rounded-xl shadow">
       <div class="leading-tight">
         <h5 class="text-xs font-black text-white">Pasang Aplikasi MTsN 1 Blitar</h5>
         <p class="text-[10px] text-emerald-300">Akses lebih cepat langsung dari layar HP</p>
@@ -216,31 +216,7 @@
       });
     }
 
-    // 3. Instant Hover/Touch Link Preloader (Sub-second navigation)
-    (function() {
-      const prefetched = new Set();
-      function prefetchUrl(url) {
-        if (prefetched.has(url)) return;
-        prefetched.add(url);
-        const link = document.createElement('link');
-        link.rel = 'prefetch';
-        link.href = url;
-        document.head.appendChild(link);
-      }
-
-      function handleHover(e) {
-        const a = e.target.closest('a');
-        if (!a || !a.href) return;
-        const url = a.href;
-        // Only prefetch internal links
-        if (url.startsWith('<?php echo esc_url( home_url() ); ?>') && !url.includes('#') && !url.includes('wp-admin') && !url.includes('wp-login')) {
-          prefetchUrl(url);
-        }
-      }
-
-      document.addEventListener('mouseover', handleHover, { passive: true });
-      document.addEventListener('touchstart', handleHover, { passive: true });
-    })();
+    // 3. Hover/Touch prefetch dinonaktifkan agar tidak membombardir PHP worker server hosting saat kursor melintasi banyak menu/kartu.
 
     // 4. Smart Document Embed Enhancer (Full-page PDF & Google Drive Viewer)
     (function() {

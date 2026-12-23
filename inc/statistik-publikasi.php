@@ -12,6 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 1. Otomatis buat halaman 'Statistik Publikasi' di database jika belum ada
  */
 add_action( 'init', function() {
+    if ( 'yes' === get_option( 'mtsn1_stat_page_exists_v1' ) ) {
+        return;
+    }
     if ( ! get_page_by_path( 'statistik-publikasi' ) ) {
         wp_insert_post( array(
             'post_title'   => 'Statistik Publikasi',
@@ -21,6 +24,7 @@ add_action( 'init', function() {
             'post_content' => 'Pusat data, statistik publikasi kabar berita, dan rekapitulasi capaian prestasi MTsN 1 Blitar.',
         ) );
     }
+    update_option( 'mtsn1_stat_page_exists_v1', 'yes', true );
 } );
 
 /**

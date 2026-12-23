@@ -152,7 +152,7 @@ add_filter( 'wp_editor_set_quality', function( $quality, $mime_type ) {
  * Self-Healing / Pemulihan Otomatis untuk Lampiran Media yang Ekstensinya Mismatch
  * (Misalnya file tersimpan fisik sebagai .webp namun metadata WordPress mencari .jpeg)
  */
-add_action( 'init', 'mtsn1_repair_attachment_file_mismatch' );
+add_action( 'admin_init', 'mtsn1_repair_attachment_file_mismatch' );
 function mtsn1_repair_attachment_file_mismatch() {
     $check_ids = array();
     if ( isset( $_GET['item'] ) ) {
@@ -161,8 +161,15 @@ function mtsn1_repair_attachment_file_mismatch() {
     if ( isset( $_GET['post'] ) ) {
         $check_ids[] = absint( $_GET['post'] );
     }
-    // Pastikan item 9716 (lampiran kunjungan Trenggalek yang baru diedit) selalu dipulihkan
-    $check_ids[] = 9716;
+    // Jalankan pemulihan ID 9716 sekali saja (tidak perlu scan disk di setiap page load)
+    if ( 'done' !== get_option( 'mtsn1_att_9716_repaired_v1' ) ) {
+        $check_ids[] = 9716;
+        update_option( 'mtsn1_att_9716_repaired_v1', 'done', true );
+    }
+
+    if ( empty( $check_ids ) ) {
+        return;
+    }
 
     $upload_dir = wp_upload_dir();
     $base_dir   = $upload_dir['basedir'];

@@ -15,9 +15,11 @@ get_header();
           <?php
           // Query slide gambar
           $slider_query = new WP_Query( array(
-              'post_type'      => 'slider',
-              'posts_per_page' => 5,
-              'post_status'    => 'publish',
+              'post_type'              => 'slider',
+              'posts_per_page'         => 5,
+              'post_status'            => 'publish',
+              'no_found_rows'          => true,
+              'update_post_term_cache' => false,
           ) );
 
           $slides_data = array();
@@ -67,7 +69,7 @@ get_header();
 
           <div class="relative rounded-xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-700/60 group bg-slate-950 aspect-[1920/700] sm:aspect-[16/8]">
             <!-- Slide Image (Skala Sesuai Asli 1920x700 Tanpa Pemotongan Logo di HP) -->
-            <img id="mainSliderImg" src="<?php echo esc_url( $first_slide['img'] ); ?>" alt="Banner Madrasah" class="w-full h-full object-cover transition-opacity duration-700" decoding="async">
+            <img id="mainSliderImg" src="<?php echo esc_url( $first_slide['img'] ); ?>" alt="Banner Madrasah" class="w-full h-full object-cover transition-opacity duration-700" fetchpriority="high" decoding="async">
             
             <!-- Overlay Gradient & Text Caption: Sembunyi Total di HP (Opsi A) agar Poster Bersih 100% -->
             <div class="hidden sm:flex absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent flex-col justify-end p-5 sm:p-7 pointer-events-none">
@@ -133,9 +135,11 @@ get_header();
   <?php
   // Query data Editorial Kepala Madrasah (Menu Editorial di WP-Admin)
   $editorial_query = new WP_Query( array(
-      'post_type'      => 'editorial',
-      'posts_per_page' => 1,
-      'post_status'    => 'publish',
+      'post_type'              => 'editorial',
+      'posts_per_page'         => 1,
+      'post_status'            => 'publish',
+      'no_found_rows'          => true,
+      'update_post_term_cache' => false,
   ) );
 
   $editorial_title    = 'Sekapur Sirih Pimpinan';
@@ -201,8 +205,8 @@ get_header();
                  class="w-auto max-h-[420px] sm:max-h-[480px] lg:max-h-[520px] object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.15)] hover:scale-105 transition-transform duration-500" 
                  width="400"
                  height="520"
-                 loading="eager"
-                 fetchpriority="high"
+                 loading="lazy"
+                 decoding="async"
                  onerror="this.onerror=null; this.src='<?php echo esc_url( get_template_directory_uri() . '/assets/img/kepala-madrasah.webp' ); ?>';">
           </div>
         </div>
@@ -300,11 +304,12 @@ get_header();
             'post_type'      => 'post',
             'posts_per_page' => 3,
             'post_status'    => 'publish',
+            'no_found_rows'  => true,
         ) );
 
         if ( $news_q->have_posts() ) :
             while ( $news_q->have_posts() ) : $news_q->the_post();
-                $thumb = mtsn1_get_post_thumbnail_url( get_the_ID(), 'full' );
+                $thumb = mtsn1_get_post_thumbnail_url( get_the_ID(), 'medium_large' );
                 $cats = get_the_category();
                 $cat_name = ! empty( $cats ) ? $cats[0]->name : 'Warta';
                 ?>
@@ -312,7 +317,7 @@ get_header();
                   <div>
                     <!-- Photo Container Aspect 16:10 -->
                     <a href="<?php the_permalink(); ?>" class="block overflow-hidden rounded-2xl aspect-[16/10] bg-slate-100 mb-4 relative shadow-sm">
-                      <img src="<?php echo esc_url( $thumb ); ?>" alt="<?php the_title(); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                      <img src="<?php echo esc_url( $thumb ); ?>" alt="<?php the_title(); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                       <div class="absolute top-3 left-3">
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white shadow-md">
                           <?php echo esc_html( $cat_name ); ?>
@@ -470,9 +475,12 @@ get_header();
             <div class="space-y-3">
               <?php
               $papan_pengumuman_q = new WP_Query( array(
-                  'post_type'      => 'pengumuman',
-                  'posts_per_page' => 4,
-                  'post_status'    => 'publish',
+                  'post_type'              => 'pengumuman',
+                  'posts_per_page'         => 4,
+                  'post_status'            => 'publish',
+                  'no_found_rows'          => true,
+                  'update_post_meta_cache' => false,
+                  'update_post_term_cache' => false,
               ) );
 
               if ( $papan_pengumuman_q->have_posts() ) :
@@ -536,13 +544,15 @@ get_header();
               <?php
               $today = date( 'Y-m-d' );
               $papan_agenda_q = new WP_Query( array(
-                  'post_type'      => 'agenda',
-                  'posts_per_page' => 4,
-                  'post_status'    => 'publish',
-                  'meta_key'       => '_tevent',
-                  'orderby'        => 'meta_value',
-                  'order'          => 'ASC',
-                  'meta_query'     => array(
+                  'post_type'              => 'agenda',
+                  'posts_per_page'         => 4,
+                  'post_status'            => 'publish',
+                  'no_found_rows'          => true,
+                  'update_post_term_cache' => false,
+                  'meta_key'               => '_tevent',
+                  'orderby'                => 'meta_value',
+                  'order'                  => 'ASC',
+                  'meta_query'             => array(
                       array(
                           'key'     => '_tevent',
                           'value'   => $today,
@@ -555,12 +565,14 @@ get_header();
               // Fallback if no upcoming events
               if ( ! $papan_agenda_q->have_posts() ) {
                   $papan_agenda_q = new WP_Query( array(
-                      'post_type'      => 'agenda',
-                      'posts_per_page' => 4,
-                      'post_status'    => 'publish',
-                      'meta_key'       => '_tevent',
-                      'orderby'        => 'meta_value',
-                      'order'          => 'ASC',
+                      'post_type'              => 'agenda',
+                      'posts_per_page'         => 4,
+                      'post_status'            => 'publish',
+                      'no_found_rows'          => true,
+                      'update_post_term_cache' => false,
+                      'meta_key'               => '_tevent',
+                      'orderby'                => 'meta_value',
+                      'order'                  => 'ASC',
                   ) );
               }
 
@@ -653,9 +665,11 @@ get_header();
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <?php
         $gtk_q = new WP_Query( array(
-            'post_type'      => 'gtk',
-            'posts_per_page' => 6,
-            'post_status'    => 'publish',
+            'post_type'              => 'gtk',
+            'posts_per_page'         => 6,
+            'post_status'            => 'publish',
+            'no_found_rows'          => true,
+            'update_post_term_cache' => false,
         ) );
 
         if ( $gtk_q->have_posts() ) :
@@ -666,7 +680,7 @@ get_header();
                 <a href="<?php the_permalink(); ?>" class="bg-slate-50 rounded-2xl p-4 text-center border border-slate-200 hover:border-emerald-500 hover:shadow-md transition group block">
                   <div class="w-16 h-16 mx-auto rounded-full overflow-hidden bg-slate-200 border-2 border-emerald-500 mb-3 shadow-inner group-hover:scale-105 transition">
                     <?php if ( $thumb ) : ?>
-                      <img src="<?php echo esc_url( $thumb ); ?>" alt="<?php the_title(); ?>" class="w-full h-full object-cover">
+                      <img src="<?php echo esc_url( $thumb ); ?>" alt="<?php the_title(); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover">
                     <?php else : ?>
                       <div class="w-full h-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold">
                         <i class="fa-solid fa-user-tie"></i>
@@ -713,6 +727,7 @@ get_header();
           'post_type'      => 'blog',
           'posts_per_page' => 4,
           'post_status'    => 'publish',
+          'no_found_rows'  => true,
           'orderby'        => 'date',
           'order'          => 'DESC',
       ) );
@@ -741,7 +756,7 @@ get_header();
                 <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 mb-5 border-b border-slate-100 gap-3">
                   <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
                     <div class="p-2 px-3.5 bg-white rounded-2xl border border-slate-200/90 shadow-sm inline-flex shrink-0 w-fit">
-                      <img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/11/logo-al-qalam.webp' ) ); ?>" alt="Logo Al-Qalam" class="h-11 sm:h-12 w-auto object-contain">
+                      <img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/11/logo-al-qalam.webp' ) ); ?>" alt="Logo Al-Qalam" loading="lazy" decoding="async" class="h-11 sm:h-12 w-auto object-contain">
                     </div>
                     <div>
                       <div class="flex items-center gap-2 mb-1">
@@ -767,7 +782,7 @@ get_header();
                   <!-- Foto Penulis Proporsional (~160px, berbingkai rapi) -->
                   <div class="w-full sm:w-40 shrink-0 flex flex-col items-center">
                     <div class="w-36 h-44 sm:w-40 sm:h-48 rounded-2xl overflow-hidden bg-slate-900 border-2 border-emerald-500/20 shadow-md relative group">
-                      <img src="<?php echo esc_url( $feat_photo ); ?>" alt="<?php echo esc_attr( $feat_author['name'] ); ?>" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                      <img src="<?php echo esc_url( $feat_photo ); ?>" alt="<?php echo esc_attr( $feat_author['name'] ); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
                       <div class="absolute bottom-2 inset-x-2 text-center bg-slate-950/80 backdrop-blur-sm rounded-lg py-1 px-1 text-white text-[9px] font-bold">
                         <i class="fa-regular fa-clock text-amber-400 mr-0.5"></i> <?php echo esc_html( $feat_reading ); ?> mnt baca
                       </div>
@@ -841,7 +856,7 @@ get_header();
                   ?>
                     <a href="<?php echo esc_url( get_permalink( $p_id ) ); ?>" class="py-3 flex items-center gap-3.5 group block hover:bg-slate-50/90 -mx-2 px-2.5 rounded-2xl transition duration-200">
                       <div class="w-12 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200 shadow-sm relative">
-                        <img src="<?php echo esc_url( $p_photo ); ?>" alt="<?php echo esc_attr( $p_author['name'] ); ?>" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300">
+                        <img src="<?php echo esc_url( $p_photo ); ?>" alt="<?php echo esc_attr( $p_author['name'] ); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300">
                       </div>
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5 mb-1">
@@ -908,11 +923,13 @@ get_header();
         <!-- Video Player Highlight (Col 7) -->
         <?php
         $video_query = new WP_Query( array(
-            'post_type'      => 'video',
-            'posts_per_page' => 5,
-            'post_status'    => 'publish',
-            'orderby'        => 'date',
-            'order'          => 'DESC',
+            'post_type'              => 'video',
+            'posts_per_page'         => 5,
+            'post_status'            => 'publish',
+            'no_found_rows'          => true,
+            'update_post_term_cache' => false,
+            'orderby'                => 'date',
+            'order'                  => 'DESC',
         ) );
 
         $videos_list = array();
@@ -950,8 +967,13 @@ get_header();
         ?>
         <div class="lg:col-span-7 bg-slate-950 rounded-3xl p-5 border border-slate-800 shadow-xl flex flex-col justify-between">
           <div>
-            <div class="relative overflow-hidden rounded-2xl aspect-video bg-black shadow-inner">
-              <iframe id="mainVideoPlayer" class="w-full h-full" src="https://www.youtube.com/embed/<?php echo esc_attr( $active_video['yt_id'] ); ?>?rel=0" title="<?php echo esc_attr( $active_video['title'] ); ?>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            <div id="mainVideoWrap" class="relative overflow-hidden rounded-2xl aspect-video bg-black shadow-inner group cursor-pointer" onclick="loadMainYouTube('<?php echo esc_js( $active_video['yt_id'] ); ?>', '<?php echo esc_js( $active_video['title'] ); ?>')">
+              <img id="mainVideoPoster" src="https://i.ytimg.com/vi/<?php echo esc_attr( $active_video['yt_id'] ); ?>/hqdefault.jpg" alt="<?php echo esc_attr( $active_video['title'] ); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-center justify-center">
+                <span class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-red-600 group-hover:bg-red-500 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300" aria-label="Putar Video">
+                  <i class="fa-solid fa-play text-xl sm:text-2xl ml-1"></i>
+                </span>
+              </div>
             </div>
 
             <!-- Video Info & Subscribe -->
@@ -969,6 +991,34 @@ get_header();
             </div>
           </div>
 
+          <script>
+          function loadMainYouTube(ytId, title) {
+            var wrap = document.getElementById('mainVideoWrap');
+            if (!wrap) return;
+            wrap.onclick = null;
+            wrap.classList.remove('cursor-pointer');
+            wrap.innerHTML = '<iframe id="mainVideoPlayer" class="w-full h-full" src="https://www.youtube.com/embed/' + encodeURIComponent(ytId) + '?autoplay=1&rel=0" title="' + String(title || '').replace(/"/g, '&quot;') + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+          }
+          function changeMainVideo(ytId, title, btn) {
+            var player = document.getElementById('mainVideoPlayer');
+            var titleEl = document.getElementById('mainVideoTitle');
+            if (player) {
+              player.src = 'https://www.youtube.com/embed/' + encodeURIComponent(ytId) + '?autoplay=1&rel=0';
+            } else {
+              loadMainYouTube(ytId, title);
+            }
+            if (titleEl) {
+              titleEl.textContent = title;
+            }
+            document.querySelectorAll('.video-pill').forEach(function(el) {
+              el.className = 'video-pill text-left px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition border flex items-center gap-2 shrink-0 bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white';
+            });
+            if (btn) {
+              btn.className = 'video-pill text-left px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition border flex items-center gap-2 shrink-0 bg-emerald-600 text-white border-emerald-500';
+            }
+          }
+          </script>
+
           <?php if ( count( $videos_list ) > 1 ) : ?>
           <!-- Video Selector List -->
           <div class="mt-4 pt-3 border-t border-slate-800/80">
@@ -982,24 +1032,6 @@ get_header();
               <?php endforeach; ?>
             </div>
           </div>
-          <script>
-          function changeMainVideo(ytId, title, btn) {
-            var player = document.getElementById('mainVideoPlayer');
-            var titleEl = document.getElementById('mainVideoTitle');
-            if (player) {
-              player.src = 'https://www.youtube.com/embed/' + ytId + '?autoplay=1&rel=0';
-            }
-            if (titleEl) {
-              titleEl.textContent = title;
-            }
-            document.querySelectorAll('.video-pill').forEach(function(el) {
-              el.className = 'video-pill text-left px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition border flex items-center gap-2 shrink-0 bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white';
-            });
-            if (btn) {
-              btn.className = 'video-pill text-left px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition border flex items-center gap-2 shrink-0 bg-emerald-600 text-white border-emerald-500';
-            }
-          }
-          </script>
           <?php endif; ?>
         </div>
 
@@ -1007,9 +1039,11 @@ get_header();
         <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
           <?php
           $galeri_q = new WP_Query( array(
-              'post_type'      => 'galeri',
-              'posts_per_page' => 4,
-              'post_status'    => 'publish',
+              'post_type'              => 'galeri',
+              'posts_per_page'         => 4,
+              'post_status'            => 'publish',
+              'no_found_rows'          => true,
+              'update_post_term_cache' => false,
           ) );
 
           if ( $galeri_q->have_posts() ) :
@@ -1017,7 +1051,7 @@ get_header();
                   $thumb = mtsn1_get_post_thumbnail_url( get_the_ID(), 'mtsn1-card' );
                   ?>
                   <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800 relative group cursor-pointer border border-slate-800">
-                    <img src="<?php echo esc_url( $thumb ); ?>" alt="<?php the_title(); ?>" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                    <img src="<?php echo esc_url( $thumb ); ?>" alt="<?php the_title(); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
                     <a href="<?php the_permalink(); ?>" class="absolute inset-0 bg-slate-950/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <i class="fa-solid fa-expand text-white text-xl"></i>
                     </a>
@@ -1027,10 +1061,10 @@ get_header();
               wp_reset_postdata();
           else :
               ?>
-              <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/santri.jpg' ) ); ?>" class="w-full h-full object-cover"></div>
-              <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/DSC03282-scaled.jpg' ) ); ?>" class="w-full h-full object-cover"></div>
-              <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-17-at-08.31.54.jpeg' ) ); ?>" class="w-full h-full object-cover"></div>
-              <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/DSC_0151-scaled-e1791690209861.jpg' ) ); ?>" class="w-full h-full object-cover"></div>
+              <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/santri.jpg' ) ); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover"></div>
+              <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/DSC03282-scaled.jpg' ) ); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover"></div>
+              <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-17-at-08.31.54.jpeg' ) ); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover"></div>
+              <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-800"><img src="<?php echo esc_url( home_url( '/wp-content/uploads/2026/10/DSC_0151-scaled-e1791690209861.jpg' ) ); ?>" loading="lazy" decoding="async" class="w-full h-full object-cover"></div>
               <?php
           endif;
           ?>
