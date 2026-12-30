@@ -116,15 +116,52 @@ function mtsn1_render_modern_admin_css() {
             body.wp-admin:not(.folded):not(.is-fullscreen-mode) #wpfooter {
                 margin-left: 224px !important;
             }
+            body.wp-admin:not(.folded) #adminmenu li.menu-top > a.menu-top {
+                display: flex !important;
+                align-items: center !important;
+                gap: 10px !important;
+                padding: 8px 12px !important;
+                min-height: 36px;
+                box-sizing: border-box;
+            }
+            body.wp-admin:not(.folded) #adminmenu div.wp-menu-image {
+                float: none !important;
+                width: 22px !important;
+                height: 22px !important;
+                min-width: 22px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                flex-shrink: 0;
+            }
+            body.wp-admin:not(.folded) #adminmenu div.wp-menu-image:before {
+                padding: 0 !important;
+                font-size: 18px !important;
+                width: 20px !important;
+                height: 20px !important;
+                line-height: 20px !important;
+            }
+            body.wp-admin:not(.folded) #adminmenu div.wp-menu-image img {
+                padding: 0 !important;
+                width: 18px !important;
+                height: 18px !important;
+                object-fit: contain;
+            }
             body.wp-admin:not(.folded) #adminmenu div.wp-menu-name {
-                padding: 9px 10px 9px 40px !important;
+                padding: 0 !important;
+                margin: 0 !important;
                 font-size: 13.5px;
+                line-height: 1.3;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
+                flex: 1;
+                min-width: 0;
             }
-            body.wp-admin:not(.folded) #adminmenu div.wp-menu-image {
-                width: 40px !important;
+            body.wp-admin:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu a {
+                padding: 6px 12px 6px 44px !important;
             }
         }
         #adminmenuback,
