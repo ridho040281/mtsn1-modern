@@ -454,6 +454,7 @@ add_action( 'init', function() {
  * -----------------------------------------------------------------------------
  */
 require_once get_template_directory() . '/inc/admin-performance.php';
+require_once get_template_directory() . '/inc/cpt-sekolah-mandiri.php';
 
 require_once get_template_directory() . '/inc/admin-layanan.php';
 require_once get_template_directory() . '/inc/admin-blog-author.php';
