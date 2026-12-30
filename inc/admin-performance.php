@@ -1,20 +1,24 @@
 <?php
 /**
  * Modul Optimasi Performa & Kecepatan WP-Admin + Frontend (Local & cPanel Hosting)
- * MTsN 1 Blitar Modern Theme
+ * MTsN 1 Blitar Modern Theme — Turbo Speed v3
  *
- * Optimasi WP-Admin:
- * 1. Memblokir cURL / HTTP eksternal non-esensial (api.wordpress.org, ciuss.com, telemetry Spectra/BSF) saat navigasi biasa.
- * 2. Memperbaiki pembekuan update transient (site_transient_update_*) dan mencabut _maybe_update_* pada admin_init.
- * 3. Menghapus asset admin tidak terpakai (sekolahpro-admin.js kosong & @import Google Fonts Roboto pada sekolahpro-admin.css).
- * 4. Menonaktifkan modul telemetry/marketing berat dari Spectra (NPS Survey, UTM Analytics, Zip AI, Learn Actions) tanpa mengganggu blok editor.
- * 5. Membersihkan widget Dashboard lambat, mengoptimalkan Heartbeat API, revisi post, dan antrean cron menumpuk.
- * 6. Menyediakan tombol One-Click "⚡ Bersihkan Cache" di WP Admin Bar.
+ * Optimasi WP-Admin (Super Ringan):
+ * 1. Memblokir cURL / HTTP eksternal non-esensial (api.wordpress.org, ciuss.com, telemetry Spectra/BSF/ZipWP).
+ * 2. Membekukan update transient (site_transient_update_*) & mencabut _maybe_update_* saat navigasi biasa.
+ * 3. Mematikan 20 Metabox Video Tutorial YouTube bawaan SekolahPro (menghilangkan wp_oembed_get & iframe ~800 KB di setiap editor).
+ * 4. Mencabut modul berat Spectra/BSF/ZipWP/Onboarding di seluruh layar WP-Admin (instance-safe hook remover):
+ *    menghilangkan zipwp-images (184 KB), Design Library/gutenberg-templates (1.02 MB), ZipAI (210 KB),
+ *    One Onboarding (302 KB + 124 KB CSS), NPS Survey, UTM Analytics, & Deactivation Survey.
+ * 5. Menonaktifkan Block Editor & 5.85 MB Spectra blocks.min.js pada CPT form data-entry (GTK, Prestasi, Galeri, Video, Slider, dll.)
+ *    — tetap dapat dibuka dengan ?editor=block kapan saja bila perlu.
+ * 6. Menghapus full-table scan query `postcustom` di editor, Command Palette JS/CSS di halaman admin biasa,
+ *    sekolahpro-admin.js kosong & @import Google Fonts Roboto, serta mengoptimalkan Heartbeat & Dashboard.
  *
  * Optimasi Frontend (Website Publik):
- * 7. Menghapus asset plugin legacy yang tidak terpakai (~250 KB+ CSS/JS: Owl Carousel, SekolahPro public CSS/JS, Dashicons & jQuery untuk tamu).
- * 8. Menghapus bloat head WordPress (emoji script/CSS, RSD, WLW, shortlink, oEmbed discovery) serta block-library/global-styles di beranda & arsip murni Tailwind.
- * 9. Memuat Google Fonts & Font Awesome 6 secara efisien (preconnect + non-blocking stylesheet untuk Font Awesome).
+ * 7. Mematikan WordPress Core Speculation Rules agar pengunjung tidak memicu beban request PHP ganda di server.
+ * 8. Menghapus aset plugin legacy tidak terpakai (~250 KB+ CSS/JS: Owl Carousel, SekolahPro public CSS/JS, Dashicons & jQuery tamu).
+ * 9. Menghapus bloat head WordPress + preconnect + non-blocking Font Awesome 6.
  *
  * @package MTsN1_Modern
  */
@@ -35,14 +39,98 @@ function mtsn1_is_wp_update_screen() {
 }
 
 /**
- * 1. BLOKIR HTTP REQUEST EKSTERNAL NON-ESENSIAL YANG MEMBEKUKAN WP-ADMIN
+ * Helper: cek apakah admin sedang membuka halaman pengaturan Spectra sendiri
+ */
+function mtsn1_is_spectra_settings_page() {
+    if ( ! is_admin() ) {
+        return false;
+    }
+    $page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+    return ( '' !== $page && ( strpos( $page, 'spectra' ) !== false || strpos( $page, 'uag' ) !== false ) );
+}
+
+/**
+ * Helper: cabut callback berbasis instance object berdasarkan nama class (dan opsional nama method)
+ */
+function mtsn1_remove_class_hook( $hook_name, $class_substring, $method_name = '', $priority = null ) {
+    global $wp_filter;
+    if ( empty( $wp_filter[ $hook_name ] ) || empty( $wp_filter[ $hook_name ]->callbacks ) ) {
+        return;
+    }
+
+    $priorities = ( null !== $priority ) ? array( $priority ) : array_keys( $wp_filter[ $hook_name ]->callbacks );
+    foreach ( $priorities as $prio ) {
+        if ( empty( $wp_filter[ $hook_name ]->callbacks[ $prio ] ) ) {
+            continue;
+        }
+        foreach ( $wp_filter[ $hook_name ]->callbacks[ $prio ] as $key => $cb ) {
+            $fn = $cb['function'];
+            if ( ! is_array( $fn ) || count( $fn ) < 2 ) {
+                continue;
+            }
+            $cls = is_object( $fn[0] ) ? get_class( $fn[0] ) : (string) $fn[0];
+            $mth = (string) $fn[1];
+            if ( stripos( $cls, $class_substring ) !== false && ( '' === $method_name || $mth === $method_name ) ) {
+                unset( $wp_filter[ $hook_name ]->callbacks[ $prio ][ $key ] );
+            }
+        }
+    }
+}
+
+/**
+ * 1. MATIKAN 20 METABOX VIDEO TUTORIAL YOUTUBE BAWAAN SEKOLAHPRO
+ *    Mencegah wp_oembed_get() (cURL ke YouTube) dan iframe YouTube (~800 KB JS) di setiap layar edit CPT.
+ */
+add_filter( 'theme_mod_hide_tutor', function() {
+    return 'off';
+} );
+
+/**
+ * 2. MATIKAN BLOCK EDITOR & 5.85 MB SPECTRA ASSETS PADA CPT FORM DATA-ENTRY
+ *    CPT seperti GTK, Prestasi, Galeri, Video, Slider, Siswa, Alumni, Fasilitas, Ekskul, Quotes
+ *    hanya memakai form metadata/foto (0 post memakai blok Spectra). Membuka editor menjadi ~10x lebih cepat.
+ *    (Tetap bisa dipaksa ke Block Editor kapan saja dengan menambahkan ?editor=block di URL.)
+ */
+function mtsn1_fast_classic_data_cpts() {
+    return array( 'gtk', 'prestasi', 'slider', 'galeri', 'video', 'fasilitas', 'ekskul', 'quotes', 'siswa', 'alumni' );
+}
+
+add_filter( 'exclude_uagb_assets_for_cpts', function( $cpts ) {
+    if ( ! is_array( $cpts ) ) {
+        $cpts = array();
+    }
+    return array_values( array_unique( array_merge( $cpts, mtsn1_fast_classic_data_cpts() ) ) );
+} );
+
+add_filter( 'use_block_editor_for_post_type', function( $use_block_editor, $post_type ) {
+    if ( isset( $_GET['editor'] ) && in_array( $_GET['editor'], array( 'block', 'gutenberg' ), true ) ) {
+        return true;
+    }
+    if ( in_array( $post_type, mtsn1_fast_classic_data_cpts(), true ) ) {
+        return false;
+    }
+    return $use_block_editor;
+}, 25, 2 );
+
+add_filter( 'use_block_editor_for_post', function( $use_block_editor, $post ) {
+    if ( isset( $_GET['editor'] ) && in_array( $_GET['editor'], array( 'block', 'gutenberg' ), true ) ) {
+        return true;
+    }
+    if ( $post && in_array( $post->post_type, mtsn1_fast_classic_data_cpts(), true ) ) {
+        return false;
+    }
+    return $use_block_editor;
+}, 25, 2 );
+
+/**
+ * 3. BLOKIR HTTP REQUEST EKSTERNAL NON-ESENSIAL YANG MEMBEKUKAN WP-ADMIN
  */
 add_filter( 'pre_http_request', function( $pre, $args, $url ) {
     if ( ! is_string( $url ) ) {
         return $pre;
     }
 
-    // Selalu blokir updater / telemetry pihak ketiga yang sering lambat atau timeout
+    // Selalu blokir updater / telemetry pihak ketiga yang lambat atau timeout
     $blocked_hosts = array(
         'update.ciuss.com',
         'planet.wordpress.org',
@@ -59,7 +147,7 @@ add_filter( 'pre_http_request', function( $pre, $args, $url ) {
         }
     }
 
-    // Blokir cek lisensi ciuss.com di latar belakang kecuali admin sedang menekan tombol Aktivasi/Deaktivasi
+    // Blokir ping lisensi ciuss.com latar belakang kecuali admin sedang klik tombol Aktivasi/Deaktivasi
     if ( strpos( $url, 'ciuss.com' ) !== false && empty( $_POST['__activate'] ) ) {
         return new WP_Error( 'http_request_blocked', 'Background license ping bypassed for admin speed' );
     }
@@ -107,7 +195,7 @@ add_filter( 'pre_http_request', function( $pre, $args, $url ) {
 }, 10, 3 );
 
 /**
- * 2. BATASI TIMEOUT HTTP REQUEST MENJADI MAKSIMAL 3 DETIK DI WP-ADMIN
+ * 4. BATASI TIMEOUT HTTP REQUEST MENJADI MAKSIMAL 3 DETIK DI WP-ADMIN
  */
 add_filter( 'http_request_args', function( $args ) {
     if ( is_admin() && ! mtsn1_is_wp_update_screen() ) {
@@ -117,9 +205,7 @@ add_filter( 'http_request_args', function( $args ) {
 }, 999 );
 
 /**
- * 3. BEKUKAN PENGECEKAN UPDATE DI LATAR BELAKANG SAAT NAVIGASI ADMIN BIASA
- * Menggunakan filter `site_transient_*` (menerima objek transient asli) agar WordPress
- * tidak merasa transient kadaluarsa dan tidak memicu cURL sinkron saat berpindah menu.
+ * 5. BEKUKAN PENGECEKAN UPDATE DI LATAR BELAKANG SAAT NAVIGASI ADMIN BIASA
  */
 add_filter( 'site_transient_update_plugins', 'mtsn1_fast_admin_filter_update_transient', 1 );
 add_filter( 'site_transient_update_themes', 'mtsn1_fast_admin_filter_update_transient', 1 );
@@ -139,14 +225,20 @@ function mtsn1_fast_admin_filter_update_transient( $transient ) {
 }
 
 /**
- * 4. MATIKAN CALLBACK UPDATE SINKRON YANG SEBENARNYA DI ADMIN_INIT & INIT
+ * 6. MATIKAN CALLBACK UPDATE, TELEMETRY, ONBOARDING, DESIGN LIBRARY, & ZIPWP AI DI ADMIN
  */
+add_filter( 'bsf_allow_beta_updates', '__return_false' );
+add_filter( 'uagb_enable_quick_action_sidebar', '__return_false' );
+add_filter( 'pre_option_uag_enable_templates_button', function() {
+    return 'no';
+} );
+
 add_action( 'init', function() {
     if ( is_admin() && ! mtsn1_is_wp_update_screen() ) {
         remove_action( 'init', 'wp_schedule_update_checks' );
     }
 
-    // Pastikan transient updater sekolahpro selalu terisi agar tidak memicu fallback wp_remote_get
+    // Pastikan transient updater sekolahpro selalu terisi agar tidak memicu wp_remote_get
     if ( is_admin() && ! get_transient( 'sekolahpro_updater' ) ) {
         set_transient( 'sekolahpro_updater', wp_json_encode( array(
             'version'      => defined( 'SEKOLAHPRO_VERSION' ) ? SEKOLAHPRO_VERSION : '3.1.5.9',
@@ -160,6 +252,19 @@ add_action( 'init', function() {
 
     if ( function_exists( 'theme_pre_set_transient_update_mading' ) ) {
         remove_filter( 'pre_set_site_transient_update_themes', 'theme_pre_set_transient_update_mading' );
+    }
+
+    // Cabut modul non-esensial Spectra/BSF/ZipWP/Onboarding secara instance-safe di semua layar selain pengaturan Spectra
+    if ( is_admin() && ! mtsn1_is_spectra_settings_page() ) {
+        mtsn1_remove_class_hook( 'init', 'One_Onboarding\\Loader', 'load_onboarding', 5 );
+        mtsn1_remove_class_hook( 'init', 'BSF_Analytics_Loader', 'load_analytics', 10 );
+        mtsn1_remove_class_hook( 'init', 'UAGB_Zipwp_Images', 'load', 10 );
+        mtsn1_remove_class_hook( 'init', 'UAGB_Onboarding', 'register_onboarding', 15 );
+        mtsn1_remove_class_hook( 'init', 'BSF_Analytics', 'maybe_track_analytics', 99 );
+        mtsn1_remove_class_hook( 'init', 'UAGB_Nps_Survey', 'load', 999 );
+        mtsn1_remove_class_hook( 'init', 'UAGB_Utm_Analytics', 'load', 999 );
+        mtsn1_remove_class_hook( 'init', 'UAGB_Ast_Block_Templates', 'load', 999 );
+        mtsn1_remove_class_hook( 'init', 'UAGB_Block_Analytics', 'maybe_start_first_run_collection', 10 );
     }
 }, 1 );
 
@@ -175,38 +280,80 @@ add_action( 'admin_init', function() {
         remove_action( 'load-plugins.php', 'wp_update_plugins' );
         remove_action( 'load-themes.php', 'wp_update_themes' );
     }
-}, 1 );
+
+    // Hapus notice update tema lama Mading & tutorial metabox pos bawaan SekolahPro
+    remove_action( 'admin_notices', 'theme_admin_notice_wp_mading_update' );
+    remove_action( 'admin_init', 'pos_tutorial', 1 );
+
+    // Cabut hook admin berat dari Spectra / BSF / ZipAI / Gutenberg Templates di layar admin normal
+    if ( ! mtsn1_is_spectra_settings_page() ) {
+        mtsn1_remove_class_hook( 'admin_init', 'UAGB_Analytics_Event_Tracker' );
+        mtsn1_remove_class_hook( 'admin_init', 'Spectra_Migrate_Blocks', 'query_migrate_to_new' );
+        mtsn1_remove_class_hook( 'admin_init', 'ZipAI\\Classes\\Admin_Configurations' );
+        mtsn1_remove_class_hook( 'admin_init', 'BSF_Analytics' );
+        mtsn1_remove_class_hook( 'admin_init', 'Gutenberg_Templates\\Inc\\Importer\\Updater' );
+        mtsn1_remove_class_hook( 'admin_init', 'Gutenberg_Templates\\Inc\\Importer\\Plugin' );
+
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'UAGB_Learn_Actions' );
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'UAGB_Astra_Settings_Auto_Open' );
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'BSF_Admin_Notices' );
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'UAGB_Admin', 'notice_styles_scripts_upgrade_pro' );
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'UAGB_Admin', 'notice_styles_scripts' );
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'UAGB_Admin', 'reload_on_migration_complete' );
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'One_Onboarding\\Admin\\Admin' );
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'Deactivation_Survey_Feedback' );
+        mtsn1_remove_class_hook( 'admin_enqueue_scripts', 'ZipWP_Images\\Classes\\Zipwp_Images_Script' );
+
+        mtsn1_remove_class_hook( 'admin_footer', 'BSF_Analytics' );
+        mtsn1_remove_class_hook( 'admin_footer', 'UAGB_NPS_Notice' );
+        mtsn1_remove_class_hook( 'admin_notices', 'UAGB_Admin', 'register_notices' );
+        mtsn1_remove_class_hook( 'admin_notices', 'BSF_Admin_Notices', 'show_notices' );
+    }
+}, 0 );
 
 /**
- * 5. RINGANKAN PLUGIN SPECTRA & SEKOLAHPRO DI WP-ADMIN
- * - Mematikan survei NPS, analytics, & promo Spectra yang memperlambat admin
- * - Menghapus sekolahpro-admin.js (file kosong) dan sekolahpro-admin.css (@import Google Fonts Roboto)
- *   pada halaman admin yang tidak membutuhkannya.
+ * 7. HAPUS FULL-TABLE SCAN QUERY `postcustom` DI LAYAR EDIT CLASSIC/WORD EDITOR
+ *    Mencegah query `SELECT DISTINCT meta_key FROM wp_postmeta` (11.000+ baris) di setiap layar edit.
  */
-add_filter( 'bsf_allow_beta_updates', '__return_false' );
-add_filter( 'uagb_enable_quick_action_sidebar', '__return_false' );
-
-add_action( 'init', function() {
-    if ( class_exists( 'UAGB_Nps_Survey' ) ) {
-        remove_action( 'init', array( 'UAGB_Nps_Survey', 'load' ), 999 );
+add_filter( 'postmeta_form_keys', '__return_empty_array' );
+add_action( 'add_meta_boxes', function() {
+    $post_types = get_post_types( array( 'show_ui' => true ) );
+    foreach ( $post_types as $pt ) {
+        remove_meta_box( 'postcustom', $pt, 'normal' );
     }
-    if ( class_exists( 'UAGB_Utm_Analytics' ) ) {
-        remove_action( 'init', array( 'UAGB_Utm_Analytics', 'load' ), 999 );
-    }
-}, 20 );
+}, 99 );
 
+/**
+ * 8. RINGANKAN SCRIPT & CSS WP-ADMIN (DEQUEUE ASET BERAT & NON-ESENSIAL)
+ */
 add_action( 'admin_enqueue_scripts', function( $hook ) {
     // 1. Matikan Heartbeat jika bukan di halaman edit postingan
     if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
         wp_deregister_script( 'heartbeat' );
     }
 
-    // 2. Dequeue sekolahpro-admin.js (hanya komentar kosong) di semua layar admin
+    // 2. Matikan Command Palette (Ctrl+K React bundle) & Auth Check AJAX di halaman daftar/dashboard biasa
+    if ( ! in_array( $hook, array( 'site-editor.php', 'post.php', 'post-new.php' ), true ) ) {
+        wp_dequeue_script( 'wp-commands' );
+        wp_dequeue_script( 'wp-core-commands' );
+        wp_dequeue_style( 'wp-commands' );
+        wp_dequeue_script( 'wp-auth-check' );
+        wp_dequeue_style( 'wp-auth-check' );
+    }
+
+    // 3. Dequeue ZipWP Images (184 KB JS + CSS + Figtree font) di seluruh layar admin
+    if ( ! mtsn1_is_spectra_settings_page() ) {
+        wp_dequeue_script( 'zipwp-images-script' );
+        wp_dequeue_style( 'zipwp-images-style' );
+        wp_dequeue_style( 'zipwp-images-fonts' );
+    }
+
+    // 4. Dequeue sekolahpro-admin.js (hanya komentar kosong) di semua layar admin
     wp_dequeue_script( 'sekolahpro' );
     wp_deregister_script( 'sekolahpro' );
 
-    // 3. Dequeue sekolahpro-admin.css (memuat @import Google Fonts Roboto render-blocking!)
-    //    kecuali pada layar lisensi SekolahPro atau edit CPT legacy yang masih memakai .mading_metabox
+    // 5. Dequeue sekolahpro-admin.css (@import Google Fonts Roboto render-blocking!)
+    //    kecuali pada layar lisensi SekolahPro atau edit CPT legacy tertentu
     $keep_sekolahpro_css = false;
     if ( isset( $_GET['page'] ) && strpos( (string) $_GET['page'], 'sekolahpro' ) !== false ) {
         $keep_sekolahpro_css = true;
@@ -219,7 +366,7 @@ add_action( 'admin_enqueue_scripts', function( $hook ) {
     if ( ! $keep_sekolahpro_css ) {
         wp_dequeue_style( 'sekolahpro' );
     }
-}, 99 );
+}, 999 );
 
 add_filter( 'heartbeat_settings', function( $settings ) {
     // Di halaman edit, perlambat interval heartbeat dari default 15 detik menjadi 60 detik
@@ -228,7 +375,7 @@ add_filter( 'heartbeat_settings', function( $settings ) {
 } );
 
 /**
- * 6. BERSIHKAN ANTREAN CRON SPECTRA YANG MENUMPUK (SEKALI OTOMATIS)
+ * 9. BERSIHKAN ANTREAN CRON SPECTRA YANG MENUMPUK (SEKALI OTOMATIS)
  */
 add_action( 'admin_init', function() {
     if ( 'v1' === get_option( 'mtsn1_cron_spectra_cleaned' ) ) {
@@ -241,7 +388,7 @@ add_action( 'admin_init', function() {
 }, 30 );
 
 /**
- * 7. BERSIHKAN WIDGET LAMBAT & QUERY BERAT DI DASHBOARD UTAMA
+ * 10. BERSIHKAN WIDGET LAMBAT & QUERY BERAT DI DASHBOARD UTAMA
  */
 add_action( 'wp_dashboard_setup', function() {
     remove_meta_box( 'dashboard_primary', 'dashboard', 'side' );
@@ -265,7 +412,7 @@ function mtsn1_render_speed_dashboard_widget() {
     ?>
     <div style="padding: 6px 0;">
         <p style="font-size: 13px; margin: 0 0 14px 0; color: #334155; line-height: 1.5;">
-            Selamat datang, <strong><?php echo esc_html( $current_user->display_name ); ?></strong>! Halaman admin &amp; publik berjalan dengan <strong>Mode Turbo Speed v2</strong> (Bebas cURL freeze, aset legacy dibersihkan, lazy-load aktif).
+            Selamat datang, <strong><?php echo esc_html( $current_user->display_name ); ?></strong>! Halaman admin &amp; publik berjalan dengan <strong>Mode Turbo Speed v3</strong> (Bebas cURL freeze, YouTube tutorial &amp; bloat Spectra/ZipWP dimatikan, editor CPT data ultra-ringan).
         </p>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
             <a href="<?php echo esc_url( admin_url( 'post-new.php' ) ); ?>" class="button button-primary" style="padding: 4px 12px; height: auto; font-weight: 600;">
@@ -273,6 +420,9 @@ function mtsn1_render_speed_dashboard_widget() {
             </a>
             <a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=prestasi' ) ); ?>" class="button" style="padding: 4px 12px; height: auto;">
                 🏆 Tambah Prestasi
+            </a>
+            <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=gtk' ) ); ?>" class="button" style="padding: 4px 12px; height: auto;">
+                👨‍🏫 Kelola GTK
             </a>
             <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=agenda' ) ); ?>" class="button" style="padding: 4px 12px; height: auto;">
                 📅 Kelola Agenda
@@ -282,14 +432,14 @@ function mtsn1_render_speed_dashboard_widget() {
             </a>
         </div>
         <div style="font-size: 12px; color: #475569; background: #f1f5f9; padding: 10px 12px; border-radius: 6px; border: 1px solid #e2e8f0; line-height: 1.4;">
-            🚀 <strong>Status Optimasi:</strong> Heartbeat 60s • Update/Telemetry Bypass • Legacy CSS/JS Removed • Lazy Media &amp; YouTube Facade.
+            🚀 <strong>Status Optimasi:</strong> Heartbeat 60s • Update/Telemetry/ZipWP Bypass • 20 YouTube Tutor Off • Fast Classic CPT Editor • Speculation Off.
         </div>
     </div>
     <?php
 }
 
 /**
- * 8. OPTIMASI POST REVISIONS, XML-RPC & OVERHEAD EMOJI (ADMIN + FRONTEND)
+ * 11. OPTIMASI POST REVISIONS, XML-RPC, SPECULATION RULES & OVERHEAD EMOJI (ADMIN + FRONTEND)
  */
 add_filter( 'wp_revisions_to_keep', function( $num, $post ) {
     return 5;
@@ -299,6 +449,9 @@ add_filter( 'xmlrpc_methods', function( $methods ) {
     unset( $methods['pingback.ping'] );
     return $methods;
 } );
+
+// Matikan Speculation Rules bawaan WordPress 6.8+/7.x agar pengunjung tidak memicu beban PHP ganda di shared hosting
+add_filter( 'wp_speculation_rules_configuration', '__return_null', 999 );
 
 add_action( 'init', function() {
     // Hapus emoji polyfill di frontend & admin (browser modern sudah mendukung emoji native)
@@ -321,8 +474,7 @@ add_action( 'init', function() {
 }, 1 );
 
 /**
- * 9. OPTIMASI FRONTEND: HAPUS ASSET PLUGIN LEGACY & BLOAT YANG TIDAK DIPAKAI TEMA MODERN
- * Menghemat ~250 KB+ CSS/JS render-blocking di setiap halaman website publik.
+ * 12. OPTIMASI FRONTEND: HAPUS ASSET PLUGIN LEGACY & BLOAT YANG TIDAK DIPAKAI TEMA MODERN
  */
 add_action( 'wp_enqueue_scripts', function() {
     if ( is_admin() ) {
@@ -357,7 +509,6 @@ add_action( 'wp_enqueue_scripts', function() {
     }
 
     // Di halaman Beranda, Arsip, dan Pencarian (100% template Tailwind murni):
-    // Hapus wp-block-library (~5 KB), global-styles (~10 KB), classic-theme-styles, dan jQuery untuk pengunjung biasa
     if ( is_front_page() || is_home() || is_archive() || is_search() || is_404() ) {
         wp_dequeue_style( 'wp-block-library' );
         wp_dequeue_style( 'wp-block-library-theme' );
@@ -373,7 +524,7 @@ add_action( 'wp_enqueue_scripts', function() {
 }, 999 );
 
 /**
- * 10. RESOURCE HINTS (PRECONNECT) & NON-BLOCKING FONT AWESOME 6
+ * 13. RESOURCE HINTS (PRECONNECT) & NON-BLOCKING FONT AWESOME 6
  */
 add_action( 'wp_head', function() {
     ?>
@@ -387,7 +538,6 @@ add_filter( 'style_loader_tag', function( $html, $handle, $href, $media ) {
     if ( is_admin() ) {
         return $html;
     }
-    // Muat Font Awesome 6 secara non-blocking agar First Contentful Paint (FCP) jauh lebih cepat
     if ( 'mtsn1-font-awesome' === $handle ) {
         return '<link rel="preload" as="style" href="' . esc_url( $href ) . '" onload="this.onload=null;this.rel=\'stylesheet\'">'
             . '<noscript><link rel="stylesheet" href="' . esc_url( $href ) . '" media="' . esc_attr( $media ) . '"></noscript>' . "\n";
@@ -396,7 +546,7 @@ add_filter( 'style_loader_tag', function( $html, $handle, $href, $media ) {
 }, 10, 4 );
 
 /**
- * 11. TOMBOL ONE-CLICK "⚡ BERSIHKAN CACHE & TRANSIENTS" DI ADMIN BAR
+ * 14. TOMBOL ONE-CLICK "⚡ BERSIHKAN CACHE & TRANSIENTS" DI ADMIN BAR
  */
 add_action( 'admin_bar_menu', function( $admin_bar ) {
     if ( ! current_user_can( 'manage_options' ) ) {

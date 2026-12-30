@@ -472,14 +472,18 @@ if ( isset( $_GET['mtsn1_run_sync'] ) || get_option( 'mtsn1_prestasi_sync_versio
 }
 
 require_once get_template_directory() . '/inc/opengraph.php';
-require_once get_template_directory() . '/inc/word-editor.php';
 require_once get_template_directory() . '/inc/admin-berita-redaksi.php';
 require_once get_template_directory() . '/inc/print-berita.php';
-require_once get_template_directory() . '/inc/admin-rekap-berita.php';
-require_once get_template_directory() . '/inc/admin-rekap-prestasi.php';
 require_once get_template_directory() . '/inc/statistik-publikasi.php';
 require_once get_template_directory() . '/inc/auto-webp-converter.php';
 require_once get_template_directory() . '/inc/post-views.php';
+
+// Muat modul berat khusus WP-Admin (~200 KB PHP) hanya saat berada di halaman admin
+if ( is_admin() ) {
+    require_once get_template_directory() . '/inc/word-editor.php';
+    require_once get_template_directory() . '/inc/admin-rekap-berita.php';
+    require_once get_template_directory() . '/inc/admin-rekap-prestasi.php';
+}
 
 /**
  * Helper Ekstraksi YouTube Video ID dari URL / Embed string
