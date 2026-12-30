@@ -101,9 +101,14 @@ function mtsn1_clean_ig_peraih_candidate( $raw ) {
  * Ekstrak Nama Siswa / Tim Peraih Prestasi dari baris-baris & teks caption Instagram.
  */
 function mtsn1_extract_ig_peraih( $lines, $clean_caption ) {
+    $strip_leading_symbol = function( $s ) {
+        return trim( preg_replace( '/^[^\p{L}\p{N}#]+/u', '', (string) $s ) );
+    };
+
     // 1. Format berlabel eksplisit ("Nama: ...", "Peraih: ...", "Atlet: ...", "Tim: ...", dll.)
     foreach ( $lines as $line ) {
-        if ( preg_match( '/^(?:nama(?:\s+(?:siswa|siswi|peserta|peraih|tim))?|peraih(?:\s+(?:prestasi|medali|juara))?|atlet|atlit|peserta|siswa(?:\/i)?|siswi|tim|kontingen|ananda|oleh)\s*[:\-]\s*(.+)$/iu', $line, $matches ) ) {
+        $clean_l = $strip_leading_symbol( $line );
+        if ( preg_match( '/^(?:nama(?:\s+(?:siswa|siswi|peserta|peraih|tim))?|peraih(?:\s+(?:prestasi|medali|juara))?|atlet|atlit|peserta|siswa(?:\/i)?|siswi|tim|kontingen|ananda|oleh)\s*[:\-]\s*(.+)$/iu', $clean_l, $matches ) ) {
             $cand = mtsn1_clean_ig_peraih_candidate( $matches[1] );
             if ( ! empty( $cand ) ) {
                 return $cand;
@@ -114,7 +119,7 @@ function mtsn1_extract_ig_peraih( $lines, $clean_caption ) {
     // 2. Baris berdiri sendiri berpola "Nama Siswa (Kelas VIII - 8)" atau "Nama Siswa Kelas IX-2"
     $class_winners = [];
     foreach ( $lines as $line ) {
-        $line_norm = preg_replace( '/#\S+/u', '', $line );
+        $line_norm = $strip_leading_symbol( preg_replace( '/#\S+/u', '', $line ) );
         $line_norm = trim( preg_replace( '/\s+/', ' ', str_replace( [ '–', '—' ], '-', $line_norm ) ) );
         if ( empty( $line_norm ) ) {
             continue;
@@ -139,9 +144,9 @@ function mtsn1_extract_ig_peraih( $lines, $clean_caption ) {
     // 3. Baris tepat setelah baris peringkat ("Juara : 3" diikuti baris nama tanpa label kelas)
     $count_lines = count( $lines );
     for ( $i = 0; $i < $count_lines - 1; $i++ ) {
-        $curr = trim( str_replace( [ '–', '—' ], '-', $lines[ $i ] ) );
+        $curr = $strip_leading_symbol( str_replace( [ '–', '—' ], '-', $lines[ $i ] ) );
         if ( preg_match( '/^(?:juara(?:\s+(?:umum|harapan))?\s*[:\-]?\s*(?:\d+(?:\s*(?:&|,|dan)\s*\d+)*|I{1,3}|pertama|kedua|ketiga)?|peraih\s+medali\s+\w+|medali\s+(?:emas|perak|perunggu)|gold\s+medal|silver\s+medal|bronze\s+medal)$/iu', $curr ) ) {
-            $next = trim( preg_replace( '/#\S+/u', '', $lines[ $i + 1 ] ) );
+            $next = $strip_leading_symbol( preg_replace( '/#\S+/u', '', $lines[ $i + 1 ] ) );
             $word_count = count( array_filter( explode( ' ', preg_replace( '/\s+/', ' ', $next ) ) ) );
             if ( $word_count >= 2 && $word_count <= 7
                 && ! preg_match( '/^(?:kategori|pada|dalam|selamat|juara|kejuaraan|olimpiade|kompetisi|turnamen|tournament|festival|lomba|porseni|ksm|osn|percasi|bidang|cabang|tingkat|hari|tanggal|tempat|alhamdulillah)\b/iu', $next )
@@ -205,6 +210,7 @@ function mtsn1_build_ig_title( $lines, $clean_caption ) {
 
     foreach ( $lines as $line ) {
         $cl = trim( preg_replace( '/#\S+/u', '', $line ) );
+        $cl = trim( preg_replace( '/^[^\p{L}\p{N}]+/u', '', $cl ) );
         $cl = trim( preg_replace( '/\s+/', ' ', $cl ) );
         if ( empty( $cl ) ) {
             continue;
@@ -234,10 +240,11 @@ function mtsn1_build_ig_title( $lines, $clean_caption ) {
     foreach ( $lines as $line ) {
         $cleaned_line = trim( preg_replace( '/#\S+/u', '', $line ) );
         $cleaned_line = trim( preg_replace( '/\s+/', ' ', $cleaned_line ) );
-        if ( empty( $cleaned_line ) || $is_greeting_only( $cleaned_line ) || $is_bare_rank( $cleaned_line ) ) {
+        $struct_line  = trim( preg_replace( '/^[^\p{L}\p{N}]+/u', '', $cleaned_line ) );
+        if ( empty( $struct_line ) || $is_greeting_only( $struct_line ) || $is_bare_rank( $struct_line ) ) {
             continue;
         }
-        if ( preg_match( '/\b(Juara|Medal|Medali|Emas|Perak|Perunggu|Gold|Silver|Bronze|Finalis|Terbaik|Pemenang|Kompetisi|Kejuaraan|Olimpiade)\b/iu', $cleaned_line ) ) {
+        if ( preg_match( '/\b(Juara|Medal|Medali|Emas|Perak|Perunggu|Gold|Silver|Bronze|Finalis|Terbaik|Pemenang|Kompetisi|Kejuaraan|Olimpiade)\b/iu', $struct_line ) ) {
             $title = $cleaned_line;
             break;
         }
