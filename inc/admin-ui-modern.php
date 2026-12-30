@@ -94,7 +94,39 @@ function mtsn1_render_modern_admin_css() {
             color: #ffffff !important;
         }
 
-        /* Sidebar Navigation (Slate-900 + Emerald Active Pill) */
+        /* Sidebar Navigation (Slate-900 + Emerald Active Pill, Lebar Desktop 224px) */
+        @media (min-width: 961px) {
+            body.wp-admin:not(.folded) #adminmenuback,
+            body.wp-admin:not(.folded) #adminmenuwrap,
+            body.wp-admin:not(.folded) #adminmenu {
+                width: 224px !important;
+            }
+            body.wp-admin:not(.folded) #adminmenu .wp-submenu {
+                width: 208px !important;
+            }
+            body.wp-admin:not(.folded) #adminmenu .wp-not-current-submenu .wp-submenu,
+            body.wp-admin:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu.sub-open {
+                left: 216px !important;
+            }
+            body.wp-admin:not(.folded) #adminmenu .wp-has-current-submenu .wp-submenu {
+                width: 100% !important;
+                left: 0 !important;
+            }
+            body.wp-admin:not(.folded):not(.is-fullscreen-mode) #wpcontent,
+            body.wp-admin:not(.folded):not(.is-fullscreen-mode) #wpfooter {
+                margin-left: 224px !important;
+            }
+            body.wp-admin:not(.folded) #adminmenu div.wp-menu-name {
+                padding: 9px 10px 9px 40px !important;
+                font-size: 13.5px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            body.wp-admin:not(.folded) #adminmenu div.wp-menu-image {
+                width: 40px !important;
+            }
+        }
         #adminmenuback,
         #adminmenuwrap,
         #adminmenu {
@@ -109,7 +141,10 @@ function mtsn1_render_modern_admin_css() {
         #adminmenu li.menu-top {
             margin: 2px 8px;
             border-radius: 9px;
-            overflow: hidden;
+            overflow: visible;
+        }
+        #adminmenu li.menu-top > a.menu-top {
+            border-radius: 9px;
         }
         #adminmenu a {
             color: #cbd5e1 !important;
