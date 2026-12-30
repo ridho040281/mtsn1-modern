@@ -142,9 +142,11 @@ get_header();
                 <h2 class="text-base sm:text-lg font-black text-slate-900 group-hover:text-emerald-700 transition leading-snug line-clamp-2">
                   <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
                 </h2>
-                <p class="text-xs text-slate-600 mt-2.5 line-clamp-3 leading-relaxed">
-                  <?php echo wp_trim_words( get_the_excerpt(), 22, '...' ); ?>
-                </p>
+                <?php if ( ! ( $is_prestasi && function_exists( 'mtsn1_should_hide_prestasi_ig_caption' ) && mtsn1_should_hide_prestasi_ig_caption( get_the_ID() ) ) ) : ?>
+                  <p class="text-xs text-slate-600 mt-2.5 line-clamp-3 leading-relaxed">
+                    <?php echo wp_trim_words( get_the_excerpt(), 22, '...' ); ?>
+                  </p>
+                <?php endif; ?>
               </div>
             </div>
 

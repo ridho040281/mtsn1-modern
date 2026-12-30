@@ -364,6 +364,32 @@ function mtsn1_render_peringkat_badge( $post_id, $extra_class = '' ) {
 }
 
 /**
+ * Tentukan apakah konten artikel prestasi merupakan caption mentah IG yang harus disembunyikan
+ */
+function mtsn1_should_hide_prestasi_ig_caption( $post_id ) {
+    $content_plain = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) );
+    if ( empty( $content_plain ) ) {
+        return true;
+    }
+
+    $media_id = trim( (string) get_post_meta( $post_id, '_instagram_media_id', true ) );
+    if ( ! empty( $media_id ) && preg_match( '/^\d+$/', $media_id ) ) {
+        return true;
+    }
+
+    $ig_url          = trim( (string) get_post_meta( $post_id, '_instagram_url', true ) );
+    $has_seeder_file = ! empty( get_post_meta( $post_id, '_flyer_ig_filename', true ) );
+    if ( ! empty( $ig_url ) && ! $has_seeder_file ) {
+        return true;
+    }
+    if ( ! empty( $ig_url ) && preg_match( '/(?:^|\s)#[a-z0-9_]+/i', $content_plain ) ) {
+        return true;
+    }
+
+    return false;
+}
+
+/**
  * Render Badge Tingkat Kejuaraan (Tampil Jelas, Tajam, dan Kontras Tinggi)
  */
 function mtsn1_render_tingkat_badge( $tingkat, $extra_class = '' ) {

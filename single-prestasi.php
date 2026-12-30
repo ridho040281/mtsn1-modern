@@ -133,16 +133,18 @@ get_header();
               </div>
             <?php endif; ?>
 
-            <!-- Article Body / Content -->
-            <div class="prose max-w-none text-slate-700 text-sm leading-relaxed border-t border-b border-slate-100 py-6">
-              <?php
-              if ( get_the_content() ) {
-                  the_content();
-              } else {
-                  echo '<p>' . esc_html( get_the_excerpt() ) . '</p>';
-              }
-              ?>
-            </div>
+            <?php
+            $hide_ig_caption     = function_exists( 'mtsn1_should_hide_prestasi_ig_caption' ) && mtsn1_should_hide_prestasi_ig_caption( $id );
+            $raw_article_content = trim( wp_strip_all_tags( (string) get_post_field( 'post_content', $id ) ) );
+            if ( ! $hide_ig_caption && ! empty( $raw_article_content ) ) :
+            ?>
+              <!-- Article Body / Content -->
+              <div class="prose max-w-none text-slate-700 text-sm leading-relaxed border-t border-b border-slate-100 py-6">
+                <?php the_content(); ?>
+              </div>
+            <?php else : ?>
+              <div class="border-t border-slate-100"></div>
+            <?php endif; ?>
 
             <!-- Back to Archive -->
             <div class="pt-4 flex items-center justify-between">

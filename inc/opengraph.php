@@ -204,6 +204,17 @@ function mtsn1_opengraph_meta_tags() {
             // Deskripsi artikel
             if ( post_password_required( $post_id ) ) {
                 $og_desc = 'Konten ini dilindungi dengan kata sandi.';
+            } elseif ( get_post_type( $post_id ) === 'prestasi' && function_exists( 'mtsn1_should_hide_prestasi_ig_caption' ) && mtsn1_should_hide_prestasi_ig_caption( $post_id ) ) {
+                $og_peraih  = trim( (string) get_post_meta( $post_id, '_peraih', true ) );
+                $og_tingkat = function_exists( 'mtsn1_get_tingkat_prestasi' ) ? mtsn1_get_tingkat_prestasi( $post_id ) : '';
+                $og_parts   = array( 'Prestasi Siswa ' . $site_name );
+                if ( ! empty( $og_peraih ) ) {
+                    $og_parts[] = 'Peraih: ' . $og_peraih;
+                }
+                if ( ! empty( $og_tingkat ) ) {
+                    $og_parts[] = 'Tingkat ' . $og_tingkat;
+                }
+                $og_desc = implode( ' • ', $og_parts );
             } elseif ( has_excerpt( $post_id ) ) {
                 $og_desc = get_the_excerpt( $post_id );
             } elseif ( ! empty( $post->post_content ) ) {

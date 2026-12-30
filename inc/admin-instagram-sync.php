@@ -208,6 +208,11 @@ function mtsn1_build_ig_title( $lines, $clean_caption ) {
     $found_kategori = '';
     $found_event    = '';
 
+    // 1. Cek jika format terstruktur (mis. baris "Juara : 3" + baris "Pada Kejuaraan ..." / "Kejuaraan ...")
+    $found_rank     = '';
+    $found_kategori = '';
+    $found_event    = '';
+
     foreach ( $lines as $line ) {
         $cl = trim( preg_replace( '/#\S+/u', '', $line ) );
         $cl = trim( preg_replace( '/^[^\p{L}\p{N}]+/u', '', $cl ) );
@@ -219,7 +224,7 @@ function mtsn1_build_ig_title( $lines, $clean_caption ) {
             $found_rank = $extract_rank( $cl );
         } elseif ( preg_match( '/^Kategori\s*[:\-]\s*(.+)$/iu', $cl, $km ) ) {
             $found_kategori = trim( $km[1], " .," );
-        } elseif ( empty( $found_event ) && preg_match( '/^(?:Pada|Dalam)\s+(?:ajang\s+)?((?:Kejuaraan|Olimpiade|Kompetisi|Turnamen|Tournament|Festival|Lomba|Porseni|KSM|OSN|Percasi|Ajang|Event)\b.+)$/iu', $cl, $em ) ) {
+        } elseif ( empty( $found_event ) && preg_match( '/^(?:(?:Pada|Dalam)\s+(?:ajang\s+)?)?((?:Kejuaraan|Olimpiade|Kompetisi|Turnamen|Tournament|Festival|Lomba|Porseni|KSM|OSN|Percasi|Ajang|Event)\b.+)$/iu', $cl, $em ) ) {
             $ev = trim( $em[1] );
             $ev = preg_replace( '/\s*\(\s*Catatan\s*:.*$/iu', '', $ev );
             $ev = preg_replace( '/\s+(?:yang\s+diselenggarakan|pada\s+tanggal|bertujuan|bertempat)\b.*$/iu', '', $ev );
@@ -235,6 +240,15 @@ function mtsn1_build_ig_title( $lines, $clean_caption ) {
         return $composed;
     }
 
+    // Ekstrak nama ajang dari kalimat "dalam ajang ..." / "pada ajang ..." sebagai pengayaan judul narasi
+    $ajang_event = $found_event;
+    if ( empty( $ajang_event ) && preg_match( '/\b(?:dalam|pada)\s+(?:ajang|kejuaraan)\s+([^\.!?\n]+?)(?=\s+(?:yang\s+diselenggarakan|di\s+kota|bertujuan|bertempat)|[\.!?\n]|$)/iu', $clean_caption, $am ) ) {
+        $ajang_cand = trim( preg_replace( '/#\S+/u', '', $am[1] ), " .,-" );
+        if ( mb_strlen( $ajang_cand ) >= 4 && mb_strlen( $ajang_cand ) <= 80 ) {
+            $ajang_event = $ajang_cand;
+        }
+    }
+
     // 2. Cari baris headline yang mengandung kata kunci prestasi (abaikan sapaan singkat "Selamat & Sukses" dan baris angka "Juara : 3")
     $title = '';
     foreach ( $lines as $line ) {
@@ -245,6 +259,17 @@ function mtsn1_build_ig_title( $lines, $clean_caption ) {
             continue;
         }
         if ( preg_match( '/\b(Juara|Medal|Medali|Emas|Perak|Perunggu|Gold|Silver|Bronze|Finalis|Terbaik|Pemenang|Kompetisi|Kejuaraan|Olimpiade)\b/iu', $struct_line ) ) {
+            // Jika berupa kalimat pembuka panjang ("Dengan kekompakan..., berhasil meraih JUARA..."), ringkas ke inti kejuaraan
+            if ( preg_match( '/^Dengan\s+.+?\bberhasil\s+meraih\s+([^\.!?\n]+?)(?:[\.!?\n]|$)/iu', $struct_line, $pm ) ) {
+                $core_achievement = trim( preg_replace( '/[^\p{L}\p{N}\s\-\(\)\/\.&\'\’]/u', '', $pm[1] ) );
+                if ( ! empty( $core_achievement ) ) {
+                    $title = $core_achievement;
+                    if ( ! empty( $ajang_event ) && stripos( $title, $ajang_event ) === false && mb_strlen( $title . ' – ' . $ajang_event ) <= 135 ) {
+                        $title .= ' – ' . $ajang_event;
+                    }
+                    break;
+                }
+            }
             $title = $cleaned_line;
             break;
         }
@@ -271,6 +296,10 @@ function mtsn1_build_ig_title( $lines, $clean_caption ) {
                 break;
             }
         }
+    }
+
+    if ( ! empty( $found_rank ) && ! empty( $title ) && ! preg_match( '/\b(Juara|Medal|Medali|Emas|Perak|Perunggu|Gold|Silver|Bronze|Finalis|Harapan|Umum)\b/iu', $title ) ) {
+        $title = $found_rank . ' ' . $title;
     }
 
     $title = trim( strip_tags( $title ) );
@@ -316,7 +345,8 @@ function mtsn1_parse_ig_caption( $caption ) {
         'title'   => $title,
         'peraih'  => $peraih,
         'tingkat' => $tingkat,
-        'content' => nl2br( esc_html( $clean_caption ) ),
+        // Hanya simpan judul/peringkat/tingkat/nama peraih tanpa memasukkan caption & hashtag IG ke artikel
+        'content' => '',
     ];
 }
 

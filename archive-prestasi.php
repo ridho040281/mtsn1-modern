@@ -169,7 +169,10 @@ $total_prestasi = $prestasi_query->found_posts;
               </h2>
 
               <!-- Excerpt -->
-              <?php if ( get_the_excerpt() ) : ?>
+              <?php
+              $hide_ig_excerpt = function_exists( 'mtsn1_should_hide_prestasi_ig_caption' ) && mtsn1_should_hide_prestasi_ig_caption( $id );
+              if ( ! $hide_ig_excerpt && ( has_excerpt() || ! empty( trim( wp_strip_all_tags( get_the_content() ) ) ) ) ) :
+              ?>
                 <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
                   <?php echo wp_trim_words( get_the_excerpt(), 18, '...' ); ?>
                 </p>
