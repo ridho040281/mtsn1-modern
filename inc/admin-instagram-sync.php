@@ -59,57 +59,211 @@ function mtsn1_register_ig_sync_menu() {
 }
 
 /**
- * Smart Parser Caption Instagram
- * Mengekstrak Judul, Peraih Prestasi, dan Tingkat Kejuaraan dari teks postingan IG
+ * Bersihkan & normalisasi kandidat nama peraih prestasi dari caption IG.
+ * Mengembalikan string kosong jika kandidat hanya berupa kata generik/label (bukan nama siswa atau tim).
  */
-function mtsn1_parse_ig_caption( $caption ) {
-    $clean_caption = trim( $caption );
-    $lines = array_values( array_filter( array_map( 'trim', explode( "\n", $clean_caption ) ) ) );
+function mtsn1_clean_ig_peraih_candidate( $raw ) {
+    $name = trim( html_entity_decode( (string) $raw, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+    // Hapus hashtag, tag @mention di belakang, dan variasi tanda hubung unicode
+    $name = preg_replace( '/#\S+/u', '', $name );
+    $name = str_replace( [ '–', '—' ], '-', $name );
+    $name = preg_replace( '/\s+/', ' ', $name );
+    // Potong lanjutan kalimat jika regex menangkap keterangan lomba
+    $name = preg_replace( '/\s+(?:sebagai|sebegai|meraih|memperoleh|mendapat(?:kan)?|dalam\s+ajang|pada\s+(?:ajang|kejuaraan|lomba|kompetisi)|yang\s+(?:diselenggarakan|berlangsung)|di\s+(?:ajang|gor|stadion|aula))\b.*$/iu', '', $name );
+    // Hapus awalan sopan santun jika ikut terbawa
+    $name = preg_replace( '/^(?:ananda|saudara|sdr\.?|siswa(?:\/i)?|siswi|tim\s+dari)\s+/iu', '', trim( $name ) );
+    $name = trim( $name, " \t\n\r\0\x0B.,;:!-_\"'" );
+    // Pastikan kurung kelas yang terpotong dibuang atau rapi
+    if ( substr_count( $name, '(' ) > substr_count( $name, ')' ) ) {
+        $name = trim( preg_replace( '/\([^)]*$/', '', $name ) );
+    }
 
+    if ( mb_strlen( $name ) < 3 || mb_strlen( $name ) > 120 ) {
+        return '';
+    }
+
+    // Tolak jika hanya frasa generik ("peserta didik MTsN 1 Blitar", "perwakilan MTsN 1 Blitar", dll.)
+    $generic_pattern = '/^(?:para\s+)?(?:peserta\s+didik|siswa(?:\s*-\s*siswi|\/i)?|siswi|murid|putra\s*-?\s*putri|perwakilan|delegasi|pelajar|santri|anak\s+didik|kontingen)(?:\s+(?:mtsn\s*1\s*blitar|madrasah(?:\s+tsanawiyah\s+negeri\s+1\s+blitar)?))?$/iu';
+    if ( preg_match( $generic_pattern, $name ) ) {
+        return '';
+    }
+
+    // Tolak jika sebenarnya merupakan label lomba/kategori/judul umum
+    $non_name_pattern = '/^(?:juara\b|kategori\b|tingkat\b|bidang\b|cabang\b|pada\s+kejuaraan\b|selamat\b|alhamdulillah\b|mtsn\s*1\s*blitar$)/iu';
+    if ( preg_match( $non_name_pattern, $name ) ) {
+        return '';
+    }
+
+    return $name;
+}
+
+/**
+ * Ekstrak Nama Siswa / Tim Peraih Prestasi dari baris-baris & teks caption Instagram.
+ */
+function mtsn1_extract_ig_peraih( $lines, $clean_caption ) {
+    // 1. Format berlabel eksplisit ("Nama: ...", "Peraih: ...", "Atlet: ...", "Tim: ...", dll.)
+    foreach ( $lines as $line ) {
+        if ( preg_match( '/^(?:nama(?:\s+(?:siswa|siswi|peserta|peraih|tim))?|peraih(?:\s+(?:prestasi|medali|juara))?|atlet|atlit|peserta|siswa(?:\/i)?|siswi|tim|kontingen|ananda|oleh)\s*[:\-]\s*(.+)$/iu', $line, $matches ) ) {
+            $cand = mtsn1_clean_ig_peraih_candidate( $matches[1] );
+            if ( ! empty( $cand ) ) {
+                return $cand;
+            }
+        }
+    }
+
+    // 2. Baris berdiri sendiri berpola "Nama Siswa (Kelas VIII - 8)" atau "Nama Siswa Kelas IX-2"
+    $class_winners = [];
+    foreach ( $lines as $line ) {
+        $line_norm = preg_replace( '/#\S+/u', '', $line );
+        $line_norm = trim( preg_replace( '/\s+/', ' ', str_replace( [ '–', '—' ], '-', $line_norm ) ) );
+        if ( empty( $line_norm ) ) {
+            continue;
+        }
+        // Hindari baris deskripsi/kategori/juara
+        if ( preg_match( '/^(?:kategori|juara|pada|dalam|selamat|alhamdulillah|catatan|diselenggarakan|tingkat)\b/iu', $line_norm ) ) {
+            continue;
+        }
+
+        if ( preg_match( '/^([A-Za-z\p{L}\.\'\`\-\s]{3,70}?\(\s*(?:(?:Kelas|Kls\.?)\s+)?(?:VII|VIII|IX|[789])(?:\s*[-\.\/\s]*[A-Za-z0-9]{1,3})?\s*\))\s*\.?$/iu', $line_norm, $matches )
+            || preg_match( '/^([A-Za-z\p{L}\.\'\`\-\s]{3,70}?\s+Kelas\s+(?:VII|VIII|IX|[789])(?:\s*[-\.\/\s]*[A-Za-z0-9]{1,3})?)\s*\.?$/iu', $line_norm, $matches ) ) {
+            $cand = mtsn1_clean_ig_peraih_candidate( $matches[1] );
+            if ( ! empty( $cand ) ) {
+                $class_winners[] = $cand;
+            }
+        }
+    }
+    if ( ! empty( $class_winners ) ) {
+        return implode( ', ', array_slice( array_unique( $class_winners ), 0, 4 ) );
+    }
+
+    // 3. Baris tepat setelah baris peringkat ("Juara : 3" diikuti baris nama tanpa label kelas)
+    $count_lines = count( $lines );
+    for ( $i = 0; $i < $count_lines - 1; $i++ ) {
+        $curr = trim( str_replace( [ '–', '—' ], '-', $lines[ $i ] ) );
+        if ( preg_match( '/^(?:juara(?:\s+(?:umum|harapan))?\s*[:\-]?\s*(?:\d+(?:\s*(?:&|,|dan)\s*\d+)*|I{1,3}|pertama|kedua|ketiga)?|peraih\s+medali\s+\w+|medali\s+(?:emas|perak|perunggu)|gold\s+medal|silver\s+medal|bronze\s+medal)$/iu', $curr ) ) {
+            $next = trim( preg_replace( '/#\S+/u', '', $lines[ $i + 1 ] ) );
+            $word_count = count( array_filter( explode( ' ', preg_replace( '/\s+/', ' ', $next ) ) ) );
+            if ( $word_count >= 2 && $word_count <= 7
+                && ! preg_match( '/^(?:kategori|pada|dalam|selamat|juara|kejuaraan|olimpiade|kompetisi|turnamen|tournament|festival|lomba|porseni|ksm|osn|percasi|bidang|cabang|tingkat|hari|tanggal|tempat|alhamdulillah)\b/iu', $next )
+                && ! preg_match( '/[:\.!\?]/', trim( $next, '.' ) ) ) {
+                $cand = mtsn1_clean_ig_peraih_candidate( $next );
+                if ( ! empty( $cand ) ) {
+                    return $cand;
+                }
+            }
+        }
+    }
+
+    // 4. Pola kalimat narasi ("yang diraih oleh ...", "ditorehkan oleh ...", "mengantarkan ... meraih ...", "atas nama ...", "ananda ...")
+    $caption_flat = preg_replace( '/\s+/', ' ', str_replace( [ '–', '—' ], '-', $clean_caption ) );
+    $prose_patterns = [
+        '/(?:diraih|ditorehkan|diperoleh|dipersembahkan|dimenangkan)\s+oleh\s+([^\n]+?)(?=\s+(?:dalam\s+(?:ajang|rangka)|pada\s+(?:ajang|kejuaraan|lomba)|sebagai|sebegai|meraih)\b|(?<!\b[A-Za-z])(?<!\bMuh)(?<!\bMoh)(?<!\bAch)(?<!\bMoch)(?<!\bDrs)(?<!\bDra)\.(?:\s|$)|[!\?\n]|$)/iu',
+        '/\bmengantarkan\s+((?:tim|regu|kontingen|marching\s+band|ekstra\s*kurikuler|ekskul)\s+[^\n]+?)\s+meraih\b/iu',
+        '/\b(?:atas\s+nama|ananda)\s+([A-Za-z\p{L}0-9\s\.\'\`\(\)\-]+?)(?=[!\?\n,;]|(?<!\b[A-Za-z])(?<!\bMuh)(?<!\bMoh)(?<!\bAch)(?<!\bMoch)(?<!\bDrs)(?<!\bDra)\.(?:\s|$)|\s+(?:siswa|dalam|pada|sebagai|sebegai|meraih)\b|$)/iu',
+    ];
+
+    foreach ( $prose_patterns as $pattern ) {
+        if ( preg_match( $pattern, $caption_flat, $matches ) ) {
+            $cand = mtsn1_clean_ig_peraih_candidate( $matches[1] );
+            if ( ! empty( $cand ) ) {
+                // Rapikan huruf kapital awal untuk frasa tim huruf kecil ("tim futsal..." -> "Tim Futsal...")
+                if ( preg_match( '/^(?:tim|regu|kontingen)\s+/i', $cand ) && ctype_lower( substr( $cand, 0, 1 ) ) ) {
+                    $cand = preg_replace_callback( '/\b(tim|futsal|voli|basket|pramuka|robotik|paskibra|mtsn)\b/i', function( $m ) {
+                        return strcasecmp( $m[1], 'mtsn' ) === 0 ? 'MTsN' : ucfirst( strtolower( $m[1] ) );
+                    }, $cand );
+                }
+                return $cand;
+            }
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Susun Judul Postingan yang Deskriptif dari Caption IG
+ */
+function mtsn1_build_ig_title( $lines, $clean_caption ) {
+    $is_greeting_only = function( $str ) {
+        $s = trim( preg_replace( '/[^\p{L}\p{N}\s&]/u', '', $str ) );
+        return (bool) preg_match( '/^(?:selamat(?:\s*(?:dan|&)\s*sukses)?|alhamdulillah(?:\s+wasyukurillah)?|tahniah|congratulations|proud|bangga)$/iu', $s );
+    };
+    $is_bare_rank = function( $str ) {
+        return (bool) preg_match( '/^(?:juara(?:\s+(?:umum|harapan))?\s*[:\-]?\s*(?:\d+(?:\s*(?:&|,|dan)\s*\d+)*|I{1,3}|pertama|kedua|ketiga)?|medali\s+(?:emas|perak|perunggu)|gold\s+medal|silver\s+medal|bronze\s+medal)$/iu', trim( $str ) );
+    };
+    $extract_rank = function( $text ) {
+        if ( preg_match( '/\b(Juara\s+(?:Harapan\s+(?:[123]|I{1,3})|Umum\s*(?:\d+|I{1,3})?|I{1,3}|\d+(?:\s*(?:&|,|dan)\s*\d+)*)|Juara\s*[:\-]\s*(?:I{1,3}|\d+(?:\s*(?:&|,|dan)\s*\d+)*)|Medali\s+(?:Emas|Perak|Perunggu)|(?:Gold|Silver|Bronze)\s+Medals?)\b/iu', $text, $m ) ) {
+            return trim( preg_replace( '/\s*[:\-]\s*/', ' ', preg_replace( '/\s+/', ' ', $m[1] ) ) );
+        }
+        return '';
+    };
+
+    // 1. Cek jika format terstruktur (mis. baris "Juara : 3" + baris "Pada Kejuaraan ..." / "Dalam ajang ...")
+    $found_rank     = '';
+    $found_kategori = '';
+    $found_event    = '';
+
+    foreach ( $lines as $line ) {
+        $cl = trim( preg_replace( '/#\S+/u', '', $line ) );
+        $cl = trim( preg_replace( '/\s+/', ' ', $cl ) );
+        if ( empty( $cl ) ) {
+            continue;
+        }
+        if ( empty( $found_rank ) && $is_bare_rank( $cl ) ) {
+            $found_rank = $extract_rank( $cl );
+        } elseif ( preg_match( '/^Kategori\s*[:\-]\s*(.+)$/iu', $cl, $km ) ) {
+            $found_kategori = trim( $km[1], " .," );
+        } elseif ( empty( $found_event ) && preg_match( '/^(?:Pada|Dalam)\s+(?:ajang\s+)?((?:Kejuaraan|Olimpiade|Kompetisi|Turnamen|Tournament|Festival|Lomba|Porseni|KSM|OSN|Percasi|Ajang|Event)\b.+)$/iu', $cl, $em ) ) {
+            $ev = trim( $em[1] );
+            $ev = preg_replace( '/\s*\(\s*Catatan\s*:.*$/iu', '', $ev );
+            $ev = preg_replace( '/\s+(?:yang\s+diselenggarakan|pada\s+tanggal|bertujuan|bertempat)\b.*$/iu', '', $ev );
+            $found_event = trim( $ev, " .,-" );
+        }
+    }
+
+    if ( ! empty( $found_rank ) && ! empty( $found_event ) ) {
+        $composed = $found_rank . ' ' . $found_event;
+        if ( ! empty( $found_kategori ) && mb_strlen( $composed . ' (' . $found_kategori . ')' ) <= 135 ) {
+            $composed .= ' (' . $found_kategori . ')';
+        }
+        return $composed;
+    }
+
+    // 2. Cari baris headline yang mengandung kata kunci prestasi (abaikan sapaan singkat "Selamat & Sukses" dan baris angka "Juara : 3")
     $title = '';
-    $peraih = '';
-    $tingkat = 'Kabupaten/Kota'; // Default
-
-    // 1. Ekstrak Tingkat
-    $cap_upper = strtoupper( $clean_caption );
-    if ( strpos( $cap_upper, 'INTERNASIONAL' ) !== false || strpos( $cap_upper, 'INTERNATIONAL' ) !== false || strpos( $cap_upper, 'WORLD' ) !== false ) {
-        $tingkat = 'Internasional';
-    } elseif ( strpos( $cap_upper, 'NASIONAL' ) !== false || strpos( $cap_upper, 'INDONESIA' ) !== false ) {
-        $tingkat = 'Nasional';
-    } elseif ( strpos( $cap_upper, 'PROVINSI' ) !== false || strpos( $cap_upper, 'JAWA TIMUR' ) !== false || strpos( $cap_upper, 'SE-JATIM' ) !== false || strpos( $cap_upper, 'KARESIDENAN' ) !== false ) {
-        $tingkat = 'Provinsi';
-    } elseif ( strpos( $cap_upper, 'KECAMATAN' ) !== false || strpos( $cap_upper, 'WONODADI' ) !== false ) {
-        $tingkat = 'Kecamatan';
-    } else {
-        $tingkat = 'Kabupaten/Kota';
-    }
-
-    // 2. Ekstrak Nama Peraih
     foreach ( $lines as $line ) {
-        if ( preg_match( '/(?:nama|peraih|atlit|peserta|ananda|oleh|siswa\/i)\s*[:\-]\s*(.+)/i', $line, $matches ) ) {
-            $peraih = trim( $matches[1] );
-            break;
+        $cleaned_line = trim( preg_replace( '/#\S+/u', '', $line ) );
+        $cleaned_line = trim( preg_replace( '/\s+/', ' ', $cleaned_line ) );
+        if ( empty( $cleaned_line ) || $is_greeting_only( $cleaned_line ) || $is_bare_rank( $cleaned_line ) ) {
+            continue;
         }
-        if ( preg_match( '/(?:diraih oleh|atas nama|ananda)\s+([A-Za-z\s\.\'\`]+)/i', $line, $matches ) ) {
-            $peraih = trim( $matches[1] );
-            break;
-        }
-    }
-
-    // 3. Tentukan Judul Postingan
-    // Cari baris yang mengandung 'Juara' atau 'Prestasi' atau gunakan baris pertama
-    foreach ( $lines as $line ) {
-        // Hilangkan hashtag dari judul
-        $cleaned_line = preg_replace( '/#\w+/u', '', $line );
-        $cleaned_line = trim( $cleaned_line );
-        if ( stripos( $cleaned_line, 'Juara' ) !== false || stripos( $cleaned_line, 'Medal' ) !== false || stripos( $cleaned_line, 'Selamat' ) !== false ) {
+        if ( preg_match( '/\b(Juara|Medal|Medali|Emas|Perak|Perunggu|Gold|Silver|Bronze|Finalis|Terbaik|Pemenang|Kompetisi|Kejuaraan|Olimpiade)\b/iu', $cleaned_line ) ) {
             $title = $cleaned_line;
             break;
         }
     }
 
-    if ( empty( $title ) && ! empty( $lines[0] ) ) {
-        $title = preg_replace( '/#\w+/u', '', $lines[0] );
+    // Fallback ke baris yang menyebut 'Selamat' hanya jika memang kalimat panjang (bukan sekadar 'Selamat & Sukses')
+    if ( empty( $title ) ) {
+        foreach ( $lines as $line ) {
+            $cleaned_line = trim( preg_replace( '/#\S+/u', '', $line ) );
+            if ( ! empty( $cleaned_line ) && ! $is_greeting_only( $cleaned_line ) && stripos( $cleaned_line, 'Selamat' ) !== false ) {
+                $title = $cleaned_line;
+                break;
+            }
+        }
+    }
+
+    // Fallback ke baris pertama non-greeting
+    if ( empty( $title ) ) {
+        foreach ( $lines as $line ) {
+            $cleaned_line = trim( preg_replace( '/#\S+/u', '', $line ) );
+            $alpha_only   = trim( preg_replace( '/[^\p{L}\p{N}]/u', '', $cleaned_line ) );
+            if ( ! empty( $alpha_only ) && ! $is_greeting_only( $cleaned_line ) && ! $is_bare_rank( $cleaned_line ) ) {
+                $title = $cleaned_line;
+                break;
+            }
+        }
     }
 
     $title = trim( strip_tags( $title ) );
@@ -119,6 +273,37 @@ function mtsn1_parse_ig_caption( $caption ) {
     if ( empty( $title ) ) {
         $title = 'Prestasi Siswa MTsN 1 Blitar';
     }
+
+    return $title;
+}
+
+/**
+ * Smart Parser Caption Instagram
+ * Mengekstrak Judul, Peraih Prestasi, dan Tingkat Kejuaraan dari teks postingan IG
+ */
+function mtsn1_parse_ig_caption( $caption ) {
+    $clean_caption = trim( html_entity_decode( (string) $caption, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+    $lines = array_values( array_filter( array_map( 'trim', explode( "\n", $clean_caption ) ) ) );
+
+    // 1. Ekstrak Tingkat
+    $cap_upper = strtoupper( $clean_caption );
+    if ( strpos( $cap_upper, 'INTERNASIONAL' ) !== false || strpos( $cap_upper, 'INTERNATIONAL' ) !== false || strpos( $cap_upper, 'WORLD' ) !== false ) {
+        $tingkat = 'Internasional';
+    } elseif ( strpos( $cap_upper, 'NASIONAL' ) !== false || strpos( $cap_upper, 'INDONESIA' ) !== false || strpos( $cap_upper, 'SE-INDONESIA' ) !== false ) {
+        $tingkat = 'Nasional';
+    } elseif ( strpos( $cap_upper, 'PROVINSI' ) !== false || strpos( $cap_upper, 'JAWA TIMUR' ) !== false || strpos( $cap_upper, 'SE-JATIM' ) !== false || strpos( $cap_upper, 'JATIM' ) !== false || strpos( $cap_upper, 'KARESIDENAN' ) !== false || strpos( $cap_upper, 'SE-EKS' ) !== false || strpos( $cap_upper, 'SE-JAWA' ) !== false ) {
+        $tingkat = 'Provinsi';
+    } elseif ( strpos( $cap_upper, 'KECAMATAN' ) !== false || strpos( $cap_upper, 'KEC.' ) !== false || strpos( $cap_upper, 'WONODADI' ) !== false ) {
+        $tingkat = 'Kecamatan';
+    } else {
+        $tingkat = 'Kabupaten/Kota';
+    }
+
+    // 2. Ekstrak Nama Peraih (mendukung label, format "Nama (Kelas)", baris setelah Juara, dan kalimat narasi)
+    $peraih = mtsn1_extract_ig_peraih( $lines, $clean_caption );
+
+    // 3. Tentukan Judul Postingan yang Deskriptif
+    $title = mtsn1_build_ig_title( $lines, $clean_caption );
 
     return [
         'title'   => $title,
@@ -834,6 +1019,70 @@ function mtsn1_fix_broken_ig_emoji_filenames() {
             );
             clean_post_cache( (int) $bp->ID );
             $touched = true;
+        }
+    }
+
+    update_option( $option_key, 'done', true );
+
+    if ( $touched && has_action( 'litespeed_purge_all' ) ) {
+        do_action( 'litespeed_purge_all' );
+    }
+}
+
+/**
+ * Perbaikan otomatis satu kali untuk postingan sinkronisasi IG yang terlanjur memiliki
+ * judul generik ("Selamat & Sukses" / "Juara : 3") atau nama peraih yang masih kosong.
+ */
+add_action( 'init', 'mtsn1_repair_ig_synced_prestasi_meta_and_titles', 26 );
+function mtsn1_repair_ig_synced_prestasi_meta_and_titles() {
+    $option_key = 'mtsn1_ig_reparse_fix_v1';
+    if ( get_option( $option_key ) === 'done' ) {
+        return;
+    }
+
+    global $wpdb;
+    $posts = $wpdb->get_results(
+        "SELECT DISTINCT p.ID, p.post_title, p.post_content
+         FROM {$wpdb->posts} p
+         INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+         WHERE p.post_type = 'prestasi'
+           AND p.post_status IN ('publish', 'draft', 'pending')
+           AND pm.meta_key IN ('_instagram_media_id', '_instagram_url')"
+    );
+
+    $touched = false;
+    if ( ! empty( $posts ) ) {
+        foreach ( $posts as $p ) {
+            $raw_content = preg_replace( '/<(?:br\s*\/?|\/p)>/i', "\n", (string) $p->post_content );
+            $plain_cap   = trim( html_entity_decode( wp_strip_all_tags( $raw_content ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+            if ( empty( $plain_cap ) ) {
+                continue;
+            }
+
+            $parsed = mtsn1_parse_ig_caption( $plain_cap );
+
+            // Isi _peraih HANYA jika di database masih kosong agar editan manual admin tidak tertimpa
+            $existing_peraih = trim( (string) get_post_meta( (int) $p->ID, '_peraih', true ) );
+            $existing_siswa  = trim( (string) get_post_meta( (int) $p->ID, '_nama_siswa', true ) );
+            if ( empty( $existing_peraih ) && empty( $existing_siswa ) && ! empty( $parsed['peraih'] ) ) {
+                update_post_meta( (int) $p->ID, '_peraih', $parsed['peraih'] );
+                update_post_meta( (int) $p->ID, '_nama_siswa', $parsed['peraih'] );
+                $touched = true;
+            }
+
+            // Perbarui judul HANYA jika judul lama generik ("Selamat & Sukses", "Juara : 3", dll.)
+            $title_norm = strtolower( trim( preg_replace( '/[^\p{L}\p{N}\s&]/u', '', html_entity_decode( (string) $p->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) );
+            $is_generic_title = (bool) preg_match( '/^(?:selamat(?:\s*(?:dan|&)\s*sukses)?|juara(?:\s*[:\-]?\s*(?:\d+|i{1,3}))?|prestasi\s+siswa\s+mtsn\s+1\s+blitar|)$/', $title_norm );
+
+            if ( $is_generic_title && ! empty( $parsed['title'] ) && $parsed['title'] !== $p->post_title ) {
+                $wpdb->update(
+                    $wpdb->posts,
+                    [ 'post_title' => $parsed['title'] ],
+                    [ 'ID' => (int) $p->ID ]
+                );
+                clean_post_cache( (int) $p->ID );
+                $touched = true;
+            }
         }
     }
 

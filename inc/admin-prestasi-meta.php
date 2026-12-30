@@ -275,100 +275,70 @@ function mtsn1_get_tingkat_prestasi( $post_id ) {
 }
 
 /**
- * Deteksi Dinamis Peringkat / Juara Berapa dari Judul Prestasi
+ * Deteksi Peringkat / Juara dari potongan teks (mendukung format "Juara 3" maupun "Juara : 3")
+ */
+function mtsn1_match_peringkat_from_text( $text ) {
+    $rules = array(
+        // 1. Juara Harapan 1 / 2 / 3 / Harapan
+        '/Juara\s+Harapan\s*[:\-]?\s*(?:1|I)\b|Harapan\s*[:\-]?\s*1\b/i'     => array( 'Juara Harapan 1', 'fa-solid fa-award', '#ecfdf5', '#064e3b', '#34d399', '#059669' ),
+        '/Juara\s+Harapan\s*[:\-]?\s*(?:2|II)\b|Harapan\s*[:\-]?\s*2\b/i'    => array( 'Juara Harapan 2', 'fa-solid fa-award', '#f0fdfa', '#134e4a', '#2dd4bf', '#0d9488' ),
+        '/Juara\s+Harapan\s*[:\-]?\s*(?:3|III)\b|Harapan\s*[:\-]?\s*3\b/i'   => array( 'Juara Harapan 3', 'fa-solid fa-award', '#ecfeff', '#164e63', '#22d3ee', '#0891b2' ),
+        '/Juara\s+Harapan\b|\bHarapan\b/i'                                   => array( 'Juara Harapan', 'fa-solid fa-award', '#ecfdf5', '#064e3b', '#34d399', '#059669' ),
+        // 2. Juara 1 / Emas / Peringkat 1
+        '/Juara\s*[:\-]?\s*(?:1|I|Pertama)\b|Peringkat\s*[:\-]?\s*1\b/i'      => array( 'Juara 1', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+        '/Gold\s+Medal|Medali\s+Emas/i'                                      => array( 'Gold Medal', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+        // 3. Juara 2 / Perak / Peringkat 2
+        '/Juara\s*[:\-]?\s*(?:2|II|Kedua)\b|Peringkat\s*[:\-]?\s*2\b/i'       => array( 'Juara 2', 'fa-solid fa-medal', '#f1f5f9', '#1e293b', '#94a3b8', '#64748b' ),
+        '/Silver\s+Medal|Medali\s+Perak/i'                                   => array( 'Silver Medal', 'fa-solid fa-medal', '#f1f5f9', '#1e293b', '#94a3b8', '#64748b' ),
+        // 4. Juara 3 / Perunggu / Peringkat 3
+        '/Juara\s*[:\-]?\s*3\s+Bersama\b/i'                                  => array( 'Juara 3 Bersama', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
+        '/Juara\s*[:\-]?\s*(?:3|III|Ketiga)\b|Peringkat\s*[:\-]?\s*3\b/i'     => array( 'Juara 3', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
+        '/Bronze\s+Medal|Medali\s+Perunggu/i'                                => array( 'Bronze Medal', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
+        // 5-14. Kategori juara lain
+        '/Juara\s+Umum|Borong\s+Prestasi|Borong\s+Juara/i'                   => array( 'Juara Umum', 'fa-solid fa-crown', '#faf5ff', '#581c87', '#c084fc', '#9333ea' ),
+        '/Favorit/i'                                                         => array( 'Juara Favorit', 'fa-solid fa-heart', '#fff1f2', '#881337', '#fb7185', '#e11d48' ),
+        '/Honorable\s+Mention/i'                                             => array( 'Honorable Mention', 'fa-solid fa-award', '#f1f5f9', '#334155', '#94a3b8', '#475569' ),
+        '/Juara\s+Madya/i'                                                   => array( 'Juara Madya', 'fa-solid fa-medal', '#f0fdfa', '#134e4a', '#2dd4bf', '#0d9488' ),
+        '/Juara\s+Utama/i'                                                   => array( 'Juara Utama', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+        '/Peringkat\s+Terbaik/i'                                             => array( 'Peringkat Terbaik', 'fa-solid fa-star', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+        '/Finalis|Top\s+\d+|Best|Lolos\s+Seleksi|Lolos\s+\d+\s+Besar/i'      => array( 'Finalis', 'fa-solid fa-certificate', '#eff6ff', '#1e3a8a', '#60a5fa', '#2563eb' ),
+        '/Delegasi|Kontingen|Mewakili/i'                                     => array( 'Delegasi', 'fa-solid fa-flag-checkered', '#e0e7ff', '#312e81', '#818cf8', '#4f46e5' ),
+        '/Penghargaan|Piagam/i'                                              => array( 'Penghargaan', 'fa-solid fa-certificate', '#f8fafc', '#334155', '#cbd5e1', '#64748b' ),
+        '/\bJuara\b/i'                                                       => array( 'Juara', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+    );
+
+    foreach ( $rules as $pattern => $r ) {
+        if ( preg_match( $pattern, $text ) ) {
+            return array( 'label' => $r[0], 'icon' => $r[1], 'bg' => $r[2], 'color' => $r[3], 'border' => $r[4], 'icon_color' => $r[5] );
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Deteksi Dinamis Peringkat / Juara Berapa dari Judul (dan fallback isi caption awal jika judul generik)
  */
 function mtsn1_get_peringkat_data( $post_id ) {
     $title = get_the_title( $post_id );
+    $match = mtsn1_match_peringkat_from_text( $title );
 
-    // 1. Juara Harapan 1 / 2 / 3 / Harapan
-    if ( preg_match( '/Juara\s+Harapan\s+1\b|Harapan\s+1\b|Juara\s+Harapan\s+I\b/i', $title ) ) {
-        return array( 'label' => 'Juara Harapan 1', 'icon' => 'fa-solid fa-award', 'bg' => '#ecfdf5', 'color' => '#064e3b', 'border' => '#34d399', 'icon_color' => '#059669' );
-    }
-    if ( preg_match( '/Juara\s+Harapan\s+2\b|Harapan\s+2\b|Juara\s+Harapan\s+II\b/i', $title ) ) {
-        return array( 'label' => 'Juara Harapan 2', 'icon' => 'fa-solid fa-award', 'bg' => '#f0fdfa', 'color' => '#134e4a', 'border' => '#2dd4bf', 'icon_color' => '#0d9488' );
-    }
-    if ( preg_match( '/Juara\s+Harapan\s+3\b|Harapan\s+3\b|Juara\s+Harapan\s+III\b/i', $title ) ) {
-        return array( 'label' => 'Juara Harapan 3', 'icon' => 'fa-solid fa-award', 'bg' => '#ecfeff', 'color' => '#164e63', 'border' => '#22d3ee', 'icon_color' => '#0891b2' );
-    }
-    if ( preg_match( '/Juara\s+Harapan\b|Harapan\b/i', $title ) ) {
-        return array( 'label' => 'Juara Harapan', 'icon' => 'fa-solid fa-award', 'bg' => '#ecfdf5', 'color' => '#064e3b', 'border' => '#34d399', 'icon_color' => '#059669' );
+    if ( $match && $match['label'] !== 'Juara' ) {
+        return $match;
     }
 
-    // 2. Juara 1 / Emas / Peringkat 1
-    if ( preg_match( '/Juara\s+1\b|Juara\s+I\b|Juara\s+Pertama\b|Peringkat\s+1\b/i', $title ) ) {
-        return array( 'label' => 'Juara 1', 'icon' => 'fa-solid fa-trophy', 'bg' => '#fef3c7', 'color' => '#78350f', 'border' => '#f59e0b', 'icon_color' => '#d97706' );
-    }
-    if ( preg_match( '/Gold\s+Medal|Medali\s+Emas/i', $title ) ) {
-        return array( 'label' => 'Gold Medal', 'icon' => 'fa-solid fa-trophy', 'bg' => '#fef3c7', 'color' => '#78350f', 'border' => '#f59e0b', 'icon_color' => '#d97706' );
-    }
-
-    // 3. Juara 2 / Perak / Peringkat 2
-    if ( preg_match( '/Juara\s+2\b|Juara\s+II\b|Juara\s+Kedua\b|Peringkat\s+2\b/i', $title ) ) {
-        return array( 'label' => 'Juara 2', 'icon' => 'fa-solid fa-medal', 'bg' => '#f1f5f9', 'color' => '#1e293b', 'border' => '#94a3b8', 'icon_color' => '#64748b' );
-    }
-    if ( preg_match( '/Silver\s+Medal|Medali\s+Perak/i', $title ) ) {
-        return array( 'label' => 'Silver Medal', 'icon' => 'fa-solid fa-medal', 'bg' => '#f1f5f9', 'color' => '#1e293b', 'border' => '#94a3b8', 'icon_color' => '#64748b' );
+    // Jika judul generik ("Selamat & Sukses"), cek bagian awal konten sebelum hashtag
+    $content_raw = preg_replace( '/#\S+/u', '', wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
+    $content_head = mb_substr( trim( $content_raw ), 0, 300 );
+    if ( ! empty( $content_head ) ) {
+        $content_match = mtsn1_match_peringkat_from_text( $content_head );
+        if ( $content_match ) {
+            return $content_match;
+        }
     }
 
-    // 4. Juara 3 / Perunggu / Peringkat 3
-    if ( preg_match( '/Juara\s+3\s+Bersama/i', $title ) ) {
-        return array( 'label' => 'Juara 3 Bersama', 'icon' => 'fa-solid fa-medal', 'bg' => '#ffedd5', 'color' => '#7c2d12', 'border' => '#fb923c', 'icon_color' => '#ea580c' );
-    }
-    if ( preg_match( '/Juara\s+3\b|Juara\s+III\b|Juara\s+Ketiga\b|Peringkat\s+3\b/i', $title ) ) {
-        return array( 'label' => 'Juara 3', 'icon' => 'fa-solid fa-medal', 'bg' => '#ffedd5', 'color' => '#7c2d12', 'border' => '#fb923c', 'icon_color' => '#ea580c' );
-    }
-    if ( preg_match( '/Bronze\s+Medal|Medali\s+Perunggu/i', $title ) ) {
-        return array( 'label' => 'Bronze Medal', 'icon' => 'fa-solid fa-medal', 'bg' => '#ffedd5', 'color' => '#7c2d12', 'border' => '#fb923c', 'icon_color' => '#ea580c' );
-    }
-
-    // 5. Juara Umum / Borong Prestasi
-    if ( preg_match( '/Juara\s+Umum|Borong\s+Prestasi|Borong\s+Juara/i', $title ) ) {
-        return array( 'label' => 'Juara Umum', 'icon' => 'fa-solid fa-crown', 'bg' => '#faf5ff', 'color' => '#581c87', 'border' => '#c084fc', 'icon_color' => '#9333ea' );
-    }
-
-    // 6. Juara Favorit
-    if ( preg_match( '/Favorit/i', $title ) ) {
-        return array( 'label' => 'Juara Favorit', 'icon' => 'fa-solid fa-heart', 'bg' => '#fff1f2', 'color' => '#881337', 'border' => '#fb7185', 'icon_color' => '#e11d48' );
-    }
-
-    // 7. Honorable Mention
-    if ( preg_match( '/Honorable\s+Mention/i', $title ) ) {
-        return array( 'label' => 'Honorable Mention', 'icon' => 'fa-solid fa-award', 'bg' => '#f1f5f9', 'color' => '#334155', 'border' => '#94a3b8', 'icon_color' => '#475569' );
-    }
-
-    // 8. Juara Madya
-    if ( preg_match( '/Juara\s+Madya/i', $title ) ) {
-        return array( 'label' => 'Juara Madya', 'icon' => 'fa-solid fa-medal', 'bg' => '#f0fdfa', 'color' => '#134e4a', 'border' => '#2dd4bf', 'icon_color' => '#0d9488' );
-    }
-
-    // 9. Juara Utama
-    if ( preg_match( '/Juara\s+Utama/i', $title ) ) {
-        return array( 'label' => 'Juara Utama', 'icon' => 'fa-solid fa-trophy', 'bg' => '#fef3c7', 'color' => '#78350f', 'border' => '#f59e0b', 'icon_color' => '#d97706' );
-    }
-
-    // 10. Peringkat Terbaik
-    if ( preg_match( '/Peringkat\s+Terbaik/i', $title ) ) {
-        return array( 'label' => 'Peringkat Terbaik', 'icon' => 'fa-solid fa-star', 'bg' => '#fef3c7', 'color' => '#78350f', 'border' => '#f59e0b', 'icon_color' => '#d97706' );
-    }
-
-    // 11. Finalis / Lolos Seleksi / Top N
-    if ( preg_match( '/Finalis|Top\s+\d+|Best|Lolos\s+Seleksi|Lolos\s+\d+\s+Besar/i', $title ) ) {
-        return array( 'label' => 'Finalis', 'icon' => 'fa-solid fa-certificate', 'bg' => '#eff6ff', 'color' => '#1e3a8a', 'border' => '#60a5fa', 'icon_color' => '#2563eb' );
-    }
-
-    // 12. Delegasi / Kontingen / Mewakili
-    if ( preg_match( '/Delegasi|Kontingen|Mewakili/i', $title ) ) {
-        return array( 'label' => 'Delegasi', 'icon' => 'fa-solid fa-flag-checkered', 'bg' => '#e0e7ff', 'color' => '#312e81', 'border' => '#818cf8', 'icon_color' => '#4f46e5' );
-    }
-
-    // 13. Penghargaan / Piagam
-    if ( preg_match( '/Penghargaan|Piagam/i', $title ) ) {
-        return array( 'label' => 'Penghargaan', 'icon' => 'fa-solid fa-certificate', 'bg' => '#f8fafc', 'color' => '#334155', 'border' => '#cbd5e1', 'icon_color' => '#64748b' );
-    }
-
-    // 14. Juara (Umum / Tanpa Angka)
-    if ( preg_match( '/\bJuara\b/i', $title ) ) {
-        return array( 'label' => 'Juara', 'icon' => 'fa-solid fa-trophy', 'bg' => '#fef3c7', 'color' => '#78350f', 'border' => '#f59e0b', 'icon_color' => '#d97706' );
+    if ( $match ) {
+        return $match;
     }
 
     // Default Fallback
