@@ -2608,4 +2608,194 @@
   body.mtsn1-tw-shell-on #wpadminbar #wp-admin-bar-new-content {
     display: none !important;
   }
+
+  /* ---- 24. KOLOM AKSI IKON BERWARNA DI SISI PALING KANAN TABEL ---- */
+  body.mtsn1-tw-shell-on table.wp-list-table th.column-mtsn1_actions,
+  body.mtsn1-tw-shell-on table.wp-list-table td.column-mtsn1_actions {
+    width: 164px;
+    white-space: nowrap;
+    text-align: right;
+    padding-right: 16px;
+    padding-left: 8px;
+  }
+  body.mtsn1-tw-shell-on.post-type-post table.wp-list-table th.column-mtsn1_actions,
+  body.mtsn1-tw-shell-on.post-type-post table.wp-list-table td.column-mtsn1_actions {
+    width: 222px;
+  }
+  body.mtsn1-tw-shell-on:is(.post-type-page, .post-type-blog, .post-type-editorial, .post-type-pengumuman, .post-type-agenda) table.wp-list-table th.column-mtsn1_actions,
+  body.mtsn1-tw-shell-on:is(.post-type-page, .post-type-blog, .post-type-editorial, .post-type-pengumuman, .post-type-agenda) table.wp-list-table td.column-mtsn1_actions {
+    width: 192px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table tbody td,
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table tbody th.check-column {
+    vertical-align: middle;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table td.column-mtsn1_actions {
+    vertical-align: middle;
+  }
+  .mtsn1-row-act-icons {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn,
+  body.mtsn1-tw-shell-on table.wp-list-table button.button-link.mtsn1-act-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    padding: 0;
+    margin: 0;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: none;
+    transition: transform 0.13s ease, background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease, box-shadow 0.13s ease;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn:hover {
+    transform: translateY(-1px);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22);
+  }
+
+  /* Warna Ikon Aksi (Pastel Tailwind Tajam) */
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-word,
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-edit,
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-restore {
+    background: #ecfdf5;
+    color: #059669 !important;
+    border-color: #a7f3d0;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-word:hover,
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-edit:hover,
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-restore:hover {
+    background: #059669;
+    color: #ffffff !important;
+    border-color: #059669;
+    box-shadow: 0 4px 10px -3px rgba(5, 150, 105, 0.45);
+  }
+
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-block {
+    background: #eef2ff;
+    color: #4f46e5 !important;
+    border-color: #c7d2fe;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-block:hover {
+    background: #4f46e5;
+    color: #ffffff !important;
+    border-color: #4f46e5;
+    box-shadow: 0 4px 10px -3px rgba(79, 70, 229, 0.45);
+  }
+
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-quick {
+    background: #fffbeb;
+    color: #d97706 !important;
+    border-color: #fde68a;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-quick:hover {
+    background: #d97706;
+    color: #ffffff !important;
+    border-color: #d97706;
+    box-shadow: 0 4px 10px -3px rgba(217, 119, 6, 0.45);
+  }
+
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-view {
+    background: #f0f9ff;
+    color: #0284c7 !important;
+    border-color: #bae6fd;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-view:hover {
+    background: #0284c7;
+    color: #ffffff !important;
+    border-color: #0284c7;
+    box-shadow: 0 4px 10px -3px rgba(2, 132, 199, 0.45);
+  }
+
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-print {
+    background: #f0fdfa;
+    color: #0d9488 !important;
+    border-color: #99f6e4;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-print:hover {
+    background: #0d9488;
+    color: #ffffff !important;
+    border-color: #0d9488;
+    box-shadow: 0 4px 10px -3px rgba(13, 148, 136, 0.45);
+  }
+
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-trash {
+    background: #fef2f2;
+    color: #dc2626 !important;
+    border-color: #fecaca;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-trash:hover {
+    background: #dc2626;
+    color: #ffffff !important;
+    border-color: #dc2626;
+    box-shadow: 0 4px 10px -3px rgba(220, 38, 38, 0.45);
+  }
+
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-other {
+    background: var(--tw-slate-100);
+    color: var(--tw-slate-600) !important;
+    border-color: var(--tw-slate-200);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn.is-other:hover {
+    background: var(--tw-slate-700);
+    color: #ffffff !important;
+    border-color: var(--tw-slate-700);
+  }
+
+  /* Tooltip melayang rapi saat hover ikon */
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 7px);
+    right: 0;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--tw-slate-900);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
+    z-index: 40;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn[data-tip]:hover::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Sembunyikan wadah .row-actions kosong di bawah judul pada tabel post/page */
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table td.column-title .row-actions:empty {
+    display: none !important;
+  }
+
+  /* Pada layar sempit (< 782px), izinkan ikon aksi membungkus rapi saat baris diperluas */
+  @media (max-width: 782px) {
+    body.mtsn1-tw-shell-on table.wp-list-table th.column-mtsn1_actions,
+    body.mtsn1-tw-shell-on table.wp-list-table td.column-mtsn1_actions {
+      width: auto !important;
+      text-align: left;
+      white-space: normal;
+    }
+    .mtsn1-row-act-icons {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+  }
 }
