@@ -921,7 +921,7 @@
     background: var(--tw-emerald-700) !important;
     transform: translateY(-1px);
   }
-  body.mtsn1-tw-shell-on .wp-core-ui .button-primary {
+  body.mtsn1-tw-shell-on.wp-core-ui .button-primary {
     background: var(--tw-emerald-600) !important;
     border-color: var(--tw-emerald-700) !important;
     color: #ffffff !important;
@@ -929,20 +929,20 @@
     font-weight: 600 !important;
     box-shadow: 0 1px 2px rgba(2, 6, 23, 0.08);
   }
-  body.mtsn1-tw-shell-on .wp-core-ui .button-primary:hover,
-  body.mtsn1-tw-shell-on .wp-core-ui .button-primary:focus {
+  body.mtsn1-tw-shell-on.wp-core-ui .button-primary:hover,
+  body.mtsn1-tw-shell-on.wp-core-ui .button-primary:focus {
     background: var(--tw-emerald-700) !important;
     border-color: var(--tw-emerald-800) !important;
   }
-  body.mtsn1-tw-shell-on .wp-core-ui .button,
-  body.mtsn1-tw-shell-on .wp-core-ui .button-secondary {
+  body.mtsn1-tw-shell-on.wp-core-ui .button,
+  body.mtsn1-tw-shell-on.wp-core-ui .button-secondary {
     border-radius: 8px !important;
     border-color: var(--tw-slate-300);
     color: var(--tw-slate-700);
     font-weight: 600;
   }
-  body.mtsn1-tw-shell-on .wp-core-ui .button:hover,
-  body.mtsn1-tw-shell-on .wp-core-ui .button-secondary:hover {
+  body.mtsn1-tw-shell-on.wp-core-ui .button:hover,
+  body.mtsn1-tw-shell-on.wp-core-ui .button-secondary:hover {
     border-color: var(--tw-emerald-600);
     color: var(--tw-emerald-700);
     background: var(--tw-emerald-50);

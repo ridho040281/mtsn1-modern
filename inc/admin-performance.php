@@ -156,6 +156,7 @@ add_filter( 'pre_http_request', function( $pre, $args, $url ) {
     if ( is_admin() && ! mtsn1_is_wp_update_screen() ) {
         if ( strpos( $url, 'api.wordpress.org/core/browse-happy' ) !== false || strpos( $url, 'api.wordpress.org/core/serve-happy' ) !== false ) {
             return array(
+                'headers'  => array(),
                 'response' => array( 'code' => 200, 'message' => 'OK' ),
                 'body'     => wp_json_encode( array(
                     'platform'        => '',
@@ -165,20 +166,28 @@ add_filter( 'pre_http_request', function( $pre, $args, $url ) {
                     'upgrade'         => false,
                     'insecure'        => false,
                 ) ),
+                'cookies'  => array(),
+                'filename' => null,
             );
         }
 
         if ( strpos( $url, 'api.wordpress.org/events' ) !== false ) {
             return array(
+                'headers'  => array(),
                 'response' => array( 'code' => 200, 'message' => 'OK' ),
                 'body'     => wp_json_encode( array( 'events' => array() ) ),
+                'cookies'  => array(),
+                'filename' => null,
             );
         }
 
         if ( strpos( $url, 'api.wordpress.org/translations' ) !== false ) {
             return array(
+                'headers'  => array(),
                 'response' => array( 'code' => 200, 'message' => 'OK' ),
                 'body'     => wp_json_encode( array( 'translations' => array() ) ),
+                'cookies'  => array(),
+                'filename' => null,
             );
         }
 
@@ -623,3 +632,20 @@ add_action( 'admin_init', function() {
         } );
     }
 } );
+
+/**
+ * 15. PENGAMAN PHP 8.x: CEGAH CRITICAL ERROR SAAT FUNGSI PHP mail() DINONAKTIFKAN HOSTING
+ *     Pada PHP 8.0+, pemanggilan mail() yang masuk daftar disable_functions memicu Uncaught Fatal Error
+ *     "Call to undefined function PHPMailer\PHPMailer\mail()" ketika WordPress mengirim notifikasi
+ *     perubahan password/email (user-edit.php) atau reset sandi tanpa plugin SMTP.
+ *     Guard ini otomatis tidak ikut campur jika mail() aktif atau plugin SMTP (phpmailer_init) terpasang.
+ */
+add_filter( 'pre_wp_mail', function( $return, $atts ) {
+    if ( null !== $return ) {
+        return $return;
+    }
+    if ( ! function_exists( 'mail' ) && ! has_action( 'phpmailer_init' ) ) {
+        return false;
+    }
+    return $return;
+}, 99, 2 );
