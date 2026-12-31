@@ -2358,3 +2358,254 @@
     }
   }
 }
+
+
+/* ==========================================================================
+   FINISHING — MENU NAVIGASI, TEMA, PERALATAN, SITE HEALTH, METABOX & BAR ATAS
+   ========================================================================== */
+@media screen {
+
+  /* ---- 20. HALAMAN TAMPILAN & MENU NAVIGASI (nav-menus.php & themes.php) ---- */
+  body.mtsn1-tw-shell-on .wrap .nav-tab-wrapper,
+  body.mtsn1-tw-shell-on .wrap h2.nav-tab-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--tw-slate-200);
+    padding: 0 0 10px;
+    margin: 10px 0 16px;
+  }
+  body.mtsn1-tw-shell-on .wrap .nav-tab {
+    float: none;
+    margin: 0;
+    padding: 7px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--tw-slate-600);
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 10px;
+    transition: all 0.14s ease;
+  }
+  body.mtsn1-tw-shell-on .wrap .nav-tab:hover {
+    color: var(--tw-emerald-700);
+    border-color: var(--tw-emerald-500);
+    background: var(--tw-emerald-50);
+  }
+  body.mtsn1-tw-shell-on .wrap .nav-tab-active,
+  body.mtsn1-tw-shell-on .wrap .nav-tab-active:hover {
+    color: #ffffff;
+    background: var(--tw-emerald-600);
+    border-color: var(--tw-emerald-600);
+    box-shadow: 0 4px 10px -3px rgba(5, 150, 105, 0.45);
+  }
+
+  /* Menu Navigasi (nav-menus.php) */
+  body.mtsn1-tw-shell-on.nav-menus-php .manage-menus {
+    margin: 12px 0 18px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php #side-sortables .accordion-container {
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php .accordion-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--tw-slate-800);
+    background: #ffffff;
+    border-bottom: 1px solid var(--tw-slate-100);
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php .accordion-section.open .accordion-section-title,
+  body.mtsn1-tw-shell-on.nav-menus-php .accordion-section-title:hover {
+    background: var(--tw-emerald-50);
+    color: var(--tw-emerald-800);
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php #menu-management {
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php #menu-management .menu-edit {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php #nav-menu-header,
+  body.mtsn1-tw-shell-on.nav-menus-php #nav-menu-footer {
+    background: var(--tw-slate-50);
+    border-color: var(--tw-slate-200);
+    padding: 12px 18px;
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php #post-body {
+    padding: 14px 18px 18px;
+    background: #ffffff;
+    border-top: 0;
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php .menu-item-bar .menu-item-handle {
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 11px;
+    background: var(--tw-slate-50);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php .menu-item-bar .menu-item-handle:hover {
+    border-color: var(--tw-emerald-500);
+    background: #ffffff;
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php .menu-item-settings {
+    border: 1px solid var(--tw-slate-200);
+    border-top: 0;
+    border-radius: 0 0 11px 11px;
+    background: #ffffff;
+    box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.12);
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php :is(input[type="text"], input[type="url"], select, textarea) {
+    border: 1.5px solid var(--tw-slate-300);
+    border-radius: 9px;
+    box-shadow: none;
+  }
+  body.mtsn1-tw-shell-on.nav-menus-php :is(input[type="text"], input[type="url"], select, textarea):focus {
+    border-color: var(--tw-emerald-600);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    outline: none;
+  }
+
+  /* Halaman Tema (themes.php) */
+  body.mtsn1-tw-shell-on.themes-php .theme-browser .theme {
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  body.mtsn1-tw-shell-on.themes-php .theme-browser .theme:hover {
+    transform: translateY(-2px);
+    border-color: var(--tw-emerald-500);
+    box-shadow: 0 14px 26px -14px rgba(15, 23, 42, 0.2);
+  }
+  body.mtsn1-tw-shell-on.themes-php .theme-browser .theme.active .theme-name {
+    background: linear-gradient(135deg, var(--tw-emerald-900) 0%, var(--tw-emerald-700) 100%);
+    color: #ffffff;
+    box-shadow: none;
+  }
+  body.mtsn1-tw-shell-on.themes-php .theme-browser .theme.active .theme-actions {
+    background: rgba(2, 44, 34, 0.72);
+    border-left-color: rgba(255, 255, 255, 0.14);
+  }
+  body.mtsn1-tw-shell-on.themes-php .theme-overlay .theme-wrap {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--tw-slate-200);
+    box-shadow: 0 24px 55px -16px rgba(15, 23, 42, 0.35);
+  }
+
+  /* ---- 21. PERALATAN, PEMBARUAN & SITE HEALTH (tools, export, import, update-core, site-health) ---- */
+  body.mtsn1-tw-shell-on .wrap .card,
+  body.mtsn1-tw-shell-on .wrap .tool-box {
+    max-width: 780px;
+    margin: 14px 0;
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on .wrap .card h2.title {
+    margin-top: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--tw-slate-900);
+  }
+  body.mtsn1-tw-shell-on.export-php #export-filters {
+    max-width: 780px;
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on.update-core-php table.widefat.updates-table,
+  body.mtsn1-tw-shell-on.import-php table.widefat.importers {
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on.update-core-php table.widefat.updates-table thead th,
+  body.mtsn1-tw-shell-on.update-core-php table.widefat.updates-table tfoot th {
+    background: var(--tw-slate-50);
+    color: var(--tw-slate-700);
+    font-weight: 700;
+  }
+
+  /* Kesehatan Situs (site-health.php) */
+  body.mtsn1-tw-shell-on.site-health .health-check-header {
+    margin: 0 0 20px;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+  body.mtsn1-tw-shell-on.site-health .health-check-tab.active {
+    box-shadow: inset 0 -3px var(--tw-emerald-600);
+    color: var(--tw-emerald-700);
+    font-weight: 700;
+  }
+  body.mtsn1-tw-shell-on.site-health .health-check-accordion {
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on.site-health .health-check-accordion-trigger {
+    background: #ffffff;
+    color: var(--tw-slate-800);
+  }
+  body.mtsn1-tw-shell-on.site-health .health-check-accordion-trigger:hover {
+    background: var(--tw-slate-50);
+  }
+  body.mtsn1-tw-shell-on.site-health .site-health-progress-wrapper.green .site-health-progress svg #bar {
+    stroke: var(--tw-emerald-600);
+  }
+
+  /* ---- 22. KESERAGAMAN INPUT METABOX DATA & HALAMAN PENGATURAN TEMA ---- */
+  body.mtsn1-tw-shell-on #poststuff .postbox .inside :is(input[type="text"], input[type="url"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], select, textarea),
+  body.mtsn1-tw-shell-on .mtsn1-custom-settings-wrap :is(input[type="text"], input[type="url"], input[type="email"], input[type="number"], select, textarea) {
+    border-radius: 9px;
+    border-color: var(--tw-slate-300);
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+  body.mtsn1-tw-shell-on #poststuff .postbox .inside :is(input[type="text"], input[type="url"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], select, textarea):focus,
+  body.mtsn1-tw-shell-on .mtsn1-custom-settings-wrap :is(input[type="text"], input[type="url"], input[type="email"], input[type="number"], select, textarea):focus {
+    border-color: var(--tw-emerald-600) !important;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14) !important;
+    outline: none;
+  }
+  body.mtsn1-tw-shell-on #poststuff .postbox .inside input[type="checkbox"]:checked,
+  body.mtsn1-tw-shell-on #poststuff .postbox .inside input[type="radio"]:checked,
+  body.mtsn1-tw-shell-on .mtsn1-custom-settings-wrap input[type="checkbox"]:checked {
+    accent-color: var(--tw-emerald-600);
+  }
+
+  /* ---- 23. PERAPIAN BAR ATAS (#wpadminbar) — HILANGKAN TOMBOL GANDA ---- */
+  /* + Buat, Notifikasi Update & Komentar sudah tersedia di Header Putih Modern */
+  body.mtsn1-tw-shell-on #wpadminbar #wp-admin-bar-updates,
+  body.mtsn1-tw-shell-on #wpadminbar #wp-admin-bar-comments,
+  body.mtsn1-tw-shell-on #wpadminbar #wp-admin-bar-new-content {
+    display: none !important;
+  }
+}

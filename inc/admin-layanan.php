@@ -164,6 +164,23 @@ function mtsn1_save_portal_layanan_settings() {
 }
 
 /**
+ * Helper ikon SVG tajam untuk preview kartu Portal Layanan di WP-Admin
+ */
+function mtsn1_layanan_admin_svg( $key ) {
+    $svgs = [
+        'cbt'      => '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+        'elen'     => '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+        'ptsp'     => '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4"/><path d="M14 14h4"/>',
+        'rdm'      => '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+        'pilketos' => '<path d="m9 12 2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/>',
+        'spmb'     => '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+        'library'  => '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M10 2v7l2.5-1.5L15 9V2"/>',
+    ];
+    $path = $svgs[ $key ] ?? '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>';
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
+}
+
+/**
  * Tampilan halaman admin di WP-Admin
  */
 function mtsn1_render_layanan_admin_page() {
@@ -178,42 +195,56 @@ function mtsn1_render_layanan_admin_page() {
         'sky'     => 'Biru Langit / Sky (Digital Library)',
         'indigo'  => 'Biru Indigo / Modern',
     ];
+    $color_accents = [
+        'emerald' => [ '#ecfdf5', '#059669', '#a7f3d0' ],
+        'amber'   => [ '#fffbeb', '#d97706', '#fde68a' ],
+        'blue'    => [ '#eff6ff', '#2563eb', '#bfdbfe' ],
+        'purple'  => [ '#f5f3ff', '#7c3aed', '#ddd6fe' ],
+        'rose'    => [ '#fff1f2', '#e11d48', '#fecdd3' ],
+        'teal'    => [ '#f0fdfa', '#0d9488', '#99f6e4' ],
+        'sky'     => [ '#f0f9ff', '#0284c7', '#bae6fd' ],
+        'indigo'  => [ '#eef2ff', '#4f46e5', '#c7d2fe' ],
+    ];
     ?>
-    <div class="wrap" style="max-width: 1100px; margin-top: 20px;">
-        <h1 style="font-size: 24px; font-weight: 800; color: #0f172a; display: flex; items-center; gap: 8px;">
-            <span class="dashicons dashicons-grid-view" style="font-size: 28px; width: 28px; height: 28px; color: #059669; margin-top: 2px;"></span>
-            Pengaturan Portal Layanan Terpadu (Ekosistem Digital)
+    <div class="wrap mtsn1-custom-settings-wrap" style="max-width: 1140px; margin-top: 8px;">
+        <h1 style="font-size: 22px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0 0 6px;">
+            <span style="width: 36px; height: 36px; border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #059669; display: inline-flex; align-items: center; justify-content: center;">
+                <?php echo mtsn1_layanan_admin_svg( 'default' ); ?>
+            </span>
+            <span>Pengaturan Portal Layanan Terpadu (Ekosistem Digital)</span>
         </h1>
-        <p style="font-size: 14px; color: #64748b; margin-bottom: 24px;">
+        <p style="font-size: 13.5px; color: #64748b; margin: 0 0 22px;">
             Kelola tautan (URL), judul, keterangan, dan ikon untuk kartu layanan digital yang tampil di bagian Beranda dan Footer website MTsN 1 Blitar.
         </p>
 
         <?php if ( isset( $_GET['saved'] ) && $_GET['saved'] === '1' ) : ?>
-            <div class="notice notice-success is-dismissible" style="padding: 12px 16px; font-size: 14px; font-weight: 600; border-left-color: #059669; background: #ecfdf5; color: #065f46; border-radius: 8px; margin-bottom: 24px;">
-                <p>✓ Perubahan tautan & data Portal Layanan berhasil disimpan!</p>
+            <div class="notice notice-success is-dismissible" style="padding: 12px 16px; font-size: 13.5px; font-weight: 600; border-left-color: #059669; background: #ecfdf5; color: #065f46; border-radius: 12px; margin-bottom: 20px;">
+                <p style="margin: 0;">✓ Perubahan tautan &amp; data Portal Layanan berhasil disimpan!</p>
             </div>
         <?php endif; ?>
 
         <form method="post" action="">
             <?php wp_nonce_field( 'mtsn1_save_layanan', 'mtsn1_layanan_nonce' ); ?>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 28px;">
-                <?php foreach ( $items as $key => $item ) : ?>
-                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); position: relative;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 24px;">
+                <?php foreach ( $items as $key => $item ) :
+                    $accent = $color_accents[ $item['color'] ?? 'emerald' ] ?? $color_accents['emerald'];
+                ?>
+                    <div class="mtsn1-admin-card" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.05); position: relative;">
                         <!-- Header Card -->
-                        <div style="display: flex; align-items: center; justify-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9;">
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 36px; height: 36px; border-radius: 10px; background: #f8fafc; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #059669;">
-                                    <i class="<?php echo esc_attr( $item['icon'] ); ?>"></i>
+                                <div style="width: 38px; height: 38px; border-radius: 11px; background: <?php echo esc_attr( $accent[0] ); ?>; border: 1px solid <?php echo esc_attr( $accent[2] ); ?>; display: flex; align-items: center; justify-content: center; color: <?php echo esc_attr( $accent[1] ); ?>; flex-shrink: 0;">
+                                    <?php echo mtsn1_layanan_admin_svg( $key ); ?>
                                 </div>
                                 <div>
-                                    <strong style="font-size: 15px; color: #1e293b; display: block;"><?php echo esc_html( $item['title'] ); ?></strong>
-                                    <span style="font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700;">ID: <?php echo esc_html( $key ); ?></span>
+                                    <strong style="font-size: 14.5px; color: #0f172a; display: block;"><?php echo esc_html( $item['title'] ); ?></strong>
+                                    <span style="font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em;">ID: <?php echo esc_html( $key ); ?></span>
                                 </div>
                             </div>
-                            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; margin-left: auto;">
+                            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; margin-left: auto;">
                                 <input type="checkbox" name="layanan[<?php echo esc_attr( $key ); ?>][active]" value="1" <?php checked( ! empty( $item['active'] ), true ); ?>>
-                                Aktifkan
+                                Aktif
                             </label>
                         </div>
 
