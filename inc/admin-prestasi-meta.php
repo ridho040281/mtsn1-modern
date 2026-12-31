@@ -84,30 +84,30 @@ function mtsn1_render_prestasi_meta_box( $post ) {
         'Internasional'  => 'Tingkat Internasional',
     ];
     ?>
-    <div style="padding: 14px 8px;">
-        <div style="margin-bottom: 20px;">
-            <label for="mtsn1_peraih_prestasi" style="font-weight: 800; font-size: 14px; display: block; margin-bottom: 6px; color: #0f172a;">
-                👤 Nama Siswa / Tim Peraih Prestasi:
+    <div style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 16px 20px; padding: 10px 6px 12px; align-items: start;">
+        <div>
+            <label for="mtsn1_peraih_prestasi" style="font-weight: 700; font-size: 12.5px; display: block; margin-bottom: 6px; color: #334155;">
+                Nama Siswa / Tim Peraih Prestasi
             </label>
             <input type="text" 
                    id="mtsn1_peraih_prestasi" 
                    name="mtsn1_peraih" 
                    value="<?php echo esc_attr( $peraih ); ?>" 
                    placeholder="Contoh: Ihabillah Akmal Ramadhani / Tim Robotik MTsN 1 Blitar" 
-                   style="width: 100%; max-width: 650px; padding: 10px 14px; font-size: 14px; border: 2px solid #cbd5e1; border-radius: 8px; font-weight: 700; color: #0f172a; background: #fff;">
+                   style="width: 100%; min-height: 40px; padding: 8px 12px; font-size: 13.5px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-weight: 600; color: #0f172a; background: #f8fafc;">
             <input type="hidden" name="_peraih" value="<?php echo esc_attr( $peraih ); ?>" id="hidden_peraih_sync">
-            <p style="color: #64748b; font-size: 12px; margin-top: 6px;">
-                * Masukkan nama siswa peraih juara di sini. Nama ini akan otomatis tampil di kartu prestasi, detail prestasi, dan tabel rekapitulasi.
+            <p style="color: #64748b; font-size: 11.5px; margin: 6px 0 0;">
+                Otomatis tampil pada kartu prestasi beranda, halaman detail, dan tabel Rekap Prestasi.
             </p>
         </div>
 
         <div>
-            <label for="mtsn1_tingkat_prestasi" style="font-weight: 800; font-size: 14px; display: block; margin-bottom: 6px; color: #0f172a;">
-                🏅 Tingkat Kejuaraan:
+            <label for="mtsn1_tingkat_prestasi" style="font-weight: 700; font-size: 12.5px; display: block; margin-bottom: 6px; color: #334155;">
+                Tingkat Kejuaraan
             </label>
             <select id="mtsn1_tingkat_prestasi" 
                     name="mtsn1_tingkat" 
-                    style="padding: 8px 14px; font-size: 13px; font-weight: 700; border: 2px solid #cbd5e1; border-radius: 8px; min-width: 260px; color: #0f172a;">
+                    style="width: 100%; min-height: 40px; padding: 8px 12px; font-size: 13px; font-weight: 600; border: 1.5px solid #cbd5e1; border-radius: 10px; color: #0f172a; background: #f8fafc;">
                 <?php foreach ( $daftar_tingkat as $key => $label ) : ?>
                     <option value="<?php echo esc_attr( $key ); ?>" <?php selected( $tingkat, $key ); ?>>
                         <?php echo esc_html( $label ); ?>

@@ -83,7 +83,7 @@ function mtsn1_register_standalone_cpts() {
             'name'           => 'GTK',
             'singular'       => 'GTK',
             'icon'           => 'dashicons-businessman',
-            'supports'       => array( 'title', 'thumbnail', 'editor', 'author' ),
+            'supports'       => array( 'title', 'thumbnail', 'author' ),
             'featured_image' => 'Foto GTK (300 x 400)',
         ),
         'siswa' => array(
@@ -314,7 +314,7 @@ function mtsn1_register_standalone_cpt_metaboxes() {
 }
 
 /**
- * Styling ringan bersama untuk meta box mandiri
+ * Styling ringan bersama bergaya Tailwind untuk meta box mandiri (Agenda, Video, Download, Siswa, Alumni, GTK, Materi)
  */
 function mtsn1_standalone_metabox_css() {
     static $printed = false;
@@ -324,18 +324,124 @@ function mtsn1_standalone_metabox_css() {
     $printed = true;
     ?>
     <style>
-        .mtsn1-mb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 6px 2px; }
-        .mtsn1-mb-field { display: flex; flex-direction: column; gap: 4px; }
+        .mtsn1-mb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; padding: 8px 4px 10px; }
+        .mtsn1-mb-field { display: flex; flex-direction: column; gap: 6px; }
         .mtsn1-mb-field.full { grid-column: 1 / -1; }
-        .mtsn1-mb-field label { font-weight: 700; font-size: 12.5px; color: #1e293b; }
+        .mtsn1-mb-field label { font-weight: 700; font-size: 12.5px; color: #334155; letter-spacing: -0.005em; }
         .mtsn1-mb-field input[type="text"],
         .mtsn1-mb-field input[type="date"],
         .mtsn1-mb-field input[type="time"],
         .mtsn1-mb-field input[type="email"],
         .mtsn1-mb-field input[type="url"],
-        .mtsn1-mb-field textarea { width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
-        .mtsn1-mb-repeater-row { display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; margin-bottom: 8px; align-items: center; }
-        @media (max-width: 782px) { .mtsn1-mb-grid, .mtsn1-mb-repeater-row { grid-template-columns: 1fr; } }
+        .mtsn1-mb-field select,
+        .mtsn1-mb-field textarea {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #0f172a;
+            background: #f8fafc;
+            box-shadow: none;
+            transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        .mtsn1-mb-field textarea { min-height: 76px; resize: vertical; }
+        .mtsn1-mb-field :is(input, select, textarea):focus {
+            background: #ffffff;
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+            outline: none;
+        }
+        .mtsn1-mb-radio-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 2px 0; }
+        .mtsn1-mb-radio-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .mtsn1-mb-radio-pill:has(input:checked) {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #065f46;
+        }
+        .mtsn1-mb-repeater-head {
+            display: grid;
+            grid-template-columns: 1fr 160px 76px;
+            gap: 10px;
+            padding: 0 4px 6px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+        }
+        .mtsn1-mb-repeater-row {
+            display: grid;
+            grid-template-columns: 1fr 160px 76px;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .mtsn1-mb-repeater-row input[type="text"] {
+            width: 100%;
+            min-height: 38px;
+            padding: 7px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #0f172a;
+            background: #f8fafc;
+            box-shadow: none;
+        }
+        .mtsn1-mb-repeater-row input[type="text"]:focus {
+            background: #ffffff;
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+            outline: none;
+        }
+        .mtsn1-mb-repeater-row .mtsn1-rm-row {
+            height: 38px !important;
+            border-radius: 10px !important;
+            border-color: #fecaca !important;
+            background: #fef2f2 !important;
+            color: #b91c1c !important;
+            font-weight: 700 !important;
+            font-size: 12px !important;
+        }
+        .mtsn1-mb-repeater-row .mtsn1-rm-row:hover {
+            background: #fee2e2 !important;
+            border-color: #fca5a5 !important;
+            color: #991b1b !important;
+        }
+        .mtsn1-mb-add-btn {
+            margin-top: 4px !important;
+            height: 36px !important;
+            padding: 0 14px !important;
+            border-radius: 10px !important;
+            border-color: #a7f3d0 !important;
+            background: #ecfdf5 !important;
+            color: #047857 !important;
+            font-weight: 700 !important;
+            font-size: 12.5px !important;
+        }
+        .mtsn1-mb-add-btn:hover {
+            background: #d1fae5 !important;
+            border-color: #059669 !important;
+            color: #065f46 !important;
+        }
+        @media (max-width: 782px) {
+            .mtsn1-mb-repeater-head { display: none; }
+            .mtsn1-mb-grid, .mtsn1-mb-repeater-row { grid-template-columns: 1fr; }
+        }
     </style>
     <?php
 }
@@ -487,9 +593,9 @@ function mtsn1_render_siswa_metabox( $post ) {
     <div class="mtsn1-mb-grid">
         <div class="mtsn1-mb-field full">
             <label>Jenis Kelamin</label>
-            <div style="display:flex; gap:16px; padding:4px 0;">
-                <label style="font-weight:600;"><input type="radio" name="_sex" value="Laki-Laki" <?php checked( $sex, 'Laki-Laki' ); ?>> Laki-Laki</label>
-                <label style="font-weight:600;"><input type="radio" name="_sex" value="Perempuan" <?php checked( $sex, 'Perempuan' ); ?>> Perempuan</label>
+            <div class="mtsn1-mb-radio-row">
+                <label class="mtsn1-mb-radio-pill"><input type="radio" name="_sex" value="Laki-Laki" <?php checked( $sex, 'Laki-Laki' ); ?>> Laki-Laki</label>
+                <label class="mtsn1-mb-radio-pill"><input type="radio" name="_sex" value="Perempuan" <?php checked( $sex, 'Perempuan' ); ?>> Perempuan</label>
             </div>
         </div>
         <?php foreach ( $fields as $k => $info ) : ?>
@@ -553,6 +659,11 @@ function mtsn1_render_gtk_edu_metabox( $post ) {
         $items = array( array( 'eduname' => '', 'eduyear' => '' ) );
     }
     ?>
+    <div class="mtsn1-mb-repeater-head">
+        <span>Instansi / Sekolah / Perguruan Tinggi</span>
+        <span>Tahun Lulus</span>
+        <span></span>
+    </div>
     <div id="mtsn1_edu_list">
         <?php foreach ( $items as $row ) : ?>
             <div class="mtsn1-mb-repeater-row">
@@ -562,7 +673,7 @@ function mtsn1_render_gtk_edu_metabox( $post ) {
             </div>
         <?php endforeach; ?>
     </div>
-    <button type="button" class="button button-secondary" id="mtsn1_add_edu_btn">+ Tambah Riwayat Pendidikan</button>
+    <button type="button" class="button button-secondary mtsn1-mb-add-btn" id="mtsn1_add_edu_btn">+ Tambah Riwayat Pendidikan</button>
     <script>
     jQuery(function($){
         $('#mtsn1_add_edu_btn').on('click', function(){
@@ -582,6 +693,11 @@ function mtsn1_render_gtk_his_metabox( $post ) {
         $items = array( array( 'hisname' => '', 'hisyear' => '' ) );
     }
     ?>
+    <div class="mtsn1-mb-repeater-head">
+        <span>Jabatan / Pengalaman Kerja</span>
+        <span>Tahun</span>
+        <span></span>
+    </div>
     <div id="mtsn1_his_list">
         <?php foreach ( $items as $row ) : ?>
             <div class="mtsn1-mb-repeater-row">
@@ -591,7 +707,7 @@ function mtsn1_render_gtk_his_metabox( $post ) {
             </div>
         <?php endforeach; ?>
     </div>
-    <button type="button" class="button button-secondary" id="mtsn1_add_his_btn">+ Tambah Riwayat Karir</button>
+    <button type="button" class="button button-secondary mtsn1-mb-add-btn" id="mtsn1_add_his_btn">+ Tambah Riwayat Karir</button>
     <script>
     jQuery(function($){
         $('#mtsn1_add_his_btn').on('click', function(){

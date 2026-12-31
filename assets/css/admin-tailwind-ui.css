@@ -2852,4 +2852,79 @@
       flex-wrap: wrap;
     }
   }
+
+  /* ---- 25. LAYOUT FORM & METABOX TAILWIND (GTK, PRESTASI, AGENDA, GALERI, DLL.) ---- */
+  body.mtsn1-tw-shell-on #poststuff {
+    padding-top: 8px;
+  }
+  body.mtsn1-tw-shell-on #post-body.columns-2 {
+    margin-right: 320px;
+  }
+  body.mtsn1-tw-shell-on #post-body.columns-2 #postbox-container-1 {
+    margin-right: -320px;
+    width: 300px;
+  }
+  body.mtsn1-tw-shell-on #poststuff #post-body-content {
+    margin-bottom: 16px;
+  }
+  body.mtsn1-tw-shell-on #poststuff .postbox .inside {
+    padding: 14px 16px 16px;
+    margin: 0;
+  }
+  body.mtsn1-tw-shell-on #poststuff #side-sortables .postbox .inside {
+    padding: 12px 14px 14px;
+  }
+  body.mtsn1-tw-shell-on #poststuff #submitdiv .inside {
+    padding: 0;
+  }
+  body.mtsn1-tw-shell-on #poststuff .postbox .postbox-header {
+    padding: 2px 4px;
+  }
+  body.mtsn1-tw-shell-on #poststuff .postbox .handle-actions .handle-order-higher,
+  body.mtsn1-tw-shell-on #poststuff .postbox .handle-actions .handle-order-lower {
+    display: none;
+  }
+  body.mtsn1-tw-shell-on #poststuff .category-add-toggle,
+  body.mtsn1-tw-shell-on #poststuff .taxonomy-add-new {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--tw-emerald-700);
+    text-decoration: none;
+  }
+  body.mtsn1-tw-shell-on #poststuff .taxonomy-add-new:hover {
+    color: var(--tw-emerald-800);
+    text-decoration: underline;
+  }
+  body.mtsn1-tw-shell-on #poststuff .category-add {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--tw-slate-50);
+    border: 1px solid var(--tw-slate-200);
+  }
+  /* Pada Edit GTK (tanpa editor), langsung rapatkan jarak Judul ke kartu Biodata GTK */
+  body.mtsn1-tw-shell-on.post-type-gtk #poststuff #post-body-content {
+    margin-bottom: 14px;
+  }
+  body.mtsn1-tw-shell-on.post-type-gtk #mtsn1_gtk_biodata_box {
+    border-color: #cbd5e1 !important;
+  }
+  body.mtsn1-tw-shell-on.post-type-gtk #mtsn1_gtk_biodata_box .postbox-header {
+    background: linear-gradient(135deg, #f8fafc 0%, #ecfdf5 100%) !important;
+  }
+  body.mtsn1-tw-shell-on.post-type-gtk #mtsn1_gtk_biodata_box .postbox-header h2 {
+    color: var(--tw-emerald-800) !important;
+  }
+  @media (max-width: 850px) {
+    body.mtsn1-tw-shell-on #post-body.columns-2 {
+      margin-right: 0;
+    }
+    body.mtsn1-tw-shell-on #post-body.columns-2 #postbox-container-1 {
+      margin-right: 0;
+      width: 100%;
+    }
+  }
 }

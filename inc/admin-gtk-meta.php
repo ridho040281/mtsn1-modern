@@ -14,8 +14,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * 1. Hapus Meta Box Biodata bawaan plugin SekolahPro pada post type GTK
+ * 1. Hapus Meta Box Biodata bawaan plugin SekolahPro + hapus editor besar khusus GTK
+ *    agar layar Edit GTK langsung menampilkan Nama GTK & form Biodata tanpa kertas kosong.
  */
+add_action( 'init', function() {
+    if ( post_type_exists( 'gtk' ) ) {
+        remove_post_type_support( 'gtk', 'editor' );
+    }
+}, 99 );
+
+add_filter( 'enter_title_here', function( $placeholder, $post ) {
+    if ( $post && 'gtk' === $post->post_type ) {
+        return 'Masukkan Nama Lengkap & Gelar GTK (contoh: Drs. H. Ahmad, M.Pd.I)';
+    }
+    return $placeholder;
+}, 10, 2 );
+
 add_action( 'admin_init', 'mtsn1_detach_legacy_gtk_metabox', 0 );
 function mtsn1_detach_legacy_gtk_metabox() {
     remove_action( 'admin_init', 'guru', 1 );
@@ -64,13 +78,13 @@ function mtsn1_render_gtk_biodata_metabox( $post ) {
         .mtsn1-gtk-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px 18px;
-            padding: 8px 4px 10px;
+            gap: 16px 20px;
+            padding: 10px 6px 12px;
         }
         .mtsn1-gtk-field {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
         }
         .mtsn1-gtk-field.full {
             grid-column: 1 / -1;
@@ -78,22 +92,33 @@ function mtsn1_render_gtk_biodata_metabox( $post ) {
         .mtsn1-gtk-field label {
             font-weight: 700;
             font-size: 12.5px;
-            color: #1e293b;
+            color: #334155;
+            letter-spacing: -0.005em;
         }
         .mtsn1-gtk-field input[type="text"],
         .mtsn1-gtk-field input[type="date"],
         .mtsn1-gtk-field input[type="email"],
         .mtsn1-gtk-field textarea {
             width: 100%;
-            padding: 7px 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
             font-size: 13px;
             color: #0f172a;
+            background: #f8fafc;
+            box-shadow: none;
+            transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        .mtsn1-gtk-field input:focus,
+        .mtsn1-gtk-field textarea:focus {
             background: #ffffff;
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+            outline: none;
         }
         .mtsn1-gtk-field textarea {
-            min-height: 68px;
+            min-height: 76px;
             resize: vertical;
         }
         .mtsn1-gtk-field .hint {
@@ -103,27 +128,57 @@ function mtsn1_render_gtk_biodata_metabox( $post ) {
         }
         .mtsn1-gtk-radio-group {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 18px;
-            padding: 6px 0;
+            gap: 10px;
+            padding: 0;
         }
         .mtsn1-gtk-radio-group label {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            font-size: 13px;
             font-weight: 600;
+            color: #334155;
             cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .mtsn1-gtk-radio-group label:has(input:checked) {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #065f46;
         }
         .mtsn1-gtk-section {
             grid-column: 1 / -1;
-            margin: 6px 0 0;
-            padding-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0 0;
+            padding: 12px 0 4px;
             border-top: 1px solid #e2e8f0;
             font-size: 11.5px;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             color: #047857;
+        }
+        .mtsn1-gtk-section:first-child {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: 0;
+        }
+        .mtsn1-gtk-section::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: #10b981;
+            box-shadow: 0 0 0 3px #d1fae5;
+            flex-shrink: 0;
         }
         @media (max-width: 782px) {
             .mtsn1-gtk-grid {
@@ -133,6 +188,7 @@ function mtsn1_render_gtk_biodata_metabox( $post ) {
     </style>
 
     <div class="mtsn1-gtk-grid">
+        <div class="mtsn1-gtk-section">Identitas Kepegawaian &amp; Data Pribadi</div>
         <div class="mtsn1-gtk-field">
             <label for="mtsn1_gtk_nip">Nomor Induk Pegawai (NIP)</label>
             <input type="text" id="mtsn1_gtk_nip" name="_nip" value="<?php echo esc_attr( $nip ); ?>" placeholder="Contoh: 198409092025212013" />
