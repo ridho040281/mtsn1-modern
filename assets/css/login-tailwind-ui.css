@@ -1,0 +1,877 @@
+/* ==========================================================================
+   MTsN 1 Blitar — Elegant Modern Tailwind Login Page (wp-login.php)
+   Split-Screen Architectural Emerald & Slate • Zero External Icon Bloat
+   ========================================================================== */
+
+:root {
+  --mtsn-em-950: #022c22;
+  --mtsn-em-900: #064e3b;
+  --mtsn-em-800: #065f46;
+  --mtsn-em-700: #047857;
+  --mtsn-em-600: #059669;
+  --mtsn-em-500: #10b981;
+  --mtsn-em-100: #d1fae5;
+  --mtsn-em-50:  #ecfdf5;
+  --mtsn-gold-400: #fbbf24;
+  --mtsn-gold-300: #fcd34d;
+  --mtsn-sl-900: #0f172a;
+  --mtsn-sl-800: #1e293b;
+  --mtsn-sl-700: #334155;
+  --mtsn-sl-600: #475569;
+  --mtsn-sl-500: #64748b;
+  --mtsn-sl-400: #94a3b8;
+  --mtsn-sl-300: #cbd5e1;
+  --mtsn-sl-200: #e2e8f0;
+  --mtsn-sl-100: #f1f5f9;
+  --mtsn-sl-50:  #f8fafc;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body.login.mtsn1-tw-login {
+  height: auto;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--mtsn-sl-50);
+  color: var(--mtsn-sl-800);
+}
+
+/* ==========================================================================
+   1. SPLIT-SCREEN PAGE SHELL (Desktop >= 1024px)
+   ========================================================================== */
+body.login.mtsn1-tw-login:not(.interim-login) {
+  display: grid;
+  grid-template-columns: minmax(430px, 47%) 1fr;
+  grid-template-rows: 1fr auto;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0) 42%),
+    radial-gradient(circle at 60% 92%, rgba(251, 191, 36, 0.07) 0%, rgba(251, 191, 36, 0) 40%),
+    var(--mtsn-sl-50);
+}
+
+/* ---- LEFT SHOWCASE PANEL ---- */
+body.mtsn1-tw-login .mtsn1-login-showcase {
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 44px;
+  color: #ffffff;
+  background: linear-gradient(150deg, #022c22 0%, #064e3b 48%, #0f766e 100%);
+}
+
+/* Architectural dot grid & luminous ambient orbs */
+body.mtsn1-tw-login .mtsn1-login-showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 100%);
+  pointer-events: none;
+}
+
+body.mtsn1-tw-login .mtsn1-login-showcase::after {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -110px;
+  width: 380px;
+  height: 380px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(251, 191, 36, 0) 70%);
+  pointer-events: none;
+}
+
+body.mtsn1-tw-login .mtsn1-login-orb-bottom {
+  position: absolute;
+  bottom: -140px;
+  left: -120px;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.26) 0%, rgba(16, 185, 129, 0) 70%);
+  pointer-events: none;
+}
+
+body.mtsn1-tw-login .mtsn1-login-geo-ring {
+  position: absolute;
+  right: -85px;
+  bottom: -85px;
+  width: 310px;
+  height: 310px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 38px rgba(255, 255, 255, 0.025);
+  pointer-events: none;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-top,
+body.mtsn1-tw-login .mtsn1-sc-body,
+body.mtsn1-tw-login .mtsn1-sc-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Top Brand Bar */
+body.mtsn1-tw-login .mtsn1-sc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-logo-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(2, 44, 34, 0.25);
+}
+
+body.mtsn1-tw-login .mtsn1-sc-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-brand-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-brand-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-brand-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(209, 250, 229, 0.8);
+}
+
+body.mtsn1-tw-login .mtsn1-sc-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(236, 253, 245, 0.92);
+  white-space: nowrap;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-date-pill svg {
+  width: 13px;
+  height: 13px;
+  color: var(--mtsn-gold-400);
+  flex-shrink: 0;
+}
+
+/* Center Showcase Copy & Feature Cards */
+body.mtsn1-tw-login .mtsn1-sc-body {
+  margin: auto 0;
+  padding: 28px 0;
+  max-width: 470px;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  color: var(--mtsn-gold-300);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--mtsn-gold-400);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+
+body.mtsn1-tw-login .mtsn1-sc-title {
+  margin: 0 0 14px;
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-title span {
+  color: var(--mtsn-gold-300);
+}
+
+body.mtsn1-tw-login .mtsn1-sc-desc {
+  margin: 0 0 28px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(236, 253, 245, 0.82);
+}
+
+body.mtsn1-tw-login .mtsn1-sc-features {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-feat {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+body.mtsn1-tw-login .mtsn1-sc-feat-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--mtsn-gold-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-feat-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-feat-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-feat-text span {
+  display: block;
+  font-size: 12px;
+  color: rgba(209, 250, 229, 0.78);
+  line-height: 1.4;
+}
+
+/* Bottom Showcase Footer */
+body.mtsn1-tw-login .mtsn1-sc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  color: rgba(209, 250, 229, 0.72);
+}
+
+body.mtsn1-tw-login .mtsn1-sc-secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(209, 250, 229, 0.88);
+  font-weight: 600;
+}
+
+body.mtsn1-tw-login .mtsn1-sc-secure svg {
+  width: 14px;
+  height: 14px;
+  color: #34d399;
+}
+
+/* ==========================================================================
+   2. RIGHT AUTHENTICATION CONTAINER (#login)
+   ========================================================================== */
+body.login.mtsn1-tw-login:not(.interim-login) #login {
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+  width: 100%;
+  max-width: 468px;
+  margin: auto;
+  padding: 40px 24px 16px;
+}
+
+/* Logo + Welcome Heading inside #login */
+body.login.mtsn1-tw-login #login h1.wp-login-logo {
+  margin: 0 0 8px;
+  text-align: left;
+}
+
+body.login.mtsn1-tw-login #login h1.wp-login-logo a {
+  background-image: none !important;
+  width: auto !important;
+  height: auto !important;
+  text-indent: 0 !important;
+  overflow: visible !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+  color: var(--mtsn-sl-900);
+  outline: none;
+  box-shadow: none;
+}
+
+body.login.mtsn1-tw-login #login h1.wp-login-logo a:hover,
+body.login.mtsn1-tw-login #login h1.wp-login-logo a:focus {
+  color: var(--mtsn-sl-900);
+  box-shadow: none;
+}
+
+body.mtsn1-tw-login .mtsn1-login-card-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 1px solid #a7f3d0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+}
+
+body.mtsn1-tw-login .mtsn1-login-card-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+body.mtsn1-tw-login .mtsn1-login-card-head {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+body.mtsn1-tw-login .mtsn1-login-card-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--mtsn-sl-900);
+  letter-spacing: -0.02em;
+}
+
+body.mtsn1-tw-login .mtsn1-login-card-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mtsn-sl-500);
+  margin-top: 2px;
+}
+
+/* ---- FLOATING WHITE TAILWIND CARD ---- */
+body.login.mtsn1-tw-login #login #loginform,
+body.login.mtsn1-tw-login #login #lostpasswordform,
+body.login.mtsn1-tw-login #login #registerform,
+body.login.mtsn1-tw-login #login #resetpassform {
+  margin: 20px 0 0;
+  padding: 30px 28px 28px;
+  background: #ffffff;
+  border: 1px solid var(--mtsn-sl-200);
+  border-radius: 20px;
+  box-shadow:
+    0 20px 44px -18px rgba(15, 23, 42, 0.09),
+    0 2px 6px rgba(15, 23, 42, 0.03);
+  overflow: visible;
+}
+
+/* Form Labels */
+body.login.mtsn1-tw-login #login form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mtsn-sl-700);
+  margin-bottom: 7px;
+  letter-spacing: -0.005em;
+}
+
+body.login.mtsn1-tw-login #login form > p:first-of-type {
+  margin-bottom: 18px;
+}
+
+/* Tactile Tailwind Text / Password Inputs */
+body.login.mtsn1-tw-login #login form .input,
+body.login.mtsn1-tw-login #login form input[type="text"],
+body.login.mtsn1-tw-login #login form input[type="password"],
+body.login.mtsn1-tw-login #login form input[type="email"] {
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  margin: 0 !important;
+  padding: 10px 14px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--mtsn-sl-900);
+  background: var(--mtsn-sl-50);
+  border: 1.5px solid var(--mtsn-sl-300);
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+body.login.mtsn1-tw-login #login form .input:hover,
+body.login.mtsn1-tw-login #login form input[type="text"]:hover,
+body.login.mtsn1-tw-login #login form input[type="password"]:hover {
+  border-color: var(--mtsn-sl-400);
+}
+
+body.login.mtsn1-tw-login #login form .input:focus,
+body.login.mtsn1-tw-login #login form input[type="text"]:focus,
+body.login.mtsn1-tw-login #login form input[type="password"]:focus,
+body.login.mtsn1-tw-login #login form input[type="email"]:focus {
+  background: #ffffff;
+  border-color: var(--mtsn-em-600);
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.14);
+  outline: none;
+}
+
+/* Password Wrapper + Show/Hide Eye Button */
+body.login.mtsn1-tw-login #login .user-pass-wrap {
+  margin-bottom: 18px;
+}
+
+body.login.mtsn1-tw-login #login .wp-pwd {
+  position: relative;
+}
+
+body.login.mtsn1-tw-login #login .wp-pwd input.password-input {
+  padding-right: 48px !important;
+}
+
+body.login.mtsn1-tw-login #login .button.wp-hide-pw {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  margin: 0;
+  border: none !important;
+  background: transparent !important;
+  color: var(--mtsn-sl-500) !important;
+  border-radius: 9px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+body.login.mtsn1-tw-login #login .button.wp-hide-pw:hover,
+body.login.mtsn1-tw-login #login .button.wp-hide-pw:focus {
+  color: var(--mtsn-em-700) !important;
+  background: var(--mtsn-em-50) !important;
+  box-shadow: none !important;
+}
+
+body.login.mtsn1-tw-login #login .button.wp-hide-pw .dashicons {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+  top: 0;
+}
+
+/* Remember Me Row + Emerald Custom Checkbox */
+body.login.mtsn1-tw-login #login form .forgetmenot {
+  float: none !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  margin: 2px 0 22px !important;
+}
+
+body.login.mtsn1-tw-login #login form .forgetmenot label {
+  display: inline-block;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mtsn-sl-600);
+  cursor: pointer;
+}
+
+body.login.mtsn1-tw-login #login input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0;
+  border-radius: 5px;
+  border: 1.5px solid var(--mtsn-sl-300);
+  background: #ffffff;
+  box-shadow: none;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.14s ease;
+}
+
+body.login.mtsn1-tw-login #login input[type="checkbox"]:checked {
+  background: var(--mtsn-em-600);
+  border-color: var(--mtsn-em-600);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 12px 12px;
+}
+
+body.login.mtsn1-tw-login #login input[type="checkbox"]:checked::before {
+  content: none !important;
+  display: none !important;
+}
+
+body.login.mtsn1-tw-login #login input[type="checkbox"]:focus {
+  border-color: var(--mtsn-em-600);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+}
+
+/* Full-Width Primary Emerald Submit Button */
+body.login.mtsn1-tw-login form p.submit {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.login.mtsn1-tw-login.wp-core-ui .button-primary#wp-submit,
+body.login.mtsn1-tw-login.wp-core-ui #loginform .button-primary,
+body.login.mtsn1-tw-login.wp-core-ui #lostpasswordform .button-primary,
+body.login.mtsn1-tw-login.wp-core-ui #resetpassform .button-primary {
+  float: none !important;
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 20px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  border: 1px solid #047857 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.45) !important;
+  text-shadow: none !important;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+body.login.mtsn1-tw-login.wp-core-ui .button-primary#wp-submit:hover,
+body.login.mtsn1-tw-login.wp-core-ui #loginform .button-primary:hover,
+body.login.mtsn1-tw-login.wp-core-ui #lostpasswordform .button-primary:hover,
+body.login.mtsn1-tw-login.wp-core-ui #resetpassform .button-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -8px rgba(4, 120, 87, 0.55) !important;
+  filter: brightness(1.04);
+}
+
+body.login.mtsn1-tw-login.wp-core-ui .button-primary#wp-submit:active {
+  transform: translateY(0);
+}
+
+body.login.mtsn1-tw-login.wp-core-ui .button-primary#wp-submit:focus {
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.25), 0 8px 18px -6px rgba(5, 150, 105, 0.45) !important;
+  outline: none;
+}
+
+/* ==========================================================================
+   3. ALERTS & NOTICES (#login_error, .message, .notice)
+   ========================================================================== */
+body.login.mtsn1-tw-login #login_error,
+body.login.mtsn1-tw-login .message,
+body.login.mtsn1-tw-login .notice {
+  margin: 16px 0 0 !important;
+  padding: 13px 16px !important;
+  border-radius: 13px !important;
+  border: 1px solid var(--mtsn-sl-200) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.login.mtsn1-tw-login #login_error,
+body.login.mtsn1-tw-login .notice-error {
+  background: #fef2f2 !important;
+  border-color: #fecdd3 !important;
+  color: #991b1b !important;
+}
+
+body.login.mtsn1-tw-login #login_error a {
+  color: #b91c1c;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+body.login.mtsn1-tw-login .message,
+body.login.mtsn1-tw-login .notice-info,
+body.login.mtsn1-tw-login .notice-success {
+  background: var(--mtsn-em-50) !important;
+  border-color: #a7f3d0 !important;
+  color: #065f46 !important;
+}
+
+body.login.mtsn1-tw-login .message a {
+  color: var(--mtsn-em-700);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   4. UTILITY LINKS (#nav & #backtoblog) + LANGUAGE SWITCHER
+   ========================================================================== */
+body.login.mtsn1-tw-login #nav,
+body.login.mtsn1-tw-login #backtoblog {
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center;
+  font-size: 13px;
+}
+
+body.login.mtsn1-tw-login #nav {
+  margin-top: 18px !important;
+}
+
+body.login.mtsn1-tw-login #backtoblog {
+  margin-top: 10px !important;
+}
+
+body.login.mtsn1-tw-login #nav a,
+body.login.mtsn1-tw-login #backtoblog a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mtsn-sl-500);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+body.login.mtsn1-tw-login #nav a:hover,
+body.login.mtsn1-tw-login #backtoblog a:hover {
+  color: var(--mtsn-em-700);
+  background: var(--mtsn-em-50);
+}
+
+body.login.mtsn1-tw-login #nav a:focus,
+body.login.mtsn1-tw-login #backtoblog a:focus {
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+  outline: none;
+}
+
+/* Compact Language Switcher Footer */
+body.login.mtsn1-tw-login:not(.interim-login) .language-switcher {
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+  margin: 0 auto 24px !important;
+  padding: 0 20px;
+  width: 100%;
+  max-width: 468px;
+  text-align: center;
+}
+
+body.login.mtsn1-tw-login .language-switcher #language-switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--mtsn-sl-200);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+body.login.mtsn1-tw-login .language-switcher #language-switcher label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mtsn-sl-500);
+}
+
+body.login.mtsn1-tw-login .language-switcher #language-switcher select {
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mtsn-sl-700);
+  border: 1px solid var(--mtsn-sl-200);
+  border-radius: 8px;
+  background-color: var(--mtsn-sl-50);
+  padding: 0 26px 0 10px;
+}
+
+body.login.mtsn1-tw-login .language-switcher #language-switcher select:focus {
+  border-color: var(--mtsn-em-600);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+}
+
+body.login.mtsn1-tw-login.wp-core-ui .language-switcher #language-switcher .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-height: 32px;
+  line-height: 1;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--mtsn-sl-200);
+  background: #ffffff;
+  color: var(--mtsn-sl-700);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.14s ease;
+}
+
+body.login.mtsn1-tw-login.wp-core-ui .language-switcher #language-switcher .button:hover {
+  border-color: var(--mtsn-em-600);
+  color: var(--mtsn-em-700);
+  background: var(--mtsn-em-50);
+}
+
+/* Privacy policy link if active */
+body.login.mtsn1-tw-login .privacy-policy-page-link {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 12px;
+}
+
+body.login.mtsn1-tw-login .privacy-policy-page-link a {
+  color: var(--mtsn-sl-400);
+}
+
+/* ==========================================================================
+   5. INTERIM LOGIN POPUP (Di dalam wp-admin saat sesi habis)
+   ========================================================================== */
+body.login.mtsn1-tw-login.interim-login {
+  display: block;
+  min-height: auto;
+  background: var(--mtsn-sl-50);
+}
+
+body.login.mtsn1-tw-login.interim-login .mtsn1-login-showcase {
+  display: none !important;
+}
+
+body.login.mtsn1-tw-login.interim-login #login {
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 18px 16px;
+}
+
+/* ==========================================================================
+   6. RESPONSIVE TABLET & MOBILE (< 1024px)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  body.login.mtsn1-tw-login:not(.interim-login) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  body.mtsn1-tw-login .mtsn1-login-showcase {
+    padding: 18px 22px;
+    flex-shrink: 0;
+  }
+
+  body.mtsn1-tw-login .mtsn1-sc-body,
+  body.mtsn1-tw-login .mtsn1-sc-footer,
+  body.mtsn1-tw-login .mtsn1-login-geo-ring {
+    display: none;
+  }
+
+  body.login.mtsn1-tw-login:not(.interim-login) #login {
+    margin: auto;
+    padding: 28px 18px 14px;
+  }
+
+  body.login.mtsn1-tw-login:not(.interim-login) .language-switcher {
+    margin: 6px auto 24px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  body.mtsn1-tw-login .mtsn1-sc-date-pill {
+    display: none;
+  }
+
+  body.login.mtsn1-tw-login #login #loginform,
+  body.login.mtsn1-tw-login #login #lostpasswordform,
+  body.login.mtsn1-tw-login #login #resetpassform {
+    padding: 24px 20px 22px;
+    border-radius: 16px;
+  }
+
+  body.mtsn1-tw-login .mtsn1-login-card-title {
+    font-size: 18px;
+  }
+}
