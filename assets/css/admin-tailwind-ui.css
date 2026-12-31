@@ -2609,22 +2609,76 @@
     display: none !important;
   }
 
-  /* ---- 24. KOLOM AKSI IKON BERWARNA DI SISI PALING KANAN TABEL ---- */
+  /* ---- 24. KOLOM AKSI IKON BERWARNA DI SISI PALING KANAN TABEL & PROPORSI LEBAR KOLOM ---- */
+  /* Rampingkan lebar kolom bawaan WP agar kolom Judul (Title) selalu lapang & tidak bertumpuk */
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed th.check-column,
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed td.check-column {
+    width: 32px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed th.column-mtsn1_thumb,
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed td.column-mtsn1_thumb {
+    width: 56px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed th.column-title,
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed td.column-title {
+    width: auto;
+    min-width: 260px;
+    padding-right: 16px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-post_views {
+    width: 92px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-author {
+    width: 112px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-categories {
+    width: 92px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-tags {
+    width: 58px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-comments {
+    width: 40px;
+    text-align: center;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-date {
+    width: 128px;
+    font-size: 12px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-peraih {
+    width: 165px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-tingkat {
+    width: 96px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-mtsn1_gtk_nip {
+    width: 150px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-mtsn1_gtk_alamat {
+    width: 160px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-taxonomy-stts {
+    width: 105px;
+  }
+  body.mtsn1-tw-shell-on.edit-php table.wp-list-table.fixed .column-taxonomy-jab {
+    width: 120px;
+  }
+
   body.mtsn1-tw-shell-on table.wp-list-table th.column-mtsn1_actions,
   body.mtsn1-tw-shell-on table.wp-list-table td.column-mtsn1_actions {
-    width: 164px;
+    width: 152px;
     white-space: nowrap;
     text-align: right;
-    padding-right: 16px;
+    padding-right: 14px;
     padding-left: 8px;
   }
   body.mtsn1-tw-shell-on.post-type-post table.wp-list-table th.column-mtsn1_actions,
   body.mtsn1-tw-shell-on.post-type-post table.wp-list-table td.column-mtsn1_actions {
-    width: 222px;
+    width: 210px;
   }
   body.mtsn1-tw-shell-on:is(.post-type-page, .post-type-blog, .post-type-editorial, .post-type-pengumuman, .post-type-agenda) table.wp-list-table th.column-mtsn1_actions,
   body.mtsn1-tw-shell-on:is(.post-type-page, .post-type-blog, .post-type-editorial, .post-type-pengumuman, .post-type-agenda) table.wp-list-table td.column-mtsn1_actions {
-    width: 192px;
+    width: 180px;
   }
   body.mtsn1-tw-shell-on.edit-php table.wp-list-table tbody td,
   body.mtsn1-tw-shell-on.edit-php table.wp-list-table tbody th.check-column {
@@ -2637,7 +2691,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 5px;
+    gap: 4px;
     flex-wrap: nowrap;
   }
   body.mtsn1-tw-shell-on table.wp-list-table .mtsn1-act-btn,
@@ -2646,9 +2700,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 29px;
-    height: 29px;
-    min-width: 29px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
     padding: 0;
     margin: 0;
     border-radius: 8px;
