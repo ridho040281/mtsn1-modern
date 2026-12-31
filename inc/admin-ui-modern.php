@@ -218,6 +218,8 @@ function mtsn1_build_grouped_admin_navigation() {
         'upload.php',
         'edit.php?post_type=galeri',
         'edit.php?post_type=video',
+        'edit.php?post_type=slider',
+        'edit.php?post_type=download',
     );
 
     // Pemetaan Kelompok, Label Bahasa Indonesia yang Rapi, dan Ikon SVG Modern
