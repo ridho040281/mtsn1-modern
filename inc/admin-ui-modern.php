@@ -984,8 +984,7 @@ function mtsn1_render_tailwind_dashboard_panel() {
         'update_post_term_cache' => false,
     ) ) : array();
 
-    $is_sekolahpro_off = ! defined( 'SEKOLAHPRO_VERSION' );
-    $is_litespeed_on   = defined( 'LSCWP_V' );
+    $is_litespeed_on = defined( 'LSCWP_V' );
     ?>
     <div id="mtsn1-tailwind-dashboard-root" style="display:none;">
         <div class="mtsn1-dash">
@@ -998,7 +997,7 @@ function mtsn1_render_tailwind_dashboard_panel() {
                     </div>
                     <div>
                         <span class="mtsn1-dash-pill">
-                            ⚡ Mode Turbo Speed v3 &bull; <?php echo $is_sekolahpro_off ? '100% Mandiri (Bebas Ciuss)' : 'Siap Mandiri'; ?>
+                            ⚡ Mode Turbo Speed v3
                         </span>
                         <h2>Assalamu’alaikum, <?php echo esc_html( $display_name ); ?>!</h2>
                         <p>
@@ -1259,14 +1258,6 @@ function mtsn1_render_tailwind_dashboard_panel() {
                             <div class="mtsn1-status-row">
                                 <span class="mtsn1-status-key">Tema Aktif</span>
                                 <span class="mtsn1-status-val mtsn1-status-ok">MTsN 1 Modern</span>
-                            </div>
-                            <div class="mtsn1-status-row">
-                                <span class="mtsn1-status-key">Kemandirian (Sekolah Pro / Ciuss)</span>
-                                <?php if ( $is_sekolahpro_off ) : ?>
-                                    <span class="mtsn1-status-val mtsn1-status-ok">100% Mandiri</span>
-                                <?php else : ?>
-                                    <span class="mtsn1-status-val mtsn1-status-warn">Plugin Masih Aktif</span>
-                                <?php endif; ?>
                             </div>
                             <div class="mtsn1-status-row">
                                 <span class="mtsn1-status-key">LiteSpeed Cache</span>
