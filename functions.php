@@ -486,6 +486,7 @@ require_once get_template_directory() . '/inc/login-ui-modern.php';
 // Muat modul berat khusus WP-Admin (~200 KB PHP) hanya saat berada di halaman admin
 if ( is_admin() ) {
     require_once get_template_directory() . '/inc/admin-ui-modern.php';
+    require_once get_template_directory() . '/inc/admin-ui-lists.php';
     require_once get_template_directory() . '/inc/word-editor.php';
     require_once get_template_directory() . '/inc/admin-rekap-berita.php';
     require_once get_template_directory() . '/inc/admin-rekap-prestasi.php';

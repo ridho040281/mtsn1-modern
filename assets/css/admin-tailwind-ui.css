@@ -1440,7 +1440,8 @@
   #mtsn1-tw-sidebar,
   #mtsn1-tw-topbar,
   #mtsn1-tw-backdrop,
-  #mtsn1-cmd-modal {
+  #mtsn1-cmd-modal,
+  #mtsn1-float-save {
     display: none !important;
   }
   body.mtsn1-tw-shell-on #wpcontent,
@@ -1449,5 +1450,911 @@
   body.mtsn1-tw-shell-on #wpfooter {
     margin: 0 !important;
     padding: 0 !important;
+  }
+}
+
+
+/* ==========================================================================
+   TAHAP 2 & 3 — DAFTAR DATA, HALAMAN EDIT, PENGGUNA, PENGATURAN & MEDIA
+   (Hanya aktif saat body.mtsn1-tw-shell-on → Mode Klasik WP tetap 100% asli)
+   ========================================================================== */
+@media screen {
+
+  /* ---- 11. JUDUL HALAMAN + TOMBOL TAMBAH ---- */
+  body.mtsn1-tw-shell-on .wrap > h1.wp-heading-inline {
+    margin: 4px 10px 8px 0;
+    padding: 0;
+  }
+  body.mtsn1-tw-shell-on .wrap hr.wp-header-end {
+    margin: 0 0 4px;
+    border: 0;
+  }
+
+  /* ---- 12. TAB STATUS BERBENTUK PIL (Semua / Terbit / Draft ...) ---- */
+  body.mtsn1-tw-shell-on .wrap ul.subsubsub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 12px;
+    font-size: 0;
+    color: transparent;
+  }
+  body.mtsn1-tw-shell-on .wrap ul.subsubsub li {
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+  }
+  body.mtsn1-tw-shell-on .wrap ul.subsubsub li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--tw-slate-600);
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 9999px;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: all 0.14s ease;
+  }
+  body.mtsn1-tw-shell-on .wrap ul.subsubsub li a:hover {
+    border-color: var(--tw-emerald-500);
+    color: var(--tw-emerald-700);
+    background: var(--tw-emerald-50);
+  }
+  body.mtsn1-tw-shell-on .wrap ul.subsubsub li a.current {
+    background: var(--tw-emerald-600);
+    border-color: var(--tw-emerald-600);
+    color: #ffffff;
+    box-shadow: 0 4px 10px -3px rgba(5, 150, 105, 0.45);
+  }
+  body.mtsn1-tw-shell-on .wrap ul.subsubsub li a .count {
+    font-weight: 700;
+    color: inherit;
+    opacity: 0.72;
+  }
+
+  /* ---- 13. KOTAK PENCARIAN ---- */
+  body.mtsn1-tw-shell-on .wrap p.search-box {
+    margin: 8px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  body.mtsn1-tw-shell-on .wrap p.search-box input[type="search"] {
+    height: 36px;
+    min-width: 220px;
+    padding: 0 12px;
+    font-size: 13px;
+    border: 1.5px solid var(--tw-slate-300);
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: none;
+  }
+  body.mtsn1-tw-shell-on .wrap p.search-box input[type="search"]:focus {
+    border-color: var(--tw-emerald-600);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    outline: none;
+  }
+  body.mtsn1-tw-shell-on.wp-core-ui .wrap p.search-box .button {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 10px !important;
+  }
+
+  /* ---- 14. TOOLBAR FILTER & AKSI MASSAL BERBENTUK KARTU ---- */
+  body.mtsn1-tw-shell-on .wrap .tablenav.top {
+    clear: both;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    height: auto;
+    min-height: 0;
+    margin: 4px 0 12px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav.bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    margin: 10px 0 0;
+    padding: 0 2px;
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav .actions,
+  body.mtsn1-tw-shell-on .wrap .tablenav .bulkactions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    float: none;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav br.clear {
+    display: none;
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav .tablenav-pages {
+    float: none;
+    margin: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--tw-slate-500);
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav select,
+  body.mtsn1-tw-shell-on .wrap .tablenav input[type="text"],
+  body.mtsn1-tw-shell-on .wrap .tablenav input[type="number"] {
+    height: 34px;
+    min-height: 34px;
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--tw-slate-700);
+    border: 1.5px solid var(--tw-slate-200);
+    border-radius: 9px;
+    background-color: var(--tw-slate-50);
+    box-shadow: none;
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav select {
+    padding: 0 28px 0 10px;
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav select:focus,
+  body.mtsn1-tw-shell-on .wrap .tablenav input:focus {
+    border-color: var(--tw-emerald-600);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+  }
+  body.mtsn1-tw-shell-on.wp-core-ui .wrap .tablenav .button {
+    height: 34px;
+    min-height: 34px;
+    line-height: 32px;
+    padding: 0 13px;
+    margin: 0;
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav .tablenav-pages .pagination-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  body.mtsn1-tw-shell-on.wp-core-ui .wrap .tablenav .tablenav-pages .button,
+  body.mtsn1-tw-shell-on .wrap .tablenav .tablenav-pages .tablenav-pages-navspan {
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    line-height: 30px;
+    padding: 0 8px;
+    border-radius: 8px !important;
+    text-align: center;
+  }
+  body.mtsn1-tw-shell-on .wrap .tablenav .tablenav-pages .current-page {
+    width: 46px;
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  /* ---- 15. TABEL DATA: LEGA, HEADER STICKY, BARIS JELAS ---- */
+  body.mtsn1-tw-shell-on table.wp-list-table {
+    overflow: visible !important;
+    border-collapse: separate !important;
+    border-spacing: 0;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table thead th:first-child,
+  body.mtsn1-tw-shell-on table.wp-list-table thead td:first-child {
+    border-top-left-radius: 14px;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table thead th:last-child,
+  body.mtsn1-tw-shell-on table.wp-list-table thead td:last-child {
+    border-top-right-radius: 14px;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table tfoot th:first-child,
+  body.mtsn1-tw-shell-on table.wp-list-table tfoot td:first-child {
+    border-bottom-left-radius: 14px;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table tfoot th:last-child,
+  body.mtsn1-tw-shell-on table.wp-list-table tfoot td:last-child {
+    border-bottom-right-radius: 14px;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table thead th,
+  body.mtsn1-tw-shell-on table.wp-list-table thead td {
+    position: sticky;
+    top: calc(var(--tw-wpbar-h) + var(--tw-header-h));
+    z-index: 5;
+    padding-top: 11px;
+    padding-bottom: 11px;
+    text-transform: none;
+    letter-spacing: 0;
+    box-shadow: inset 0 -1px 0 var(--tw-slate-200);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table thead th a,
+  body.mtsn1-tw-shell-on table.wp-list-table tfoot th a {
+    color: var(--tw-slate-700);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table thead th.sorted a,
+  body.mtsn1-tw-shell-on table.wp-list-table thead th a:hover {
+    color: var(--tw-emerald-700);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table tbody td,
+  body.mtsn1-tw-shell-on table.wp-list-table tbody th {
+    padding-top: 13px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--tw-slate-100);
+    color: var(--tw-slate-600);
+    font-size: 13px;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table.striped > tbody > :nth-child(odd) {
+    background-color: #ffffff;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table.striped > tbody > :nth-child(even) {
+    background-color: #fcfdfe;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table a.row-title {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table tbody td a:not(.row-title):not(.button) {
+    color: var(--tw-emerald-700);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table input[type="checkbox"] {
+    border-radius: 5px;
+    border-color: var(--tw-slate-300);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table input[type="checkbox"]:checked {
+    background: var(--tw-emerald-600);
+    border-color: var(--tw-emerald-600);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table input[type="checkbox"]:checked::before {
+    filter: brightness(0) invert(1);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table tr.no-items td {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--tw-slate-500);
+  }
+
+  /* Badge status (Draft, Terjadwal, Pribadi, Halaman Depan, dll.) */
+  body.mtsn1-tw-shell-on table.wp-list-table .post-state {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 2px;
+    padding: 2px 9px;
+    border-radius: 9999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    vertical-align: middle;
+    background: var(--tw-amber-100);
+    color: var(--tw-amber-800);
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table tr.status-private .post-state {
+    background: #ede9fe;
+    color: #5b21b6;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table tr.status-future .post-state {
+    background: #e0f2fe;
+    color: #075985;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table tr.status-publish .post-state {
+    background: var(--tw-emerald-100);
+    color: var(--tw-emerald-800);
+  }
+
+  /* Tombol aksi (Edit, Quick Edit, Lihat, Hapus, Cetak, Word) SELALU TERLIHAT */
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions {
+    position: static !important;
+    left: auto !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-top: 8px;
+    font-size: 0;
+    color: transparent;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions > span {
+    font-size: 0;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions a,
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions button.button-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--tw-slate-600) !important;
+    background: var(--tw-slate-50);
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 7px;
+    text-decoration: none;
+    box-shadow: none;
+    transition: all 0.12s ease;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions a:hover,
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions button.button-link:hover {
+    color: var(--tw-emerald-700) !important;
+    background: var(--tw-emerald-50);
+    border-color: #a7f3d0;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions .edit a {
+    color: var(--tw-emerald-800) !important;
+    background: var(--tw-emerald-50);
+    border-color: #a7f3d0;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions .trash a,
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions .delete a,
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions .spam a,
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions a.submitdelete {
+    color: #b91c1c !important;
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions .trash a:hover,
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions .delete a:hover,
+  body.mtsn1-tw-shell-on table.wp-list-table .row-actions a.submitdelete:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+  }
+
+  /* Kolom thumbnail otomatis */
+  body.mtsn1-tw-shell-on table.wp-list-table th.column-mtsn1_thumb,
+  body.mtsn1-tw-shell-on table.wp-list-table td.column-mtsn1_thumb {
+    width: 58px;
+    padding-right: 0;
+  }
+  body.mtsn1-tw-shell-on table.wp-list-table td.column-mtsn1_thumb {
+    vertical-align: top;
+  }
+  .mtsn1-lt-thumb-link {
+    display: inline-block;
+    text-decoration: none;
+    box-shadow: none !important;
+  }
+  .mtsn1-lt-thumb {
+    display: block;
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    object-fit: cover;
+    border: 1px solid var(--tw-slate-200);
+    background: var(--tw-slate-100);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  .mtsn1-lt-thumb.is-portrait {
+    object-position: center top;
+  }
+  .mtsn1-lt-thumb-ph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--tw-emerald-700);
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #a7f3d0;
+  }
+
+  /* Plugin aktif & komentar menunggu */
+  body.mtsn1-tw-shell-on .plugins tr.active th.check-column {
+    border-left: 4px solid var(--tw-emerald-600) !important;
+  }
+  body.mtsn1-tw-shell-on .plugins tr.active td,
+  body.mtsn1-tw-shell-on .plugins tr.active th {
+    background-color: #f6fefa;
+  }
+  body.mtsn1-tw-shell-on .plugins .plugin-update-tr .update-message {
+    border-radius: 10px;
+  }
+  body.mtsn1-tw-shell-on #the-comment-list tr.unapproved td,
+  body.mtsn1-tw-shell-on #the-comment-list tr.unapproved th {
+    background-color: #fffbeb;
+  }
+
+  /* Badge peran pengguna */
+  .mtsn1-role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    background: var(--tw-slate-100);
+    color: var(--tw-slate-700);
+    border: 1px solid var(--tw-slate-200);
+  }
+  .mtsn1-role-badge.is-administrator { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+  .mtsn1-role-badge.is-editor        { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+  .mtsn1-role-badge.is-author        { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .mtsn1-role-badge.is-contributor   { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+  .mtsn1-role-badge.is-operator      { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
+  .mtsn1-role-badge.is-none          { background: #fff1f2; color: #9f1239; border-color: #fecdd3; }
+  body.mtsn1-tw-shell-on.users-php table.wp-list-table td.column-username img.avatar {
+    border-radius: 10px;
+  }
+
+  /* Quick Edit panel */
+  body.mtsn1-tw-shell-on table.wp-list-table tr.inline-edit-row td {
+    background: var(--tw-slate-50);
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+  }
+
+  /* ---- 16. HALAMAN TULIS / EDIT (KLASIK & WORD EDITOR) ---- */
+  body.mtsn1-tw-shell-on #poststuff #titlediv #title {
+    height: 52px;
+    padding: 8px 16px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--tw-slate-900);
+    background: #ffffff;
+    border: 1.5px solid var(--tw-slate-300);
+    border-radius: 13px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  body.mtsn1-tw-shell-on #poststuff #titlediv #title:focus {
+    border-color: var(--tw-emerald-600);
+    box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.14);
+    outline: none;
+  }
+  body.mtsn1-tw-shell-on #poststuff #titlediv #title-prompt-text {
+    padding: 13px 17px;
+    font-size: 20px;
+    color: var(--tw-slate-400);
+  }
+  body.mtsn1-tw-shell-on #edit-slug-box {
+    margin-top: 6px;
+    padding: 0 4px;
+    font-size: 12.5px;
+    color: var(--tw-slate-500);
+  }
+  body.mtsn1-tw-shell-on #edit-slug-box a {
+    color: var(--tw-emerald-700);
+  }
+  body.mtsn1-tw-shell-on #poststuff .postbox .postbox-header h2,
+  body.mtsn1-tw-shell-on #poststuff .postbox .hndle {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--tw-slate-800);
+    padding: 12px 14px;
+  }
+  body.mtsn1-tw-shell-on #poststuff .postbox {
+    margin-bottom: 16px;
+  }
+
+  /* Kotak Terbitkan / Perbarui */
+  body.mtsn1-tw-shell-on #submitdiv {
+    border-color: #a7f3d0 !important;
+    box-shadow: 0 8px 22px -12px rgba(5, 150, 105, 0.35) !important;
+  }
+  body.mtsn1-tw-shell-on #submitdiv .postbox-header {
+    background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%) !important;
+    border-bottom-color: #d1fae5 !important;
+  }
+  body.mtsn1-tw-shell-on #submitdiv .postbox-header h2 {
+    color: var(--tw-emerald-800) !important;
+  }
+  body.mtsn1-tw-shell-on #submitdiv .misc-pub-section {
+    padding: 8px 14px;
+    font-size: 12.5px;
+    color: var(--tw-slate-600);
+  }
+  body.mtsn1-tw-shell-on #submitdiv .misc-pub-section a {
+    color: var(--tw-emerald-700);
+    font-weight: 600;
+  }
+  body.mtsn1-tw-shell-on #submitdiv #minor-publishing-actions {
+    padding: 12px 14px 6px;
+  }
+  body.mtsn1-tw-shell-on #major-publishing-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px !important;
+    background: var(--tw-slate-50) !important;
+    border-top: 1px solid var(--tw-slate-100) !important;
+  }
+  body.mtsn1-tw-shell-on #major-publishing-actions .clear {
+    display: none;
+  }
+  body.mtsn1-tw-shell-on #major-publishing-actions #delete-action,
+  body.mtsn1-tw-shell-on #major-publishing-actions #publishing-action {
+    float: none;
+    line-height: 1;
+  }
+  body.mtsn1-tw-shell-on #major-publishing-actions #publishing-action {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  body.mtsn1-tw-shell-on #delete-action .submitdelete {
+    color: #b91c1c;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  body.mtsn1-tw-shell-on #delete-action .submitdelete:hover {
+    color: #991b1b;
+    text-decoration: underline;
+  }
+  body.mtsn1-tw-shell-on.wp-core-ui #publishing-action #publish {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 20px;
+    font-size: 13.5px;
+    border-radius: 10px !important;
+    box-shadow: 0 6px 14px -6px rgba(5, 150, 105, 0.5) !important;
+  }
+
+  /* Kategori, Tag & Gambar Andalan */
+  body.mtsn1-tw-shell-on #poststuff .categorydiv div.tabs-panel,
+  body.mtsn1-tw-shell-on #poststuff .customlinkdiv div.tabs-panel {
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 10px;
+    background: var(--tw-slate-50);
+    padding: 6px 10px;
+  }
+  body.mtsn1-tw-shell-on #poststuff .category-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 8px;
+  }
+  body.mtsn1-tw-shell-on #poststuff .category-tabs li {
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  body.mtsn1-tw-shell-on #poststuff .category-tabs li.tabs {
+    background: #ffffff;
+    border-color: var(--tw-slate-200);
+  }
+  body.mtsn1-tw-shell-on #poststuff .category-tabs li a {
+    color: var(--tw-slate-600);
+    text-decoration: none;
+  }
+  body.mtsn1-tw-shell-on #poststuff .category-tabs li.tabs a {
+    color: var(--tw-emerald-700);
+  }
+  body.mtsn1-tw-shell-on #poststuff .categorychecklist li {
+    margin: 0;
+    padding: 3px 0;
+    font-size: 13px;
+  }
+  body.mtsn1-tw-shell-on #poststuff .categorychecklist input[type="checkbox"]:checked {
+    background: var(--tw-emerald-600);
+    border-color: var(--tw-emerald-600);
+  }
+  body.mtsn1-tw-shell-on #poststuff .categorychecklist input[type="checkbox"]:checked::before {
+    filter: brightness(0) invert(1);
+  }
+  body.mtsn1-tw-shell-on #poststuff .tagsdiv .newtag {
+    height: 34px;
+    border-radius: 9px;
+    border: 1.5px solid var(--tw-slate-300);
+  }
+  body.mtsn1-tw-shell-on #poststuff .tagchecklist li {
+    padding: 2px 8px 2px 4px;
+    background: var(--tw-slate-100);
+    border-radius: 9999px;
+    font-size: 12px;
+  }
+
+  /* Tombol Simpan / Perbarui melayang */
+  #mtsn1-float-save {
+    position: fixed;
+    right: 28px;
+    bottom: 22px;
+    z-index: 9960;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 16px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    box-shadow: 0 18px 38px -12px rgba(15, 23, 42, 0.28);
+    opacity: 0;
+    transform: translateY(18px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #mtsn1-float-save.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  #mtsn1-float-save .mtsn1-fs-hint {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--tw-slate-500);
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  #mtsn1-float-save .mtsn1-fs-btn {
+    height: 38px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  #mtsn1-float-save .mtsn1-fs-primary {
+    color: #ffffff;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    border: 1px solid #047857;
+    box-shadow: 0 6px 14px -6px rgba(5, 150, 105, 0.55);
+  }
+  #mtsn1-float-save .mtsn1-fs-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+  #mtsn1-float-save .mtsn1-fs-secondary {
+    color: var(--tw-slate-700);
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-300);
+  }
+  #mtsn1-float-save .mtsn1-fs-secondary:hover {
+    color: var(--tw-emerald-700);
+    border-color: var(--tw-emerald-500);
+    background: var(--tw-emerald-50);
+  }
+  #mtsn1-float-save .mtsn1-fs-top {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--tw-slate-500);
+    background: var(--tw-slate-50);
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 11px;
+    cursor: pointer;
+  }
+  #mtsn1-float-save .mtsn1-fs-top svg {
+    width: 17px;
+    height: 17px;
+  }
+  #mtsn1-float-save .mtsn1-fs-top:hover {
+    color: var(--tw-emerald-700);
+    border-color: #a7f3d0;
+    background: var(--tw-emerald-50);
+  }
+
+  /* ---- 17. PROFIL, PENGGUNA & PENGATURAN BERBENTUK KARTU ---- */
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap h2 {
+    margin: 26px 0 10px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--tw-slate-900);
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table {
+    margin-top: 0;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    border-collapse: separate;
+    border-spacing: 0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table th {
+    width: 220px;
+    padding: 18px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--tw-slate-700);
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table td {
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--tw-slate-600);
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table tr + tr > th,
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table tr + tr > td {
+    border-top: 1px solid var(--tw-slate-100);
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="number"], select, textarea) {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--tw-slate-800);
+    background-color: var(--tw-slate-50);
+    border: 1.5px solid var(--tw-slate-300);
+    border-radius: 10px;
+    box-shadow: none;
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table select {
+    padding-right: 30px;
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table :is(input, select, textarea):focus {
+    background-color: #ffffff;
+    border-color: var(--tw-emerald-600);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    outline: none;
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table .description {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--tw-slate-500);
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php) .application-passwords {
+    margin-top: 26px;
+    padding: 4px 20px 18px;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php) .application-passwords > p {
+    color: var(--tw-slate-500);
+    font-size: 12.5px;
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php) #pass-strength-result {
+    border-radius: 8px;
+    margin-top: 6px;
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap p.submit {
+    margin-top: 18px;
+    padding: 0;
+  }
+  body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php).wp-core-ui .wrap p.submit .button-primary {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 22px;
+    font-size: 13.5px;
+    border-radius: 11px !important;
+    box-shadow: 0 6px 14px -6px rgba(5, 150, 105, 0.5) !important;
+  }
+
+  /* ---- 18. MEDIA LIBRARY & TOOLBAR FILTER ---- */
+  body.mtsn1-tw-shell-on .wp-filter {
+    margin: 10px 0 16px;
+    padding: 0 14px;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on .wp-filter select,
+  body.mtsn1-tw-shell-on .wp-filter input[type="search"] {
+    height: 34px;
+    min-height: 34px;
+    font-size: 12.5px;
+    border: 1.5px solid var(--tw-slate-200);
+    border-radius: 9px;
+    background-color: var(--tw-slate-50);
+    box-shadow: none;
+  }
+  body.mtsn1-tw-shell-on .wp-filter input[type="search"]:focus,
+  body.mtsn1-tw-shell-on .wp-filter select:focus {
+    border-color: var(--tw-emerald-600);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+  }
+  body.mtsn1-tw-shell-on .wp-filter .filter-links li > a.current {
+    color: var(--tw-emerald-700);
+    border-bottom-color: var(--tw-emerald-600);
+  }
+  body.mtsn1-tw-shell-on.upload-php .attachments-browser .attachment-preview {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  body.mtsn1-tw-shell-on.upload-php .attachments-browser .attachment:hover .attachment-preview {
+    box-shadow: 0 0 0 2px var(--tw-emerald-500), 0 6px 14px -6px rgba(15, 23, 42, 0.25);
+  }
+  body.mtsn1-tw-shell-on.wp-core-ui .attachment.details,
+  body.mtsn1-tw-shell-on.wp-core-ui .attachment.selected {
+    box-shadow: inset 0 0 0 3px #ffffff, inset 0 0 0 7px var(--tw-emerald-600);
+    border-radius: 12px;
+  }
+  body.mtsn1-tw-shell-on.wp-core-ui .attachment .check,
+  body.mtsn1-tw-shell-on.wp-core-ui .attachment.details .check {
+    background-color: var(--tw-emerald-600);
+    box-shadow: 0 0 0 1px #ffffff, 0 0 0 2px var(--tw-emerald-600);
+  }
+  body.mtsn1-tw-shell-on.upload-php .uploader-inline,
+  body.mtsn1-tw-shell-on.media-new-php #plupload-upload-ui {
+    border-radius: 16px;
+    border-color: #a7f3d0;
+    background: var(--tw-emerald-50);
+  }
+
+  /* Kategori & Taksonomi (edit-tags.php) */
+  body.mtsn1-tw-shell-on.edit-tags-php #col-left .form-wrap {
+    padding: 18px 20px;
+    background: #ffffff;
+    border: 1px solid var(--tw-slate-200);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  body.mtsn1-tw-shell-on.edit-tags-php #col-left .form-wrap h2 {
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--tw-slate-900);
+  }
+  body.mtsn1-tw-shell-on.edit-tags-php #col-left .form-field label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--tw-slate-700);
+    margin-bottom: 5px;
+  }
+  body.mtsn1-tw-shell-on.edit-tags-php #col-left .form-field :is(input[type="text"], select, textarea) {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 13px;
+    background-color: var(--tw-slate-50);
+    border: 1.5px solid var(--tw-slate-300);
+    border-radius: 10px;
+    box-shadow: none;
+  }
+  body.mtsn1-tw-shell-on.edit-tags-php #col-left .form-field :is(input[type="text"], select, textarea):focus {
+    background-color: #ffffff;
+    border-color: var(--tw-emerald-600);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    outline: none;
+  }
+
+  /* ---- 19. RESPONSIF DAFTAR DATA & FORM ---- */
+  @media (max-width: 782px) {
+    body.mtsn1-tw-shell-on table.wp-list-table thead th,
+    body.mtsn1-tw-shell-on table.wp-list-table thead td {
+      position: static;
+    }
+    body.mtsn1-tw-shell-on .wrap p.search-box {
+      width: 100%;
+    }
+    body.mtsn1-tw-shell-on .wrap p.search-box input[type="search"] {
+      flex: 1;
+      min-width: 0;
+    }
+    body.mtsn1-tw-shell-on .wrap .tablenav .tablenav-pages {
+      margin-left: 0;
+      width: 100%;
+      justify-content: center;
+    }
+    body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table th {
+      width: auto;
+      padding: 14px 16px 4px;
+    }
+    body.mtsn1-tw-shell-on:is(.profile-php, .user-edit-php, .user-new-php, .options-general-php, .options-writing-php, .options-reading-php, .options-discussion-php, .options-media-php, .options-permalink-php, .options-privacy-php) .wrap .form-table td {
+      padding: 6px 16px 14px;
+    }
+    #mtsn1-float-save {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      justify-content: flex-end;
+    }
+    #mtsn1-float-save .mtsn1-fs-hint {
+      display: none;
+    }
   }
 }
