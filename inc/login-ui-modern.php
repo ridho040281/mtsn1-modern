@@ -157,31 +157,31 @@ add_action( 'login_header', function() {
             <div class="mtsn1-sc-features">
                 <div class="mtsn1-sc-feat">
                     <span class="mtsn1-sc-feat-ico">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                     </span>
                     <div class="mtsn1-sc-feat-text">
-                        <strong>Redaksi &amp; Publikasi Terpadu</strong>
-                        <span>Berita, Pengumuman, Agenda, Sambutan, dan Rubrik Al-Qalam</span>
+                        <strong>Setiap Berita adalah Jejak Kebaikan</strong>
+                        <span>Satu kabar positif hari ini menginspirasi siswa, orang tua, dan menjadi amal jariyah digital</span>
                     </div>
                 </div>
 
                 <div class="mtsn1-sc-feat">
                     <span class="mtsn1-sc-feat-ico">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
                     </span>
                     <div class="mtsn1-sc-feat-text">
-                        <strong>Rekap Laporan &amp; Diagram Resmi</strong>
-                        <span>Cetak laporan A4 siap tanda tangan serta ekspor data Excel</span>
+                        <strong>Prestasi Madrasah Layak Dikenal Dunia</strong>
+                        <span>Setiap capaian siswa dan guru yang dipublikasikan mengangkat marwah MTsN 1 Blitar</span>
                     </div>
                 </div>
 
                 <div class="mtsn1-sc-feat">
                     <span class="mtsn1-sc-feat-ico">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                     </span>
                     <div class="mtsn1-sc-feat-text">
-                        <strong>Ringan, Aman &amp; 100% Mandiri</strong>
-                        <span>Optimasi Turbo Speed v3 dengan konversi gambar WebP otomatis</span>
+                        <strong>Menulis Hari Ini, Mengabadikan Sejarah</strong>
+                        <span>Publikasi yang konsisten merawat rekam jejak prestasi dan keteladanan bagi generasi mendatang</span>
                     </div>
                 </div>
             </div>
