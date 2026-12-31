@@ -98,8 +98,19 @@ function mtsn1_ajax_track_view_callback() {
 
     $only_get = ! empty( $_GET['only_get'] );
 
-    if ( ! $only_get && ! mtsn1_is_bot() ) {
+    // Verifikasi Referer berasal dari domain situs sendiri untuk mencegah spam hit lintas situs
+    $referer   = isset( $_SERVER['HTTP_REFERER'] ) ? (string) $_SERVER['HTTP_REFERER'] : '';
+    $site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+    $ref_host  = wp_parse_url( $referer, PHP_URL_HOST );
+    $valid_ref = empty( $site_host ) || ( ! empty( $ref_host ) && strtolower( (string) $ref_host ) === strtolower( (string) $site_host ) );
+
+    // Rate-limit server-side: maksimal 1 kenaikan view per IP per artikel setiap 30 menit
+    $client_ip = function_exists( 'mtsn1_sec_get_client_ip' ) ? mtsn1_sec_get_client_ip() : ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' );
+    $rate_key  = 'mtsn1_vw_' . md5( $client_ip . '|' . $post_id );
+
+    if ( ! $only_get && $valid_ref && ! mtsn1_is_bot() && ! get_transient( $rate_key ) ) {
         $views = mtsn1_increment_post_views( $post_id );
+        set_transient( $rate_key, 1, 30 * MINUTE_IN_SECONDS );
     } else {
         $views = mtsn1_get_post_views( $post_id );
     }

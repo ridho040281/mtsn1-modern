@@ -61,7 +61,7 @@ function mtsn1_render_editorial_settings_page() {
 
     // Handle Form Submit
     $saved = false;
-    if ( isset( $_POST['mtsn1_save_headline_nonce'] ) && wp_verify_nonce( $_POST['mtsn1_save_headline_nonce'], 'mtsn1_save_headline_action' ) ) {
+    if ( current_user_can( 'edit_posts' ) && isset( $_POST['mtsn1_save_headline_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mtsn1_save_headline_nonce'] ) ), 'mtsn1_save_headline_action' ) ) {
         if ( isset( $_POST['editorial_headline'] ) ) {
             $new_headline = sanitize_text_field( wp_unslash( $_POST['editorial_headline'] ) );
             update_post_meta( $post_id, '_editorial_headline', $new_headline );

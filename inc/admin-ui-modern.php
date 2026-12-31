@@ -142,6 +142,7 @@ function mtsn1_tw_svg_icon( $name, $class = 'mtsn1-sb-ico' ) {
         'x'            => '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
         'sliders-h'    => '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
         'user'         => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        'shield'       => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
     );
 
     $path = isset( $icons[ $name ] ) ? $icons[ $name ] : $icons['file'];
@@ -279,6 +280,7 @@ function mtsn1_build_grouped_admin_navigation() {
             'label'       => 'Sistem',
             'collapsible' => true,
             'items'       => array(
+                'mtsn1-security'            => array( 'label' => 'Keamanan & Anti-Spam', 'icon' => 'shield' ),
                 'edit-comments.php'         => array( 'label' => 'Komentar', 'icon' => 'message' ),
                 'edit.php?post_type=quotes' => array( 'label' => 'Quotes / Kutipan', 'icon' => 'quote' ),
                 'themes.php'                => array( 'label' => 'Tampilan', 'icon' => 'palette' ),
@@ -1282,10 +1284,21 @@ function mtsn1_render_tailwind_dashboard_panel() {
                                 <span class="mtsn1-status-key">Auto WebP Converter</span>
                                 <span class="mtsn1-status-val mtsn1-status-ok">Aktif (92%)</span>
                             </div>
+                            <?php
+                            $sec_stats   = (array) get_option( 'mtsn1_security_stats_v1', array() );
+                            $sec_blocked = (int) ( $sec_stats['total'] ?? 0 );
+                            ?>
+                            <div class="mtsn1-status-row">
+                                <span class="mtsn1-status-key">Keamanan &amp; Anti-Spam</span>
+                                <span class="mtsn1-status-val mtsn1-status-ok">Aktif (<?php echo esc_html( number_format_i18n( $sec_blocked ) ); ?> diblokir)</span>
+                            </div>
                         </div>
 
                         <?php if ( $is_admin ) : ?>
                             <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+                                <a href="<?php echo esc_url( admin_url( 'admin.php?page=mtsn1-security' ) ); ?>" class="mtsn1-mini-btn" style="flex:1; text-align:center; padding:7px 10px; background:#ecfdf5; color:#047857; border-color:#a7f3d0; font-weight:700;">
+                                    🛡️ Keamanan Web
+                                </a>
                                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=mtsn1-medsos' ) ); ?>" class="mtsn1-mini-btn" style="flex:1; text-align:center; padding:7px 10px;">
                                     Media Sosial &amp; Kontak
                                 </a>

@@ -392,9 +392,20 @@ function mtsn1_download_and_convert_to_webp( $image_url, $title_slug ) {
     $final_url     = $upload_dir['url'] . '/' . $filename_base . '.webp';
 
     $img_info = @getimagesize( $tmp_file );
+    $allowed_mimes = array(
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+        'image/gif'  => 'gif',
+    );
+    if ( ! $img_info || empty( $img_info['mime'] ) || ! isset( $allowed_mimes[ $img_info['mime'] ] ) ) {
+        @unlink( $tmp_file );
+        return new WP_Error( 'invalid_image_type', 'Berkas yang diunduh bukan gambar valid (JPG/PNG/WebP/GIF).' );
+    }
+
     $converted = false;
 
-    if ( $img_info && function_exists( 'imagewebp' ) ) {
+    if ( function_exists( 'imagewebp' ) ) {
         $mime = $img_info['mime'];
         $src_img = null;
 
@@ -404,6 +415,8 @@ function mtsn1_download_and_convert_to_webp( $image_url, $title_slug ) {
             $src_img = @imagecreatefrompng( $tmp_file );
         } elseif ( $mime === 'image/webp' ) {
             $src_img = @imagecreatefromwebp( $tmp_file );
+        } elseif ( $mime === 'image/gif' ) {
+            $src_img = @imagecreatefromgif( $tmp_file );
         }
 
         if ( $src_img ) {
@@ -427,10 +440,9 @@ function mtsn1_download_and_convert_to_webp( $image_url, $title_slug ) {
         }
     }
 
-    // Jika konversi WebP gagal, simpan file original sebagai fallback
+    // Jika konversi WebP gagal, simpan file gambar valid dengan ekstensi yang dipetakan dari MIME asli
     if ( ! $converted ) {
-        $ext = pathinfo( $tmp_file, PATHINFO_EXTENSION );
-        if ( ! $ext ) $ext = 'jpg';
+        $ext        = $allowed_mimes[ $img_info['mime'] ];
         $final_path = $upload_dir['path'] . '/' . $filename_base . '.' . $ext;
         $final_url  = $upload_dir['url'] . '/' . $filename_base . '.' . $ext;
         @copy( $tmp_file, $final_path );
@@ -581,10 +593,17 @@ function mtsn1_register_ig_sync_api() {
 }
 
 /**
- * Validasi Izin Akses Webhook (Menggunakan Secret API Key)
+ * Validasi Izin Akses Webhook (Menggunakan Secret API Key + Anti Brute-Force Rate Limit)
  */
 function mtsn1_verify_ig_sync_permission( $request ) {
-    $settings = mtsn1_get_ig_sync_settings();
+    $ip       = function_exists( 'mtsn1_sec_get_client_ip' ) ? mtsn1_sec_get_client_ip() : ( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' );
+    $fail_key = 'mtsn1_ig_wh_fail_' . md5( $ip );
+    $fails    = (int) get_transient( $fail_key );
+    if ( $fails >= 10 ) {
+        return new WP_Error( 'rest_too_many_requests', 'Terlalu banyak percobaan API Key gagal. Coba lagi nanti.', [ 'status' => 429 ] );
+    }
+
+    $settings     = mtsn1_get_ig_sync_settings();
     $expected_key = $settings['secret_key'] ?? '';
 
     $provided_key = $request->get_header( 'X-MTSN1-KEY' );
@@ -593,9 +612,14 @@ function mtsn1_verify_ig_sync_permission( $request ) {
     }
 
     if ( ! empty( $expected_key ) && hash_equals( $expected_key, (string) $provided_key ) ) {
+        delete_transient( $fail_key );
         return true;
     }
 
+    set_transient( $fail_key, $fails + 1, 30 * MINUTE_IN_SECONDS );
+    if ( function_exists( 'mtsn1_sec_log_event' ) ) {
+        mtsn1_sec_log_event( 'bruteforce', 'Percobaan akses webhook IG dengan API Key salah' );
+    }
     return new WP_Error( 'rest_forbidden', 'Akses ditolak: Secret API Key tidak valid.', [ 'status' => 403 ] );
 }
 

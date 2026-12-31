@@ -438,9 +438,10 @@ add_action( 'template_redirect', function() {
     }
 } );
 
-// Otomatis bersihkan LiteSpeed Cache saat tema diperbarui
+// Otomatis bersihkan LiteSpeed Cache saat tema diperbarui (atau manual oleh Administrator)
 add_action( 'init', function() {
-    if ( get_option( 'mtsn1_lscache_purged_v5' ) !== 'yes' || isset( $_GET['purge_cache'] ) ) {
+    $manual_purge = isset( $_GET['purge_cache'] ) && is_user_logged_in() && current_user_can( 'manage_options' );
+    if ( get_option( 'mtsn1_lscache_purged_v5' ) !== 'yes' || $manual_purge ) {
         if ( function_exists( 'do_action' ) ) {
             do_action( 'litespeed_purge_all' );
         }
@@ -450,9 +451,10 @@ add_action( 'init', function() {
 
 /**
  * -----------------------------------------------------------------------------
- * OPTIMASI KECEPATAN WP-ADMIN & PERFORMANCE BOOST (LOCAL & PRODUCTION)
+ * KEAMANAN, ANTI-SPAM & OPTIMASI KECEPATAN WP-ADMIN + FRONTEND (LOCAL & PRODUCTION)
  * -----------------------------------------------------------------------------
  */
+require_once get_template_directory() . '/inc/security-hardening.php';
 require_once get_template_directory() . '/inc/admin-performance.php';
 require_once get_template_directory() . '/inc/cpt-sekolah-mandiri.php';
 
@@ -464,11 +466,12 @@ require_once get_template_directory() . '/inc/admin-instagram-sync.php';
 require_once get_template_directory() . '/inc/admin-prestasi-meta.php';
 require_once get_template_directory() . '/inc/admin-gtk-meta.php';
 
-// Hanya muat migrasi auto-sync jika belum pernah disinkronkan atau dipicu manual (?mtsn1_run_sync=1)
-if ( isset( $_GET['mtsn1_run_sync'] ) || get_option( 'mtsn1_alqalam_sync_version' ) !== 'v3_clean_series' || get_option( 'mtsn1_menu_and_slug_fix_version' ) !== 'v5_unify_sambutan_editorial' ) {
+// Hanya muat migrasi auto-sync jika belum pernah disinkronkan atau dipicu manual oleh Administrator (?mtsn1_run_sync=1)
+$mtsn1_allow_manual_sync = isset( $_GET['mtsn1_run_sync'] ) && is_user_logged_in() && current_user_can( 'manage_options' );
+if ( $mtsn1_allow_manual_sync || get_option( 'mtsn1_alqalam_sync_version' ) !== 'v3_clean_series' || get_option( 'mtsn1_menu_and_slug_fix_version' ) !== 'v5_unify_sambutan_editorial' ) {
     require_once get_template_directory() . '/inc/auto-sync-content.php';
 }
-if ( isset( $_GET['mtsn1_run_sync'] ) || get_option( 'mtsn1_prestasi_sync_version_ig' ) !== 'v4_fix_flyer_mismatch' ) {
+if ( $mtsn1_allow_manual_sync || get_option( 'mtsn1_prestasi_sync_version_ig' ) !== 'v4_fix_flyer_mismatch' ) {
     require_once get_template_directory() . '/inc/auto-sync-prestasi.php';
 }
 

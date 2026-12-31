@@ -5,3 +5,4 @@ deployment:
     - /bin/cp -R * $DEPLOYPATH
     - /bin/cp sw.js /home/mtsr8395/public_html/web/sw.js
     - /bin/cp manifest.json /home/mtsr8395/public_html/web/manifest.json
+    - /bin/cp -f inc/uploads-htaccess.dist /home/mtsr8395/public_html/web/wp-content/uploads/.htaccess
