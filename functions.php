@@ -441,11 +441,11 @@ add_action( 'template_redirect', function() {
 // Otomatis bersihkan LiteSpeed Cache saat tema diperbarui (atau manual oleh Administrator)
 add_action( 'init', function() {
     $manual_purge = isset( $_GET['purge_cache'] ) && is_user_logged_in() && current_user_can( 'manage_options' );
-    if ( get_option( 'mtsn1_lscache_purged_v5' ) !== 'yes' || $manual_purge ) {
+    if ( get_option( 'mtsn1_lscache_purged_v6' ) !== 'yes' || $manual_purge ) {
         if ( function_exists( 'do_action' ) ) {
             do_action( 'litespeed_purge_all' );
         }
-        update_option( 'mtsn1_lscache_purged_v5', 'yes' );
+        update_option( 'mtsn1_lscache_purged_v6', 'yes' );
     }
 }, 1 );
 

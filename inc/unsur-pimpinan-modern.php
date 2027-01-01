@@ -196,14 +196,51 @@ function mtsn1_get_unsur_pimpinan_data( $post_id = 0 ) {
 }
 
 /**
- * Router template otomatis agar URL /unsur-pimpinan dan /pimpinan memakai layout Tailwind modern.
+ * Cari ID halaman Unsur Pimpinan berdasarkan slug maupun judul halaman ("Unsur Pimpinan").
+ */
+function mtsn1_find_unsur_pimpinan_page_ids() {
+    $ids = array();
+    foreach ( array( 'unsur-pimpinan', 'pimpinan' ) as $slug ) {
+        $pg = get_page_by_path( $slug );
+        if ( $pg && ! empty( $pg->ID ) ) {
+            $ids[] = (int) $pg->ID;
+        }
+    }
+    if ( function_exists( 'get_pages' ) ) {
+        $pages = get_pages( array( 'post_status' => array( 'publish', 'draft', 'private' ) ) );
+        foreach ( (array) $pages as $pg ) {
+            if ( isset( $pg->post_title ) && false !== stripos( (string) $pg->post_title, 'pimpinan' ) ) {
+                $ids[] = (int) $pg->ID;
+            }
+        }
+    }
+    return array_values( array_unique( array_filter( $ids ) ) );
+}
+
+/**
+ * Router template otomatis agar halaman Unsur Pimpinan (termasuk slug lama seperti /sample-page/) memakai layout Tailwind modern.
  */
 add_filter( 'template_include', function( $template ) {
-    $uri = trim( parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
-    $is_pimpinan = is_page( array( 'unsur-pimpinan', 'pimpinan' ) )
-        || preg_match( '#(?:unsur-pimpinan|pimpinan)/?$#i', $uri );
+    $obj         = is_page() ? get_queried_object() : null;
+    $title_lower = ( $obj && isset( $obj->post_title ) ) ? strtolower( (string) $obj->post_title ) : '';
+    $slug_lower  = ( $obj && isset( $obj->post_name ) ) ? strtolower( (string) $obj->post_name ) : '';
+    $uri         = trim( parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
 
-    if ( $is_pimpinan || is_page_template( 'page-unsur-pimpinan.php' ) ) {
+    $matched_obj = $obj && ( false !== strpos( $title_lower, 'pimpinan' ) || false !== strpos( $slug_lower, 'pimpinan' ) );
+    $matched_uri = (bool) preg_match( '#(?:unsur-pimpinan|pimpinan)/?$#i', $uri );
+    $is_pimpinan = is_page( array( 'unsur-pimpinan', 'pimpinan' ) )
+        || is_page_template( 'page-unsur-pimpinan.php' )
+        || $matched_obj
+        || $matched_uri;
+
+    if ( $is_pimpinan ) {
+        if ( $matched_uri && function_exists( 'is_404' ) && is_404() ) {
+            status_header( 200 );
+            global $wp_query;
+            if ( isset( $wp_query ) ) {
+                $wp_query->is_404 = false;
+            }
+        }
         $located = locate_template( array( 'page-unsur-pimpinan.php' ) );
         if ( ! empty( $located ) && file_exists( $located ) ) {
             return $located;
@@ -215,7 +252,7 @@ add_filter( 'template_include', function( $template ) {
     }
 
     return $template;
-} );
+}, 999 );
 
 /**
  * Shortcode [mtsn1_unsur_pimpinan].
@@ -601,16 +638,14 @@ function mtsn1_render_unsur_pimpinan_admin_page() {
         wp_enqueue_media();
     }
 
-    $notice = '';
+    $page_ids = mtsn1_find_unsur_pimpinan_page_ids();
+    $notice   = '';
     if ( isset( $_POST['mtsn1_save_up_page'] ) && check_admin_referer( 'mtsn1_up_admin_action', 'mtsn1_up_admin_nonce' ) ) {
         $payload = mtsn1_sanitize_unsur_pimpinan_post_payload();
         update_option( 'mtsn1_unsur_pimpinan_settings', $payload );
 
-        foreach ( array( 'unsur-pimpinan', 'pimpinan' ) as $slug ) {
-            $pg = get_page_by_path( $slug );
-            if ( $pg && ! empty( $pg->ID ) ) {
-                update_post_meta( $pg->ID, '_mtsn1_unsur_pimpinan_data', $payload );
-            }
+        foreach ( $page_ids as $pid ) {
+            update_post_meta( $pid, '_mtsn1_unsur_pimpinan_data', $payload );
         }
         if ( function_exists( 'do_action' ) ) {
             do_action( 'litespeed_purge_all' );
@@ -618,19 +653,13 @@ function mtsn1_render_unsur_pimpinan_admin_page() {
         $notice = 'Data Unsur Pimpinan berhasil disimpan dan langsung diperbarui di website!';
     }
 
-    $target_page_id = 0;
-    foreach ( array( 'unsur-pimpinan', 'pimpinan' ) as $slug ) {
-        $pg = get_page_by_path( $slug );
-        if ( $pg && ! empty( $pg->ID ) ) {
-            $target_page_id = (int) $pg->ID;
-            break;
-        }
-    }
-    $up = mtsn1_get_unsur_pimpinan_data( $target_page_id );
+    $target_page_id = ! empty( $page_ids ) ? (int) $page_ids[0] : 0;
+    $public_url     = $target_page_id > 0 ? get_permalink( $target_page_id ) : home_url( '/unsur-pimpinan/' );
+    $up             = mtsn1_get_unsur_pimpinan_data( $target_page_id );
     ?>
     <div class="wrap" style="max-width:1100px; margin-top:16px;">
       <h1 style="font-size:22px; font-weight:800; margin-bottom:6px;">Editor Unsur Pimpinan Madrasah (Versi Tailwind Modern)</h1>
-      <p style="color:#475569; margin-top:0;">Kelola nama, jabatan, uraian tugas, dan foto pimpinan yang menggantikan poster JPG di halaman <a href="<?php echo esc_url( home_url( '/unsur-pimpinan/' ) ); ?>" target="_blank">/unsur-pimpinan/</a>.</p>
+      <p style="color:#475569; margin-top:0;">Kelola nama, jabatan, uraian tugas, dan foto pimpinan yang menggantikan poster JPG di halaman <a href="<?php echo esc_url( $public_url ); ?>" target="_blank"><?php echo esc_html( $public_url ); ?></a>.</p>
 
       <?php if ( $notice ) : ?>
         <div class="notice notice-success is-dismissible"><p><strong><?php echo esc_html( $notice ); ?></strong></p></div>
@@ -643,7 +672,7 @@ function mtsn1_render_unsur_pimpinan_admin_page() {
           <button type="submit" name="mtsn1_save_up_page" value="1" class="button button-primary button-large" style="background:#059669; border-color:#059669; font-weight:700;">
             💾 Simpan Unsur Pimpinan
           </button>
-          <a href="<?php echo esc_url( home_url( '/unsur-pimpinan/' ) ); ?>" target="_blank" class="button button-large" style="margin-left:8px;">Lihat Halaman Publik &rarr;</a>
+          <a href="<?php echo esc_url( $public_url ); ?>" target="_blank" class="button button-large" style="margin-left:8px;">Lihat Halaman Publik &rarr;</a>
         </div>
       </form>
     </div>

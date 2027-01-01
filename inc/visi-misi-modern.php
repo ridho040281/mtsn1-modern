@@ -162,11 +162,16 @@ function mtsn1_format_visi_headline_html( $visi_text ) {
  * Router template otomatis agar URL /visi-misi dan /visi-misi-madrasah memakai layout Tailwind modern.
  */
 add_filter( 'template_include', function( $template ) {
-    $uri = trim( parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
+    $obj          = is_page() ? get_queried_object() : null;
+    $title_lower  = ( $obj && isset( $obj->post_title ) ) ? strtolower( (string) $obj->post_title ) : '';
+    $slug_lower   = ( $obj && isset( $obj->post_name ) ) ? strtolower( (string) $obj->post_name ) : '';
+    $uri          = trim( parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
     $is_visi_page = is_page( array( 'visi-misi', 'visi-misi-madrasah' ) )
-        || preg_match( '#visi-misi(?:-madrasah)?/?$#i', $uri );
+        || is_page_template( 'page-visi-misi.php' )
+        || ( $obj && ( ( false !== strpos( $title_lower, 'visi' ) && false !== strpos( $title_lower, 'misi' ) ) || false !== strpos( $slug_lower, 'visi-misi' ) ) )
+        || (bool) preg_match( '#visi-misi(?:-madrasah)?/?$#i', $uri );
 
-    if ( $is_visi_page || is_page_template( 'page-visi-misi.php' ) ) {
+    if ( $is_visi_page ) {
         $located = locate_template( array( 'page-visi-misi.php' ) );
         if ( ! empty( $located ) && file_exists( $located ) ) {
             return $located;
@@ -178,7 +183,7 @@ add_filter( 'template_include', function( $template ) {
     }
 
     return $template;
-} );
+}, 999 );
 
 /**
  * Shortcode [mtsn1_visi_misi] bila ingin disisipkan pada halaman statis mana pun.
