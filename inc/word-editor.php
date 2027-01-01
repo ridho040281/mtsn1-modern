@@ -114,53 +114,56 @@ function mtsn1_word_editor_register_plugins( $plugins ) {
 }
 
 /**
- * 3. Konfigurasi Toolbar TinyMCE Berderet Kompak (1 Baris Mengalir Rapi)
- * Termasuk tombol "Tambah Media" & "Tata Letak Gambar" langsung di toolbar.
+ * 3. Konfigurasi Toolbar TinyMCE Minimalis (1 Baris Esensial Bersih)
+ *    Tombol tambahan (Font, Ukuran, Highlight, Simbol, dll.) disembunyikan rapi
+ *    di balik tombol toggle "Alat Lainnya" (wp_adv) agar tampilan tetap lega.
  */
 add_filter( 'mce_buttons', 'mtsn1_word_editor_buttons_row_1', 9999, 2 );
 function mtsn1_word_editor_buttons_row_1( $buttons, $editor_id = 'content' ) {
     return array(
-        'mtsn1_add_media',     // Tombol Tambah Media Langsung di Baris Toolbar
-        'mtsn1_image_layout',  // TOMBOL TATA LETAK & WRAP TEXT GAMBAR ALA MICROSOFT WORD
-        'fontselect',          // Pilihan Font (Calibri, Arial, Times New Roman, dll.)
-        'fontsizeselect',      // Ukuran Font (8pt - 72pt)
-        'formatselect',        // Paragraf, Heading 1 - 6
+        'mtsn1_add_media',     // + Media (ringkas)
+        'mtsn1_image_layout',  // Tata Letak Gambar
+        'formatselect',        // Paragraf / Heading
         'bold',                // Tebal
         'italic',              // Miring
         'underline',           // Garis Bawah
-        'strikethrough',       // Coret Teks
         'forecolor',           // Warna Teks
-        'backcolor',           // Warna Sorotan / Highlight Teks ala Word
         'alignleft',           // Rata Kiri
         'aligncenter',         // Rata Tengah
         'alignright',          // Rata Kanan
-        'alignjustify',        // RATA KIRI-KANAN (JUSTIFY)
-        'bullist',             // Daftar Poin (Bullets)
-        'numlist',             // Daftar Angka (Numbering)
-        'outdent',             // Kurangi Inden (Geser Kiri)
-        'indent',              // Tambah Inden (Geser Kanan)
+        'alignjustify',        // Rata Kiri-Kanan (Justify)
+        'bullist',             // Daftar Poin
+        'numlist',             // Daftar Angka
         'blockquote',          // Kutipan
-        'hr',                  // Garis Pembatas Horizontal
-        'table',               // MENU & TABEL LENGKAP (Insert Table, Kolom, Baris, Sel)
-        'link',                // Sisipkan Tautan
-        'unlink',              // Hapus Tautan
-        'charmap',             // Karakter Khusus / Simbol
-        'subscript',           // Teks Bawah (Subscript)
-        'superscript',         // Teks Atas (Superscript)
-        'searchreplace',       // Cari & Ganti Kata
+        'link',                // Tautan
+        'table',               // Tabel
         'removeformat',        // Hapus Format
-        'undo',                // Batalkan (Undo)
-        'redo',                // Ulangi (Redo)
-        'fullscreen',          // Mode Menulis Layar Penuh
+        'undo',                // Undo
+        'redo',                // Redo
+        'wp_adv',              // Toggle Baris Tambahan (Tersembunyi Default)
     );
 }
 
 /**
- * 4. Kosongkan Baris 2 & 3 agar Semua Ikon Berderet di Baris Utama (Tidak Makan Tempat)
+ * 4. Baris 2 (Tersembunyi Secara Default — Muncul Hanya Saat Klik Tombol "Alat Lainnya")
  */
 add_filter( 'mce_buttons_2', 'mtsn1_word_editor_buttons_row_2', 9999, 2 );
 function mtsn1_word_editor_buttons_row_2( $buttons, $editor_id = 'content' ) {
-    return array();
+    return array(
+        'fontselect',
+        'fontsizeselect',
+        'strikethrough',
+        'backcolor',
+        'outdent',
+        'indent',
+        'hr',
+        'unlink',
+        'subscript',
+        'superscript',
+        'charmap',
+        'searchreplace',
+        'fullscreen',
+    );
 }
 
 add_filter( 'mce_buttons_3', 'mtsn1_word_editor_buttons_row_3', 9999, 2 );
@@ -169,29 +172,30 @@ function mtsn1_word_editor_buttons_row_3( $buttons, $editor_id = 'content' ) {
 }
 
 /**
- * 5. Aktifkan Menu Bar Dokumen, Pilihan Font, Ukuran Font & Matikan Autoresize yang Bikin Tembus
+ * 5. Konfigurasi TinyMCE Minimalis: Tanpa Menubar Kaku, Baris 2 Terlipat, Klik Kanan Tetap Lengkap
  */
 add_filter( 'tiny_mce_before_init', 'mtsn1_word_editor_tinymce_init', 9999 );
 function mtsn1_word_editor_tinymce_init( $init ) {
-    // 1. Tampilkan Menubar Lengkap ala Microsoft Word termasuk Menu Format Gambar
-    $init['menubar'] = 'file edit view insert format tools table gambar';
+    // 1. Sembunyikan Menubar MS Word jadul (File/Edit/View/Insert...) agar jauh lebih minimalis
+    $init['menubar'] = false;
 
     // 2. Context Menu Lengkap saat Klik Kanan pada Gambar atau Tabel
     $init['contextmenu'] = 'mtsn1_menu_wrap_text | mtsn1_menu_edit_picture mtsn1_menu_caption | mtsn1_menu_delete | inserttable cell row column deletetable';
 
-    // 3. Pastikan Toolbar Terbuka
-    $init['wordpress_adv_hidden'] = false;
+    // 3. Lipat baris tombol lanjutan secara default (tetap bisa dibuka 1 klik)
+    $init['wordpress_adv_hidden'] = true;
 
-    // 4. Matikan Autoresize yang Menyebabkan Toolbar Mengambang & Teks Tembus saat di-scroll
+    // 4. Matikan Autoresize agar tinggi editor terkunci rapi tanpa tembus saat scroll
     $init['wp_autoresize_on'] = false;
-    $init['height'] = 650;
+    $init['height'] = 520;
+    $init['elementpath'] = false;
 
-    // 5. Tambahkan Tombol "Tambah Media" & "Tata Letak Gambar" Langsung di Toolbar TinyMCE
+    // 5. Tambahkan Tombol "+ Media" & "Gambar" Ringkas di Toolbar TinyMCE
     $init['setup'] = 'function(editor) {
         editor.addButton("mtsn1_add_media", {
-            text: "Tambah Media",
+            text: "Media",
             icon: "image",
-            tooltip: "Sisipkan Gambar / Foto / Audio / Dokumen",
+            tooltip: "Tambah Media (Foto / Dokumen)",
             onclick: function() {
                 var btn = document.getElementById("insert-media-button");
                 if (btn) {
@@ -202,9 +206,9 @@ function mtsn1_word_editor_tinymce_init( $init ) {
 
         editor.addButton("mtsn1_image_layout", {
             type: "menubutton",
-            text: "Tata Letak Gambar",
+            text: "Layout",
             icon: "preview",
-            tooltip: "Atur Format, Posisi & Wrap Text Gambar",
+            tooltip: "Tata Letak & Wrap Text Gambar",
             menu: [
                 {
                     text: "Lebar Penuh Dokumen (100% Full Width)",
@@ -324,8 +328,10 @@ function mtsn1_word_editor_tinymce_init( $init ) {
     // 6. Pilihan Ukuran Font Lengkap (pt)
     $init['fontsize_formats'] = '8pt 9pt 10pt 11pt 12pt 13pt 14pt 16pt 18pt 20pt 24pt 28pt 32pt 36pt 48pt 72pt';
 
-    // 7. Muat Stylesheet Kertas Word ke dalam Editor Iframe
-    $css_url = get_template_directory_uri() . '/assets/css/word-editor-content.css';
+    // 7. Muat Stylesheet Kanvas Minimalis ke dalam Editor Iframe (dengan cache-busting otomatis)
+    $css_path = get_template_directory() . '/assets/css/word-editor-content.css';
+    $css_ver  = file_exists( $css_path ) ? filemtime( $css_path ) : '2.0';
+    $css_url  = get_template_directory_uri() . '/assets/css/word-editor-content.css?ver=' . $css_ver;
     if ( ! empty( $init['content_css'] ) ) {
         $init['content_css'] .= ',' . $css_url;
     } else {
@@ -369,23 +375,23 @@ function mtsn1_word_editor_admin_styles() {
             display: none !important;
         }
 
-        /* Frame Editor Kontainer: Mengunci Posisi Rapi & Modern */
+        /* Frame Editor Minimalis Bergaya Tailwind */
         #wp-content-wrap {
             position: relative !important;
             background: #ffffff !important;
-            border-radius: 8px !important;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+            border-radius: 14px !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
         }
         #wp-content-editor-container {
             border: none !important;
             background: transparent !important;
         }
 
-        /* Pindahkan Tabs Switcher [Visual | Code] Menyatu di Sudut Kanan Menubar */
+        /* Segmented Pill [Visual | Code] Rapi di Sudut Kanan Atas Toolbar */
         #wp-content-editor-tools {
             position: absolute !important;
-            top: 4px !important;
-            right: 8px !important;
+            top: 8px !important;
+            right: 10px !important;
             z-index: 30 !important;
             padding: 0 !important;
             margin: 0 !important;
@@ -399,18 +405,17 @@ function mtsn1_word_editor_admin_styles() {
             pointer-events: auto !important;
         }
 
-        /* Segmented Pill Capsule Modern untuk Tabs Visual & Code */
         .wp-editor-tabs {
             float: none !important;
             margin: 0 !important;
             background: #f1f5f9 !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 20px !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 9999px !important;
             padding: 2px !important;
             display: inline-flex !important;
             align-items: center !important;
             gap: 2px !important;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+            box-shadow: none !important;
         }
         .wp-editor-tabs .wp-switch-editor {
             float: none !important;
@@ -422,14 +427,13 @@ function mtsn1_word_editor_admin_styles() {
             color: #64748b !important;
             font-size: 11px !important;
             font-weight: 700 !important;
-            text-transform: uppercase !important;
-            letter-spacing: 0.04em !important;
-            padding: 0 12px !important;
+            letter-spacing: 0.02em !important;
+            padding: 0 10px !important;
             height: 24px !important;
             line-height: 24px !important;
-            border-radius: 14px !important;
+            border-radius: 9999px !important;
             cursor: pointer !important;
-            transition: all 0.15s ease-in-out !important;
+            transition: all 0.14s ease !important;
             box-shadow: none !important;
             display: inline-flex !important;
             align-items: center !important;
@@ -438,76 +442,47 @@ function mtsn1_word_editor_admin_styles() {
             outline: none !important;
             text-decoration: none !important;
         }
-        .wp-editor-tabs #content-tmce::before {
-            content: "\f177";
-            font-family: dashicons;
-            font-size: 13px;
-            margin-right: 5px;
-            line-height: 1;
-            display: inline-block;
-            vertical-align: middle;
-        }
+        .wp-editor-tabs #content-tmce::before,
         .wp-editor-tabs #content-html::before {
-            content: "\f475";
-            font-family: dashicons;
-            font-size: 13px;
-            margin-right: 5px;
-            line-height: 1;
-            display: inline-block;
-            vertical-align: middle;
+            display: none !important;
+            content: none !important;
         }
         .wp-editor-tabs .wp-switch-editor:hover {
             color: #0f172a !important;
-            background: rgba(255, 255, 255, 0.75) !important;
+            background: rgba(255, 255, 255, 0.85) !important;
         }
         .wp-editor-tabs .wp-switch-editor.html-active,
         .wp-editor-tabs .wp-switch-editor.tmce-active {
-            background: #047857 !important;
+            background: #059669 !important;
             color: #ffffff !important;
-            box-shadow: 0 1px 4px rgba(4, 120, 87, 0.35) !important;
+            box-shadow: 0 1px 3px rgba(5, 150, 105, 0.3) !important;
         }
 
-        /* TinyMCE Shell Container */
-        .mce-tinymce {
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 8px !important;
+        /* TinyMCE Shell Minimalis */
+        #wp-content-wrap .mce-tinymce {
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 14px !important;
             background: #ffffff !important;
             position: static !important;
             overflow: hidden !important;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+            box-shadow: none !important;
         }
-        .mce-top-part {
+        #wp-content-wrap .mce-top-part {
             background: #ffffff !important;
             position: static !important;
         }
-
-        /* Menubar ala Microsoft Word dengan Ruang Khusus Pill Tabs di Kanan */
-        .mce-menubar {
-            background: #ffffff !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            padding: 3px 180px 3px 8px !important;
-            position: static !important;
-            border-radius: 8px 8px 0 0 !important;
-            min-height: 34px !important;
-            box-sizing: border-box !important;
-        }
-        .mce-menubar .mce-menubtn {
-            margin-right: 2px !important;
-        }
-        .mce-menubar .mce-menubtn span {
-            font-size: 12px !important;
-            font-weight: 600 !important;
-            color: #334155 !important;
+        #wp-content-wrap .mce-menubar {
+            display: none !important;
         }
 
-        /* Toolbar TinyMCE Berderet Horizontal Compact, Rapi & Solid */
-        .mce-toolbar-grp {
+        /* Toolbar Minimalis 1 Baris Bersih dengan Ruang Pill [Visual | Code] di Kanan */
+        #wp-content-wrap .mce-toolbar-grp {
             background: #f8fafc !important;
-            border-bottom: 1px solid #cbd5e1 !important;
-            padding: 4px 6px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            padding: 6px 136px 6px 10px !important;
             position: static !important;
         }
-        .mce-toolbar-grp .mce-toolbar {
+        #wp-content-wrap .mce-toolbar-grp .mce-toolbar {
             display: flex !important;
             flex-wrap: wrap !important;
             align-items: center !important;
@@ -515,92 +490,115 @@ function mtsn1_word_editor_admin_styles() {
             padding: 0 !important;
             margin: 0 !important;
         }
-        .mce-toolbar .mce-btn-group {
+        #wp-content-wrap .mce-toolbar-grp .mce-toolbar + .mce-toolbar {
+            margin-top: 5px !important;
+            padding-top: 5px !important;
+            border-top: 1px dashed #e2e8f0 !important;
+        }
+        #wp-content-wrap .mce-toolbar .mce-btn-group {
             display: inline-flex !important;
             align-items: center !important;
             padding: 0 4px 0 0 !important;
-            margin-right: 4px !important;
-            border-right: 1px solid #cbd5e1 !important;
-            margin-bottom: 2px !important;
-        }
-        .mce-toolbar .mce-btn-group:last-child {
+            margin: 0 2px 0 0 !important;
             border-right: none !important;
         }
-        .mce-btn {
-            border-radius: 4px !important;
+        #wp-content-wrap .mce-btn {
+            border-radius: 7px !important;
+            border: 1px solid transparent !important;
+            background: transparent !important;
             margin: 1px !important;
+            transition: background-color 0.12s ease, border-color 0.12s ease !important;
         }
-        .mce-btn:hover,
-        .mce-btn.mce-active {
+        #wp-content-wrap .mce-btn button {
+            padding: 3px 5px !important;
+        }
+        #wp-content-wrap .mce-btn:hover {
             background: #e2e8f0 !important;
-            border-color: #cbd5e1 !important;
+            border-color: transparent !important;
         }
-
-        /* Tombol Tambah Media Spesial di Toolbar */
-        .mce-btn[aria-label*="Tambah Media"] {
-            background: #047857 !important;
-            border: 1px solid #064e3b !important;
-            border-radius: 5px !important;
-            margin-right: 4px !important;
-        }
-        .mce-btn[aria-label*="Tambah Media"] .mce-ico {
-            color: #ffffff !important;
-        }
-        .mce-btn[aria-label*="Tambah Media"] .mce-txt {
-            color: #ffffff !important;
-            font-weight: 700 !important;
-            font-size: 12px !important;
-            padding-left: 2px !important;
-        }
-        .mce-btn[aria-label*="Tambah Media"]:hover {
-            background: #059669 !important;
-            border-color: #047857 !important;
-        }
-
-        /* Tombol Pengaturan & Tata Letak Gambar Spesial di Toolbar */
-        .mce-btn[aria-label*="Tata Letak Gambar"] {
+        #wp-content-wrap .mce-btn.mce-active {
             background: #ecfdf5 !important;
-            border: 1px solid #a7f3d0 !important;
-            border-radius: 5px !important;
-            margin-right: 4px !important;
+            border-color: #a7f3d0 !important;
         }
-        .mce-btn[aria-label*="Tata Letak Gambar"] .mce-ico {
+        #wp-content-wrap .mce-btn.mce-active .mce-ico {
             color: #047857 !important;
         }
-        .mce-btn[aria-label*="Tata Letak Gambar"] .mce-txt {
+        #wp-content-wrap .mce-listbox {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+        }
+        #wp-content-wrap .mce-listbox button {
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            color: #334155 !important;
+            padding: 3px 18px 3px 8px !important;
+        }
+
+        /* Tombol Media Minimalis (Hijau Emerald) */
+        #wp-content-wrap .mce-btn[aria-label*="Tambah Media"] {
+            background: #059669 !important;
+            border: 1px solid #047857 !important;
+            border-radius: 8px !important;
+            margin-right: 4px !important;
+        }
+        #wp-content-wrap .mce-btn[aria-label*="Tambah Media"] .mce-ico,
+        #wp-content-wrap .mce-btn[aria-label*="Tambah Media"] .mce-txt {
+            color: #ffffff !important;
+        }
+        #wp-content-wrap .mce-btn[aria-label*="Tambah Media"] .mce-txt {
+            font-weight: 700 !important;
+            font-size: 12px !important;
+            padding-left: 3px !important;
+        }
+        #wp-content-wrap .mce-btn[aria-label*="Tambah Media"]:hover {
+            background: #047857 !important;
+        }
+
+        /* Tombol Layout Gambar Minimalis */
+        #wp-content-wrap .mce-btn[aria-label*="Tata Letak"] {
+            background: #ecfdf5 !important;
+            border: 1px solid #a7f3d0 !important;
+            border-radius: 8px !important;
+            margin-right: 4px !important;
+        }
+        #wp-content-wrap .mce-btn[aria-label*="Tata Letak"] .mce-ico {
+            color: #059669 !important;
+        }
+        #wp-content-wrap .mce-btn[aria-label*="Tata Letak"] .mce-txt {
             color: #065f46 !important;
             font-weight: 700 !important;
             font-size: 12px !important;
             padding-left: 2px !important;
         }
-        .mce-btn[aria-label*="Tata Letak Gambar"]:hover {
+        #wp-content-wrap .mce-btn[aria-label*="Tata Letak"]:hover {
             background: #d1fae5 !important;
             border-color: #6ee7b7 !important;
         }
 
-        /* Toolbar Mengambang Gambar (Inline Floating Toolbar ala Microsoft Word) */
+        /* Toolbar Mengambang Gambar (Inline Floating Toolbar) */
         .mce-toolbar-grp.inline-toolbar-grp {
             background: #ffffff !important;
             border: 1px solid #cbd5e1 !important;
-            border-radius: 8px !important;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14) !important;
+            border-radius: 10px !important;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14) !important;
             padding: 3px 4px !important;
             z-index: 99999 !important;
         }
         .inline-toolbar-grp .mce-btn {
-            border-radius: 4px !important;
+            border-radius: 6px !important;
             margin: 1px !important;
             background: transparent !important;
             border: 1px solid transparent !important;
-            transition: all 0.15s ease !important;
+            transition: all 0.14s ease !important;
         }
         .inline-toolbar-grp .mce-btn:hover {
             background: #f1f5f9 !important;
             border-color: #cbd5e1 !important;
         }
         .inline-toolbar-grp .mce-btn.mce-active {
-            background: #047857 !important;
-            border-color: #064e3b !important;
+            background: #059669 !important;
+            border-color: #047857 !important;
         }
         .inline-toolbar-grp .mce-btn.mce-active .dashicons,
         .inline-toolbar-grp .mce-btn.mce-active .mce-ico {
@@ -621,80 +619,89 @@ function mtsn1_word_editor_admin_styles() {
         }
         .inline-toolbar-grp .mce-btn[aria-label*="Hapus"] .dashicons,
         .inline-toolbar-grp .mce-btn[aria-label*="Remove"] .dashicons {
-            color: #ef4444 !important;
+            color: #dc2626 !important;
         }
 
-        /* Statusbar Baris Bawah */
-        .mce-statusbar {
-            background: #f8fafc !important;
-            border-top: 1px solid #e2e8f0 !important;
-            border-radius: 0 0 8px 8px !important;
+        /* Statusbar Minimalis (Tanpa Teks Path "p") */
+        #wp-content-wrap .mce-statusbar {
+            background: #ffffff !important;
+            border-top: 1px solid #f1f5f9 !important;
+            border-radius: 0 0 14px 14px !important;
+        }
+        #wp-content-wrap .mce-statusbar .mce-path {
+            display: none !important;
+        }
+        #post-status-info {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: #64748b !important;
+            font-size: 11.5px !important;
         }
 
-        /* Iframe Editor Area: Terkunci Rapi dengan Scroll di Dalam (Persis Microsoft Word) */
+        /* Area Tulis Putih Bersih Penuh */
         #content_ifr {
-            background: #f1f5f9 !important;
-            height: 650px !important;
-            min-height: 500px !important;
+            background: #ffffff !important;
+            height: 520px !important;
+            min-height: 400px !important;
             display: block !important;
         }
 
-        /* Dukungan Mode Code (HTML / Quicktags) saat Switch */
+        /* Mode Code (HTML / Quicktags) Minimalis */
         .quicktags-toolbar {
-            background: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
             border-bottom: 1px solid #e2e8f0 !important;
-            border-radius: 8px 8px 0 0 !important;
-            padding: 4px 180px 4px 8px !important;
-            min-height: 36px !important;
+            border-radius: 14px 14px 0 0 !important;
+            padding: 7px 136px 7px 10px !important;
+            min-height: 42px !important;
             box-sizing: border-box !important;
             position: static !important;
         }
         .quicktags-toolbar input.button {
-            background: #f8fafc !important;
+            background: #ffffff !important;
             border: 1px solid #cbd5e1 !important;
-            border-radius: 4px !important;
+            border-radius: 7px !important;
             color: #334155 !important;
             font-size: 12px !important;
             font-weight: 600 !important;
-            padding: 2px 8px !important;
-            height: 26px !important;
+            padding: 2px 9px !important;
+            height: 28px !important;
             line-height: 24px !important;
             margin: 1px 2px !important;
             cursor: pointer !important;
             box-shadow: none !important;
         }
         .quicktags-toolbar input.button:hover {
-            background: #e2e8f0 !important;
-            border-color: #94a3b8 !important;
-            color: #0f172a !important;
+            background: #ecfdf5 !important;
+            border-color: #a7f3d0 !important;
+            color: #047857 !important;
         }
         #wp-content-wrap.html-active textarea#content {
-            border-radius: 0 0 8px 8px !important;
-            border: 1px solid #cbd5e1 !important;
+            border-radius: 0 0 14px 14px !important;
+            border: 1px solid #e2e8f0 !important;
             border-top: none !important;
             font-family: Consolas, Monaco, 'Courier New', monospace !important;
             font-size: 13px !important;
-            line-height: 1.6 !important;
-            padding: 16px !important;
+            line-height: 1.65 !important;
+            padding: 18px 20px !important;
             background: #ffffff !important;
-            height: 600px !important;
+            height: 520px !important;
             box-sizing: border-box !important;
         }
 
-        /* Responsif untuk Layar Tablet / Ponsel */
+        /* Responsif Tablet / Ponsel */
         @media screen and (max-width: 782px) {
             #wp-content-editor-tools {
                 position: static !important;
                 background: #f8fafc !important;
-                border-bottom: 1px solid #cbd5e1 !important;
-                padding: 6px 8px !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+                padding: 6px 10px !important;
+                border-radius: 14px 14px 0 0 !important;
             }
-            .mce-menubar {
-                padding-right: 8px !important;
-            }
+            #wp-content-wrap .mce-toolbar-grp,
             .quicktags-toolbar {
-                padding-right: 8px !important;
+                padding-right: 10px !important;
             }
         }
     </style>
