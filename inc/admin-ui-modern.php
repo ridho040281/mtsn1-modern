@@ -272,6 +272,7 @@ function mtsn1_build_grouped_admin_navigation() {
             'items'       => array(
                 'edit.php?post_type=page'      => array( 'label' => 'Halaman', 'icon' => 'file' ),
                 'mtsn1-visi-misi'              => array( 'label' => 'Visi & Misi', 'icon' => 'award' ),
+                'mtsn1-unsur-pimpinan'         => array( 'label' => 'Unsur Pimpinan', 'icon' => 'users' ),
                 'edit.php?post_type=fasilitas' => array( 'label' => 'Fasilitas', 'icon' => 'building' ),
                 'mtsn1-portal-layanan'         => array( 'label' => 'Portal Layanan', 'icon' => 'grid' ),
                 'mtsn1-medsos'                 => array( 'label' => 'Media Sosial', 'icon' => 'share' ),
