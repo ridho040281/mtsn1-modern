@@ -116,9 +116,39 @@ function mtsn1_render_prestasi_meta_box( $post ) {
             </select>
         </div>
     </div>
+
+    <?php
+    $ai_nonce    = wp_create_nonce( 'mtsn1_scan_flyer_ai_nonce' );
+    $ig_settings = function_exists( 'mtsn1_get_ig_sync_settings' ) ? mtsn1_get_ig_sync_settings() : array();
+    $has_ai_key  = ! empty( $ig_settings['ai_api_key'] );
+    $ig_sync_url = admin_url( 'edit.php?post_type=prestasi&page=mtsn1-ig-sync' );
+    ?>
+    <div style="margin: 4px 6px 6px; padding: 12px 14px; background: #f0fdf4; border: 1px dashed #86efac; border-radius: 10px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <div>
+                <div style="font-weight: 700; font-size: 12.5px; color: #166534;">
+                    🤖 Pembaca Flyer Otomatis (Gemini AI Vision)
+                </div>
+                <div style="font-size: 11.5px; color: #15803d; margin-top: 2px;">
+                    Klik tombol di samping untuk membaca Nama Siswa, semua Juara (termasuk 1 anak 2 juara), &amp; Tingkat Kejuaraan langsung dari Gambar Unggulan flyer.
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" id="mtsn1_scan_flyer_ai_btn" class="button button-secondary" style="font-weight: 700; border-color: #16a34a; color: #15803d; background: #ffffff;">
+                    🤖 Baca Info dari Gambar Flyer (AI)
+                </button>
+                <?php if ( ! $has_ai_key ) : ?>
+                    <a href="<?php echo esc_url( $ig_sync_url ); ?>" style="font-size: 11.5px; color: #b45309; font-weight: 600; text-decoration: underline;">
+                        Isi Gemini API Key &rarr;
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div id="mtsn1_scan_ai_status" style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 12px; background: #ffffff; border: 1px solid #cbd5e1;"></div>
+    </div>
+
     <script>
-    // Sinkronkan input hidden _peraih secara real-time
-    document.addEventListener('DOMContentLoaded', function() {
+    (function() {
         var inp = document.getElementById('mtsn1_peraih_prestasi');
         var hid = document.getElementById('hidden_peraih_sync');
         if (inp && hid) {
@@ -126,9 +156,272 @@ function mtsn1_render_prestasi_meta_box( $post ) {
                 hid.value = this.value;
             });
         }
-    });
+
+        var btn = document.getElementById('mtsn1_scan_flyer_ai_btn');
+        var statusBox = document.getElementById('mtsn1_scan_ai_status');
+        if (!btn || !statusBox) {
+            return;
+        }
+
+        var getEditorTitle = function() {
+            if (window.wp && window.wp.data && window.wp.data.select && window.wp.data.select('core/editor')) {
+                return window.wp.data.select('core/editor').getEditedPostAttribute('title') || '';
+            }
+            var classicTitle = document.getElementById('title');
+            return classicTitle ? (classicTitle.value || '') : '';
+        };
+
+        var applyEditorTitle = function(newTitle) {
+            if (!newTitle) {
+                return;
+            }
+            if (window.wp && window.wp.data && window.wp.data.dispatch && window.wp.data.dispatch('core/editor')) {
+                window.wp.data.dispatch('core/editor').editPost({ title: newTitle });
+            }
+            var classicTitle = document.getElementById('title');
+            if (classicTitle) {
+                classicTitle.value = newTitle;
+                classicTitle.dispatchEvent(new Event('input', { bubbles: true }));
+                classicTitle.dispatchEvent(new Event('change', { bubbles: true }));
+                var promptText = document.getElementById('title-prompt-text');
+                if (promptText) {
+                    promptText.classList.add('screen-reader-text');
+                }
+            }
+        };
+
+        var getThumbnailId = function() {
+            if (window.wp && window.wp.data && window.wp.data.select && window.wp.data.select('core/editor')) {
+                var fm = window.wp.data.select('core/editor').getEditedPostAttribute('featured_media');
+                if (fm && parseInt(fm, 10) > 0) {
+                    return parseInt(fm, 10);
+                }
+            }
+            var classicThumb = document.getElementById('_thumbnail_id');
+            if (classicThumb && parseInt(classicThumb.value, 10) > 0) {
+                return parseInt(classicThumb.value, 10);
+            }
+            return 0;
+        };
+
+        var getCaptionHint = function() {
+            var content = '';
+            if (window.wp && window.wp.data && window.wp.data.select && window.wp.data.select('core/editor')) {
+                content = window.wp.data.select('core/editor').getEditedPostAttribute('content') || '';
+            } else {
+                var classicContent = document.getElementById('content');
+                if (classicContent) {
+                    content = classicContent.value || '';
+                }
+            }
+            return (getEditorTitle() + '\n' + content).trim();
+        };
+
+        var showStatusMessage = function(isError, titleText) {
+            statusBox.style.display = 'block';
+            statusBox.style.borderColor = isError ? '#fca5a5' : '#86efac';
+            statusBox.style.background = isError ? '#fef2f2' : '#ffffff';
+            statusBox.style.color = isError ? '#991b1b' : '#0f172a';
+            statusBox.textContent = '';
+            var strong = document.createElement('div');
+            strong.style.fontWeight = '700';
+            strong.textContent = titleText;
+            statusBox.appendChild(strong);
+            return strong;
+        };
+
+        btn.addEventListener('click', function() {
+            var postId = <?php echo (int) $post->ID; ?>;
+            var thumbId = getThumbnailId();
+            var captionHint = getCaptionHint();
+            var endpoint = (typeof ajaxurl !== 'undefined' && ajaxurl) ? ajaxurl : '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>';
+
+            btn.disabled = true;
+            var originalLabel = btn.textContent;
+            btn.textContent = '⏳ Membaca gambar flyer...';
+            showStatusMessage(false, '⏳ Menghubungi Gemini AI Vision untuk membaca flyer...');
+
+            var body = new URLSearchParams();
+            body.append('action', 'mtsn1_scan_prestasi_flyer_ai');
+            body.append('nonce', '<?php echo esc_js( $ai_nonce ); ?>');
+            body.append('post_id', String(postId));
+            body.append('thumbnail_id', String(thumbId));
+            body.append('caption', captionHint);
+
+            fetch(endpoint, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: body.toString()
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                btn.disabled = false;
+                btn.textContent = originalLabel;
+
+                if (!res || !res.success || !res.data) {
+                    var errMsg = (res && res.data && res.data.message) ? res.data.message : 'Gagal menganalisis flyer.';
+                    showStatusMessage(true, '❌ ' + errMsg);
+                    if (!<?php echo $has_ai_key ? 'true' : 'false'; ?>) {
+                        var link = document.createElement('a');
+                        link.href = '<?php echo esc_url( $ig_sync_url ); ?>';
+                        link.style.display = 'inline-block';
+                        link.style.marginTop = '6px';
+                        link.style.fontWeight = '700';
+                        link.textContent = 'Buka Pengaturan Sinkronisasi IG untuk mengisi Gemini API Key →';
+                        statusBox.appendChild(link);
+                    }
+                    return;
+                }
+
+                var d = res.data;
+                if (d.peraih && inp) {
+                    inp.value = d.peraih;
+                    if (hid) {
+                        hid.value = d.peraih;
+                    }
+                    inp.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+
+                var tingkatSelect = document.getElementById('mtsn1_tingkat_prestasi');
+                if (d.tingkat && tingkatSelect) {
+                    tingkatSelect.value = d.tingkat;
+                    tingkatSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+
+                showStatusMessage(false, '✅ Flyer berhasil dibaca AI (' + (d.model || 'Gemini Flash') + ')' + (d.tingkat ? ' — Tingkat: ' + d.tingkat : ''));
+
+                if (Array.isArray(d.achievements) && d.achievements.length > 0) {
+                    var ul = document.createElement('ul');
+                    ul.style.margin = '6px 0 8px 18px';
+                    ul.style.listStyleType = 'disc';
+                    d.achievements.forEach(function(it) {
+                        var li = document.createElement('li');
+                        li.style.marginBottom = '3px';
+                        li.textContent = (it.title || ((it.peringkat || '') + ' ' + (it.cabang || ''))) + (it.peraih ? ' — Peraih: ' + it.peraih : '');
+                        ul.appendChild(li);
+                    });
+                    statusBox.appendChild(ul);
+                    if (d.achievements.length > 1) {
+                        var note = document.createElement('div');
+                        note.style.fontSize = '11.5px';
+                        note.style.color = '#0369a1';
+                        note.style.marginBottom = '6px';
+                        note.textContent = 'ℹ️ Terdeteksi ' + d.achievements.length + ' juara pada flyer ini. Saat disimpan dengan judul gabungan, kartu website otomatis menampilkan multi-badge juara.';
+                        statusBox.appendChild(note);
+                    }
+                }
+
+                if (d.suggested_title) {
+                    var currentTitle = getEditorTitle().trim();
+                    var isGenericTitle = !currentTitle || /^auto draft$/i.test(currentTitle) || /^selamat\s*(?:&|dan)\s*sukses[\s!.,-]*$/i.test(currentTitle);
+
+                    var titleRow = document.createElement('div');
+                    titleRow.style.display = 'flex';
+                    titleRow.style.flexWrap = 'wrap';
+                    titleRow.style.alignItems = 'center';
+                    titleRow.style.gap = '8px';
+                    titleRow.style.paddingTop = '6px';
+                    titleRow.style.borderTop = '1px solid #e2e8f0';
+
+                    var labelSpan = document.createElement('span');
+                    labelSpan.style.fontWeight = '600';
+
+                    if (isGenericTitle) {
+                        applyEditorTitle(d.suggested_title);
+                        labelSpan.style.color = '#15803d';
+                        labelSpan.textContent = '✨ Judul otomatis diisi: "' + d.suggested_title + '" (klik Update/Publish untuk menyimpan)';
+                        titleRow.appendChild(labelSpan);
+                    } else {
+                        labelSpan.textContent = 'Saran Judul: "' + d.suggested_title + '"';
+                        var applyBtn = document.createElement('button');
+                        applyBtn.type = 'button';
+                        applyBtn.className = 'button button-small';
+                        applyBtn.textContent = 'Terapkan ke Judul Postingan';
+                        applyBtn.addEventListener('click', function() {
+                            applyEditorTitle(d.suggested_title);
+                            applyBtn.textContent = '✅ Judul Diterapkan';
+                            applyBtn.disabled = true;
+                        });
+                        titleRow.appendChild(labelSpan);
+                        titleRow.appendChild(applyBtn);
+                    }
+                    statusBox.appendChild(titleRow);
+                }
+            })
+            .catch(function() {
+                btn.disabled = false;
+                btn.textContent = originalLabel;
+                showStatusMessage(true, '❌ Gagal terhubung ke server AJAX WordPress.');
+            });
+        });
+    })();
     </script>
     <?php
+}
+
+/**
+ * AJAX Handler Editor: Pindai Gambar Unggulan Flyer Prestasi dengan Gemini AI Vision
+ */
+add_action( 'wp_ajax_mtsn1_scan_prestasi_flyer_ai', 'mtsn1_ajax_scan_prestasi_flyer_ai' );
+function mtsn1_ajax_scan_prestasi_flyer_ai() {
+    check_ajax_referer( 'mtsn1_scan_flyer_ai_nonce', 'nonce' );
+
+    $post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
+    if ( $post_id > 0 ) {
+        if ( ! current_user_can( 'edit_post', $post_id ) ) {
+            wp_send_json_error( array( 'message' => 'Izin ditolak untuk mengedit postingan ini.' ), 403 );
+        }
+    } elseif ( ! current_user_can( 'edit_posts' ) ) {
+        wp_send_json_error( array( 'message' => 'Izin ditolak.' ), 403 );
+    }
+
+    if ( ! function_exists( 'mtsn1_analyze_flyer_with_gemini_vision' ) || ! function_exists( 'mtsn1_get_ig_sync_settings' ) ) {
+        wp_send_json_error( array( 'message' => 'Modul AI Vision tidak ditemukan pada tema.' ), 500 );
+    }
+
+    $settings = mtsn1_get_ig_sync_settings();
+    if ( empty( $settings['ai_api_key'] ) ) {
+        wp_send_json_error( array( 'message' => 'Gemini API Key belum diisi. Silakan isi di menu Prestasi -> ⚡ Sinkronisasi IG.' ), 400 );
+    }
+
+    $thumb_id = isset( $_POST['thumbnail_id'] ) ? absint( wp_unslash( $_POST['thumbnail_id'] ) ) : 0;
+    if ( $thumb_id <= 0 && $post_id > 0 ) {
+        $thumb_id = (int) get_post_thumbnail_id( $post_id );
+    }
+    if ( $thumb_id <= 0 || get_post_type( $thumb_id ) !== 'attachment' || ! wp_attachment_is_image( $thumb_id ) ) {
+        wp_send_json_error( array( 'message' => 'Silakan pasang Gambar Unggulan (Featured Image) flyer terlebih dahulu sebelum memindai dengan AI.' ), 400 );
+    }
+
+    $image_path = get_attached_file( $thumb_id );
+    if ( empty( $image_path ) || ! file_exists( $image_path ) ) {
+        wp_send_json_error( array( 'message' => 'File gambar flyer tidak ditemukan di server.' ), 404 );
+    }
+
+    $caption = isset( $_POST['caption'] ) ? sanitize_textarea_field( wp_unslash( $_POST['caption'] ) ) : '';
+    $ai_res  = mtsn1_analyze_flyer_with_gemini_vision( $image_path, $caption, $settings );
+    if ( is_wp_error( $ai_res ) ) {
+        wp_send_json_error( array( 'message' => $ai_res->get_error_message() ), 502 );
+    }
+
+    $merged = function_exists( 'mtsn1_merge_ai_achievements_to_single_entry' )
+        ? mtsn1_merge_ai_achievements_to_single_entry( $ai_res )
+        : array(
+            'title'   => $ai_res['achievements'][0]['title'] ?? '',
+            'peraih'  => $ai_res['achievements'][0]['peraih'] ?? '',
+            'tingkat' => $ai_res['tingkat'] ?? 'Kabupaten/Kota',
+        );
+
+    wp_send_json_success(
+        array(
+            'model'           => $ai_res['model'] ?? '',
+            'event_name'      => $ai_res['event_name'] ?? '',
+            'tingkat'         => $merged['tingkat'] ?? ( $ai_res['tingkat'] ?? 'Kabupaten/Kota' ),
+            'peraih'          => $merged['peraih'] ?? '',
+            'suggested_title' => $merged['title'] ?? '',
+            'achievements'    => $ai_res['achievements'] ?? array(),
+        )
+    );
 }
 
 /**
@@ -275,92 +568,262 @@ function mtsn1_get_tingkat_prestasi( $post_id ) {
 }
 
 /**
- * Deteksi Peringkat / Juara dari potongan teks (mendukung format "Juara 3" maupun "Juara : 3")
+ * Kamus gaya badge peringkat juara (satu sumber kebenaran untuk badge tunggal & multi-badge).
  */
-function mtsn1_match_peringkat_from_text( $text ) {
-    $rules = array(
-        // 1. Juara Harapan 1 / 2 / 3 / Harapan
-        '/Juara\s+Harapan\s*[:\-]?\s*(?:1|I)\b|Harapan\s*[:\-]?\s*1\b/i'     => array( 'Juara Harapan 1', 'fa-solid fa-award', '#ecfdf5', '#064e3b', '#34d399', '#059669' ),
-        '/Juara\s+Harapan\s*[:\-]?\s*(?:2|II)\b|Harapan\s*[:\-]?\s*2\b/i'    => array( 'Juara Harapan 2', 'fa-solid fa-award', '#f0fdfa', '#134e4a', '#2dd4bf', '#0d9488' ),
-        '/Juara\s+Harapan\s*[:\-]?\s*(?:3|III)\b|Harapan\s*[:\-]?\s*3\b/i'   => array( 'Juara Harapan 3', 'fa-solid fa-award', '#ecfeff', '#164e63', '#22d3ee', '#0891b2' ),
-        '/Juara\s+Harapan\b|\bHarapan\b/i'                                   => array( 'Juara Harapan', 'fa-solid fa-award', '#ecfdf5', '#064e3b', '#34d399', '#059669' ),
-        // 2. Juara 1 / Emas / Peringkat 1
-        '/Juara\s*[:\-]?\s*(?:1|I|Pertama)\b|Peringkat\s*[:\-]?\s*1\b/i'      => array( 'Juara 1', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
-        '/Gold\s+Medal|Medali\s+Emas/i'                                      => array( 'Gold Medal', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
-        // 3. Juara 2 / Perak / Peringkat 2
-        '/Juara\s*[:\-]?\s*(?:2|II|Kedua)\b|Peringkat\s*[:\-]?\s*2\b/i'       => array( 'Juara 2', 'fa-solid fa-medal', '#f1f5f9', '#1e293b', '#94a3b8', '#64748b' ),
-        '/Silver\s+Medal|Medali\s+Perak/i'                                   => array( 'Silver Medal', 'fa-solid fa-medal', '#f1f5f9', '#1e293b', '#94a3b8', '#64748b' ),
-        // 4. Juara 3 / Perunggu / Peringkat 3
-        '/Juara\s*[:\-]?\s*3\s+Bersama\b/i'                                  => array( 'Juara 3 Bersama', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
-        '/Juara\s*[:\-]?\s*(?:3|III|Ketiga)\b|Peringkat\s*[:\-]?\s*3\b/i'     => array( 'Juara 3', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
-        '/Bronze\s+Medal|Medali\s+Perunggu/i'                                => array( 'Bronze Medal', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
-        // 5-14. Kategori juara lain
-        '/Juara\s+Umum|Borong\s+Prestasi|Borong\s+Juara/i'                   => array( 'Juara Umum', 'fa-solid fa-crown', '#faf5ff', '#581c87', '#c084fc', '#9333ea' ),
-        '/Favorit/i'                                                         => array( 'Juara Favorit', 'fa-solid fa-heart', '#fff1f2', '#881337', '#fb7185', '#e11d48' ),
-        '/Honorable\s+Mention/i'                                             => array( 'Honorable Mention', 'fa-solid fa-award', '#f1f5f9', '#334155', '#94a3b8', '#475569' ),
-        '/Juara\s+Madya/i'                                                   => array( 'Juara Madya', 'fa-solid fa-medal', '#f0fdfa', '#134e4a', '#2dd4bf', '#0d9488' ),
-        '/Juara\s+Utama/i'                                                   => array( 'Juara Utama', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
-        '/Peringkat\s+Terbaik/i'                                             => array( 'Peringkat Terbaik', 'fa-solid fa-star', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
-        '/Finalis|Top\s+\d+|Best|Lolos\s+Seleksi|Lolos\s+\d+\s+Besar/i'      => array( 'Finalis', 'fa-solid fa-certificate', '#eff6ff', '#1e3a8a', '#60a5fa', '#2563eb' ),
-        '/Delegasi|Kontingen|Mewakili/i'                                     => array( 'Delegasi', 'fa-solid fa-flag-checkered', '#e0e7ff', '#312e81', '#818cf8', '#4f46e5' ),
-        '/Penghargaan|Piagam/i'                                              => array( 'Penghargaan', 'fa-solid fa-certificate', '#f8fafc', '#334155', '#cbd5e1', '#64748b' ),
-        '/\bJuara\b/i'                                                       => array( 'Juara', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+function mtsn1_get_peringkat_style_map() {
+    return array(
+        'Juara Harapan 1'   => array( 'Juara Harapan 1', 'fa-solid fa-award', '#ecfdf5', '#064e3b', '#34d399', '#059669' ),
+        'Juara Harapan 2'   => array( 'Juara Harapan 2', 'fa-solid fa-award', '#f0fdfa', '#134e4a', '#2dd4bf', '#0d9488' ),
+        'Juara Harapan 3'   => array( 'Juara Harapan 3', 'fa-solid fa-award', '#ecfeff', '#164e63', '#22d3ee', '#0891b2' ),
+        'Juara Harapan'     => array( 'Juara Harapan', 'fa-solid fa-award', '#ecfdf5', '#064e3b', '#34d399', '#059669' ),
+        'Juara 1'           => array( 'Juara 1', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+        'Gold Medal'        => array( 'Gold Medal', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+        'Juara 2'           => array( 'Juara 2', 'fa-solid fa-medal', '#f1f5f9', '#1e293b', '#94a3b8', '#64748b' ),
+        'Silver Medal'      => array( 'Silver Medal', 'fa-solid fa-medal', '#f1f5f9', '#1e293b', '#94a3b8', '#64748b' ),
+        'Juara 3 Bersama'   => array( 'Juara 3 Bersama', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
+        'Juara 3'           => array( 'Juara 3', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
+        'Bronze Medal'      => array( 'Bronze Medal', 'fa-solid fa-medal', '#ffedd5', '#7c2d12', '#fb923c', '#ea580c' ),
+        'Juara Umum'        => array( 'Juara Umum', 'fa-solid fa-crown', '#faf5ff', '#581c87', '#c084fc', '#9333ea' ),
+        'Juara Favorit'     => array( 'Juara Favorit', 'fa-solid fa-heart', '#fff1f2', '#881337', '#fb7185', '#e11d48' ),
+        'Honorable Mention' => array( 'Honorable Mention', 'fa-solid fa-award', '#f1f5f9', '#334155', '#94a3b8', '#475569' ),
+        'Juara Madya'       => array( 'Juara Madya', 'fa-solid fa-medal', '#f0fdfa', '#134e4a', '#2dd4bf', '#0d9488' ),
+        'Juara Utama'       => array( 'Juara Utama', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+        'Peringkat Terbaik' => array( 'Peringkat Terbaik', 'fa-solid fa-star', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
+        'Finalis'           => array( 'Finalis', 'fa-solid fa-certificate', '#eff6ff', '#1e3a8a', '#60a5fa', '#2563eb' ),
+        'Delegasi'          => array( 'Delegasi', 'fa-solid fa-flag-checkered', '#e0e7ff', '#312e81', '#818cf8', '#4f46e5' ),
+        'Penghargaan'       => array( 'Penghargaan', 'fa-solid fa-certificate', '#f8fafc', '#334155', '#cbd5e1', '#64748b' ),
+        'Juara'             => array( 'Juara', 'fa-solid fa-trophy', '#fef3c7', '#78350f', '#f59e0b', '#d97706' ),
     );
-
-    foreach ( $rules as $pattern => $r ) {
-        if ( preg_match( $pattern, $text ) ) {
-            return array( 'label' => $r[0], 'icon' => $r[1], 'bg' => $r[2], 'color' => $r[3], 'border' => $r[4], 'icon_color' => $r[5] );
-        }
-    }
-
-    return null;
 }
 
 /**
- * Deteksi Dinamis Peringkat / Juara Berapa dari Judul (dan fallback isi caption awal jika judul generik)
+ * Ekstrak seluruh peringkat / juara dari teks secara berurutan tanpa tumpang-tindih.
+ * Mendukung multi-juara ("Juara 1 Sumo & Juara 3 Soccer", "Juara 1 & 3"), menjaga "Juara Umum 2" tetap 1 badge.
  */
-function mtsn1_get_peringkat_data( $post_id ) {
-    $title = get_the_title( $post_id );
-    $match = mtsn1_match_peringkat_from_text( $title );
+function mtsn1_extract_all_peringkat_from_text( $text ) {
+    $text = (string) $text;
+    if ( '' === trim( $text ) ) {
+        return array();
+    }
 
-    if ( $match && $match['label'] !== 'Juara' ) {
-        return $match;
+    $styles      = mtsn1_get_peringkat_style_map();
+    $to_badge    = function( $key ) use ( $styles ) {
+        $r = $styles[ $key ];
+        return array(
+            'label'      => $r[0],
+            'icon'       => $r[1],
+            'bg'         => $r[2],
+            'color'      => $r[3],
+            'border'     => $r[4],
+            'icon_color' => $r[5],
+        );
+    };
+
+    $occupied    = array();
+    $hits        = array(); // [ byte_offset => badge ]
+    $overlaps    = function( $start, $end ) use ( &$occupied ) {
+        foreach ( $occupied as $span ) {
+            if ( $start < $span[1] && $end > $span[0] ) {
+                return true;
+            }
+        }
+        return false;
+    };
+    $normalize_rank_token = function( $tok ) {
+        $u = strtoupper( trim( $tok ) );
+        if ( 'I' === $u || '1' === $u ) {
+            return '1';
+        }
+        if ( 'II' === $u || '2' === $u ) {
+            return '2';
+        }
+        if ( 'III' === $u || '3' === $u ) {
+            return '3';
+        }
+        return '';
+    };
+
+    // 0. Shorthand multi-rank ("Juara Harapan 1 & 2", "Juara 1 & 3", "Juara 1, 2 & 3")
+    $shorthand_patterns = array(
+        '/Juara\s+Harapan\s*[:\-]?\s*((?:1|2|3|III|II|I)(?:\s*(?:,|&|\/|\bdan\b)\s*(?:1|2|3|III|II|I)\b(?!(?:\s*(?:kg|gr|gram|cm|mm|m|km|detik|menit|jam|tahun)\b)))+)/i' => 'Juara Harapan ',
+        '/\bJuara\s*[:\-]?\s*((?:1|2|3|III|II|I)(?:\s*(?:,|&|\/|\bdan\b)\s*(?:1|2|3|III|II|I)\b(?!(?:\s*(?:kg|gr|gram|cm|mm|m|km|detik|menit|jam|tahun)\b)))+)/i'          => 'Juara ',
+    );
+
+    foreach ( $shorthand_patterns as $pattern => $prefix ) {
+        if ( preg_match_all( $pattern, $text, $matches, PREG_OFFSET_CAPTURE ) ) {
+            foreach ( $matches[0] as $idx => $full_match ) {
+                $start = (int) $full_match[1];
+                $end   = $start + strlen( $full_match[0] );
+                if ( $overlaps( $start, $end ) ) {
+                    continue;
+                }
+                $list_str    = $matches[1][ $idx ][0];
+                $list_offset = (int) $matches[1][ $idx ][1];
+                if ( preg_match_all( '/\b(III|II|I|1|2|3)\b/i', $list_str, $num_matches, PREG_OFFSET_CAPTURE ) ) {
+                    $added = false;
+                    foreach ( $num_matches[1] as $nm ) {
+                        $n = $normalize_rank_token( $nm[0] );
+                        $key = $prefix . $n;
+                        if ( '' !== $n && isset( $styles[ $key ] ) ) {
+                            $hits[ $list_offset + (int) $nm[1] ] = $to_badge( $key );
+                            $added = true;
+                        }
+                    }
+                    if ( $added ) {
+                        $occupied[] = array( $start, $end );
+                    }
+                }
+            }
+        }
+    }
+
+    // 1. Aturan peringkat spesifik / medali (prioritas tinggi)
+    $concrete_rules = array(
+        '/Juara\s+Harapan\s*[:\-]?\s*(?:1|I)\b|Harapan\s*[:\-]?\s*1\b/i'                            => 'Juara Harapan 1',
+        '/Juara\s+Harapan\s*[:\-]?\s*(?:2|II)\b|Harapan\s*[:\-]?\s*2\b/i'                           => 'Juara Harapan 2',
+        '/Juara\s+Harapan\s*[:\-]?\s*(?:3|III)\b|Harapan\s*[:\-]?\s*3\b/i'                          => 'Juara Harapan 3',
+        '/Juara\s+Harapan\b|\bHarapan\b/i'                                                          => 'Juara Harapan',
+        '/Juara\s+Umum(?:\s*[:\-]?\s*(?:1|2|3|III|II|I))?\b|Borong\s+Prestasi|Borong\s+Juara/i'     => 'Juara Umum',
+        '/Juara\s*[:\-]?\s*(?:1|I|Pertama)\b|Peringkat\s*[:\-]?\s*1\b/i'                             => 'Juara 1',
+        '/Gold\s+Medals?|Medali\s+Emas/i'                                                           => 'Gold Medal',
+        '/Juara\s*[:\-]?\s*(?:2|II|Kedua)\b|Peringkat\s*[:\-]?\s*2\b/i'                              => 'Juara 2',
+        '/Silver\s+Medals?|Medali\s+Perak/i'                                                        => 'Silver Medal',
+        '/Juara\s*[:\-]?\s*3\s+Bersama\b/i'                                                         => 'Juara 3 Bersama',
+        '/Juara\s*[:\-]?\s*(?:3|III|Ketiga)\b|Peringkat\s*[:\-]?\s*3\b/i'                            => 'Juara 3',
+        '/Bronze\s+Medals?|Medali\s+Perunggu/i'                                                     => 'Bronze Medal',
+        '/Favorit/i'                                                                                => 'Juara Favorit',
+        '/Honorable\s+Mention/i'                                                                    => 'Honorable Mention',
+        '/Juara\s+Madya/i'                                                                          => 'Juara Madya',
+        '/Juara\s+Utama/i'                                                                          => 'Juara Utama',
+        '/Peringkat\s+Terbaik/i'                                                                    => 'Peringkat Terbaik',
+    );
+
+    foreach ( $concrete_rules as $pattern => $key ) {
+        if ( preg_match_all( $pattern, $text, $matches, PREG_OFFSET_CAPTURE ) ) {
+            foreach ( $matches[0] as $m ) {
+                $start = (int) $m[1];
+                $end   = $start + strlen( $m[0] );
+                if ( $overlaps( $start, $end ) ) {
+                    continue;
+                }
+                $occupied[]     = array( $start, $end );
+                $hits[ $start ] = $to_badge( $key );
+            }
+        }
+    }
+
+    // 2. Fallback peringkat generik (hanya dipakai jika tidak ada medali/peringkat konkret, agar "Gold Medals & Best Expo" tetap 1 badge Gold Medal)
+    if ( empty( $hits ) ) {
+        $fallback_rules = array(
+            '/Finalis|Top\s+\d+|Best|Lolos\s+Seleksi|Lolos\s+\d+\s+Besar/i' => 'Finalis',
+            '/Delegasi|Kontingen|Mewakili/i'                                => 'Delegasi',
+            '/Penghargaan|Piagam/i'                                         => 'Penghargaan',
+            '/\bJuara\b/i'                                                  => 'Juara',
+        );
+        foreach ( $fallback_rules as $pattern => $key ) {
+            if ( preg_match_all( $pattern, $text, $matches, PREG_OFFSET_CAPTURE ) ) {
+                foreach ( $matches[0] as $m ) {
+                    $start = (int) $m[1];
+                    $end   = $start + strlen( $m[0] );
+                    if ( $overlaps( $start, $end ) ) {
+                        continue;
+                    }
+                    $occupied[]     = array( $start, $end );
+                    $hits[ $start ] = $to_badge( $key );
+                }
+            }
+        }
+    }
+
+    ksort( $hits );
+    return array_values( $hits );
+}
+
+/**
+ * Deteksi Peringkat / Juara pertama dari potongan teks (kompatibilitas pemanggil lama)
+ */
+function mtsn1_match_peringkat_from_text( $text ) {
+    $all = mtsn1_extract_all_peringkat_from_text( $text );
+    return ! empty( $all ) ? $all[0] : null;
+}
+
+/**
+ * Deteksi seluruh Peringkat / Juara dari Judul (dan fallback isi caption awal jika judul generik)
+ */
+function mtsn1_get_all_peringkat_data( $post_id ) {
+    $title   = get_the_title( $post_id );
+    $matches = mtsn1_extract_all_peringkat_from_text( $title );
+
+    if ( ! empty( $matches ) && ! ( count( $matches ) === 1 && 'Juara' === $matches[0]['label'] ) ) {
+        return $matches;
     }
 
     // Jika judul generik ("Selamat & Sukses"), cek bagian awal konten sebelum hashtag
-    $content_raw = preg_replace( '/#\S+/u', '', wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
+    $content_raw  = preg_replace( '/#\S+/u', '', wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
     $content_head = mb_substr( trim( $content_raw ), 0, 300 );
     if ( ! empty( $content_head ) ) {
-        $content_match = mtsn1_match_peringkat_from_text( $content_head );
-        if ( $content_match ) {
-            return $content_match;
+        $content_matches = mtsn1_extract_all_peringkat_from_text( $content_head );
+        if ( ! empty( $content_matches ) ) {
+            return $content_matches;
         }
     }
 
-    if ( $match ) {
-        return $match;
+    if ( ! empty( $matches ) ) {
+        return $matches;
     }
 
     // Default Fallback
-    return array( 'label' => 'Prestasi', 'icon' => 'fa-solid fa-award', 'bg' => '#ecfdf5', 'color' => '#064e3b', 'border' => '#34d399', 'icon_color' => '#059669' );
+    return array(
+        array( 'label' => 'Prestasi', 'icon' => 'fa-solid fa-award', 'bg' => '#ecfdf5', 'color' => '#064e3b', 'border' => '#34d399', 'icon_color' => '#059669' ),
+    );
 }
 
 /**
- * Render Badge Peringkat Juara Dinamis (Juara 1, Juara 2, Juara 3, Juara Harapan, dst.)
+ * Deteksi Dinamis Peringkat / Juara Berapa dari Judul (peringkat utama)
+ */
+function mtsn1_get_peringkat_data( $post_id ) {
+    $all = mtsn1_get_all_peringkat_data( $post_id );
+    return $all[0];
+}
+
+/**
+ * Render Badge Peringkat Juara Dinamis (mendukung tunggal maupun multi-badge seperti "2× Juara 1" atau "Juara 1" + "Juara 3")
  */
 function mtsn1_render_peringkat_badge( $post_id, $extra_class = '' ) {
-    $data = mtsn1_get_peringkat_data( $post_id );
+    $all = mtsn1_get_all_peringkat_data( $post_id );
 
-    return sprintf(
-        '<span class="shrink-0 %s" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2; background-color: %s; color: %s; border: 1px solid %s; box-shadow: 0 1px 2px rgba(0,0,0,0.06);"><i class="%s" style="font-size: 11px; color: %s;"></i> <span>%s</span></span>',
-        esc_attr( $extra_class ),
-        esc_attr( $data['bg'] ),
-        esc_attr( $data['color'] ),
-        esc_attr( $data['border'] ),
-        esc_attr( $data['icon'] ),
-        esc_attr( $data['icon_color'] ),
-        esc_html( $data['label'] )
-    );
+    // Kelompokkan label kembar (misal "Juara 1 Sumo & Juara 1 Soccer" -> "2× Juara 1")
+    $grouped = array();
+    foreach ( $all as $item ) {
+        $k = $item['label'];
+        if ( isset( $grouped[ $k ] ) ) {
+            $grouped[ $k ]['count']++;
+        } else {
+            $item['count']   = 1;
+            $grouped[ $k ]   = $item;
+        }
+    }
+
+    $pills = array();
+    foreach ( $grouped as $data ) {
+        $label_text = $data['count'] > 1 ? ( $data['count'] . '× ' . $data['label'] ) : $data['label'];
+        $pills[]    = sprintf(
+            '<span class="shrink-0 %s" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2; background-color: %s; color: %s; border: 1px solid %s; box-shadow: 0 1px 2px rgba(0,0,0,0.06);"><i class="%s" style="font-size: 11px; color: %s;"></i> <span>%s</span></span>',
+            esc_attr( $extra_class ),
+            esc_attr( $data['bg'] ),
+            esc_attr( $data['color'] ),
+            esc_attr( $data['border'] ),
+            esc_attr( $data['icon'] ),
+            esc_attr( $data['icon_color'] ),
+            esc_html( $label_text )
+        );
+    }
+
+    if ( count( $pills ) === 1 ) {
+        return $pills[0];
+    }
+
+    return '<div class="flex flex-wrap items-center gap-1.5 min-w-0">' . implode( '', $pills ) . '</div>';
 }
 
 /**
