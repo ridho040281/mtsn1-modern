@@ -1,0 +1,144 @@
+/* MTsN 1 Redaksi Crimson — Metro Newsroom Magazine Layout & Skin */
+:root {
+  --cm-crimson: #9f1239;
+  --cm-rose: #e11d48;
+  --cm-obsidian: #09090b;
+  --cm-charcoal: #18181b;
+  --cm-paper: #ffffff;
+  --cm-zinc: #f4f4f5;
+  --cm-border: #e4e4e7;
+  --cm-ink: #09090b;
+  --cm-muted: #52525b;
+}
+
+body.mtsn1-variant-crimson {
+  background-color: var(--cm-zinc);
+  color: var(--cm-ink);
+}
+
+.cm-wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 640px) { .cm-wrap { padding: 0 24px; } }
+
+/* Top Breaking Ticker First */
+.cm-breaking {
+  background: var(--cm-crimson);
+  color: #ffffff;
+  font-size: 12px;
+  padding: 6px 0;
+}
+.cm-breaking-tag {
+  background: var(--cm-obsidian); color: #fff; font-weight: 900; font-size: 10px; padding: 3px 10px; border-radius: 4px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+
+/* Newsroom White Masthead */
+.cm-masthead {
+  background: #ffffff;
+  border-bottom: 1px solid var(--cm-border);
+  padding: 14px 0;
+}
+.cm-masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cm-mast-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.cm-mast-brand img { width: 50px; height: 50px; object-fit: contain; }
+.cm-mast-meta { display: none; font-size: 11.5px; color: var(--cm-muted); gap: 14px; align-items: center; }
+@media (min-width: 1024px) { .cm-mast-meta { display: flex; } }
+.cm-search-box { display: flex; align-items: center; border: 2px solid var(--cm-obsidian); border-radius: 8px; overflow: hidden; }
+.cm-search-box input { border: none; outline: none; padding: 6px 10px; font-size: 12px; width: 170px; background: #fff; color: var(--cm-ink); }
+.cm-search-box button { background: var(--cm-crimson); color: #fff; border: none; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+
+/* Obsidian Sticky Navbar */
+.cm-navbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--cm-charcoal);
+  border-bottom: 3px solid var(--cm-rose);
+  box-shadow: 0 8px 20px rgba(9, 9, 11, 0.16);
+}
+.cm-nav-list {
+  display: none; list-style: none; margin: 0; padding: 0; align-items: center; gap: 20px; min-height: 46px;
+}
+@media (min-width: 1280px) { .cm-nav-list { display: flex; } }
+.cm-nav-list > li > a {
+  color: #f4f4f5 !important; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  text-decoration: none; padding: 13px 2px; display: inline-flex; align-items: center; gap: 5px; transition: color .2s;
+}
+.cm-nav-list > li > a:hover, .cm-nav-list > li > a.is-active { color: #fda4af !important; }
+.cm-nav-list li:has(> a[href*="ppdb"]), .cm-nav-list .mtsn1-spmb-cta { display: none !important; }
+
+/* 3-Column Magazine Frontpage Mosaic */
+.cm-frontpage-hero { background: #ffffff; padding: 22px 0 28px; border-bottom: 1px solid var(--cm-border); }
+.cm-mosaic-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: stretch; }
+@media (min-width: 1024px) { .cm-mosaic-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); } }
+.cm-slider-box {
+  position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 16/10; background: var(--cm-obsidian); border: 1px solid var(--cm-border);
+}
+.cm-slider-box img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
+.cm-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.45); transition: all .2s; }
+.cm-dot.is-active { width: 20px; background: var(--cm-rose); }
+.cm-mini-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.cm-stat-chip {
+  background: var(--cm-zinc); border-left: 3px solid var(--cm-crimson); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+}
+
+.cm-headline-panel { display: flex; flex-direction: column; justify-content: space-between; border-left: 1px solid var(--cm-border); border-right: 1px solid var(--cm-border); padding: 0 18px; }
+@media (max-width: 1023px) { .cm-headline-panel { border: none; padding: 0; } }
+.cm-story-row { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--cm-border); text-decoration: none; color: inherit; }
+.cm-story-row:hover h4 { color: var(--cm-crimson); }
+
+.cm-quick-apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+.cm-app-btn {
+  display: flex; align-items: center; gap: 7px; padding: 8px; border-radius: 10px; background: var(--cm-zinc); border: 1px solid var(--cm-border);
+  text-decoration: none; color: var(--cm-ink); font-size: 11px; font-weight: 800; transition: all .2s;
+}
+.cm-app-btn:hover { background: var(--cm-crimson); color: #fff; border-color: var(--cm-crimson); }
+
+/* Dark Obsidian Prestasi Showcase */
+.cm-dark-prestasi { background: var(--cm-obsidian); color: #ffffff; padding: 44px 0; }
+.cm-grid-4 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+@media (min-width: 640px) { .cm-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .cm-grid-4 { grid-template-columns: repeat(4, 1fr); } }
+.cm-dark-card {
+  background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 14px; transition: all .25s;
+}
+.cm-dark-card:hover { border-color: var(--cm-rose); transform: translateY(-3px); }
+
+/* Horizontal 4-Card Agenda Row */
+.cm-agenda-sec { padding: 40px 0; background: #ffffff; border-bottom: 1px solid var(--cm-border); }
+.cm-agenda-card {
+  background: var(--cm-zinc); border: 1px solid var(--cm-border); border-top: 4px solid var(--cm-crimson); border-radius: 14px; padding: 16px;
+  text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; transition: all .2s;
+}
+.cm-agenda-card:hover { background: #fff1f2; border-color: var(--cm-rose); }
+
+/* Editorial + Al-Qalam + GTK + Media */
+.cm-editorial-sec { padding: 42px 0; background: var(--cm-zinc); border-bottom: 1px solid var(--cm-border); }
+.cm-editorial-card {
+  background: linear-gradient(135deg, #18181b 0%, #27272a 100%); color: #fff; border-radius: 22px; overflow: hidden;
+  display: grid; grid-template-columns: 1fr; gap: 24px; padding: 26px; align-items: center; border-bottom: 4px solid var(--cm-rose);
+}
+@media (min-width: 768px) { .cm-editorial-card { grid-template-columns: 220px 1fr; } }
+
+.cm-white-sec { padding: 42px 0; background: #ffffff; border-bottom: 1px solid var(--cm-border); }
+.cm-btn-red {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 8px;
+  background: var(--cm-crimson); color: #fff !important; font-size: 12px; font-weight: 800; text-decoration: none;
+}
+.cm-btn-red:hover { background: var(--cm-rose); }
+
+/* Footer */
+.cm-footer { background: var(--cm-obsidian); color: #d4d4d8; border-top: 4px solid var(--cm-crimson); padding: 46px 0 26px; }
+.cm-footer-grid { display: grid; grid-template-columns: 1fr; gap: 28px; margin-bottom: 26px; }
+@media (min-width: 768px) { .cm-footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1.1fr; } }
+.cm-footer h5 { color: #ffffff; font-size: 12.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; border-left: 3px solid var(--cm-rose); padding-left: 10px; margin: 0 0 12px; }
+.cm-footer a { color: #a1a1aa; text-decoration: none; font-size: 12.5px; }
+.cm-footer a:hover { color: #fda4af; }
+
+/* Inner Pages & Nav Dropdown Override */
+body.mtsn1-variant-crimson .mtsn1-backtotop { background: var(--cm-crimson); }
+body.mtsn1-variant-crimson .mtsn1-btn-primary { background: var(--cm-crimson); color: #fff; }
+body.mtsn1-variant-crimson .text-emerald-700,
+body.mtsn1-variant-crimson .text-emerald-800 { color: var(--cm-crimson) !important; }
+body.mtsn1-variant-crimson .bg-emerald-600,
+body.mtsn1-variant-crimson .bg-emerald-700 { background-color: var(--cm-crimson) !important; }
+body.mtsn1-variant-crimson .border-emerald-500 { border-color: var(--cm-rose) !important; }
+body.mtsn1-variant-crimson header nav li > div > div {
+  background: var(--cm-charcoal) !important; border-color: var(--cm-rose) !important;
+}

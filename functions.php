@@ -482,6 +482,7 @@ require_once get_template_directory() . '/inc/statistik-publikasi.php';
 require_once get_template_directory() . '/inc/auto-webp-converter.php';
 require_once get_template_directory() . '/inc/post-views.php';
 require_once get_template_directory() . '/inc/login-ui-modern.php';
+require_once get_template_directory() . '/inc/theme-variants-helper.php';
 
 // Muat modul berat khusus WP-Admin (~200 KB PHP) hanya saat berada di halaman admin
 if ( is_admin() ) {

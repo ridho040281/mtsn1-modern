@@ -3,7 +3,10 @@
  * Main template file (fallback)
  */
 if ( is_front_page() ) {
-    include get_template_directory() . '/front-page.php';
+    $front_tpl = file_exists( get_stylesheet_directory() . '/front-page.php' )
+        ? get_stylesheet_directory() . '/front-page.php'
+        : get_template_directory() . '/front-page.php';
+    include $front_tpl;
     exit;
 }
 

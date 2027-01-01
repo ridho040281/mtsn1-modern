@@ -1,0 +1,146 @@
+/* MTsN 1 Aurora Cyber STEM — Glassmorphic STEM Dashboard Layout & Skin */
+:root {
+  --ac-midnight: #020617;
+  --ac-ocean: #082f49;
+  --ac-cyan-dark: #0e7490;
+  --ac-cyan: #06b6d4;
+  --ac-violet: #7c3aed;
+  --ac-ice: #f0f9ff;
+  --ac-surface: #ffffff;
+  --ac-border: #cffafe;
+  --ac-ink: #0f172a;
+  --ac-muted: #475569;
+}
+
+body.mtsn1-variant-aurora {
+  background-color: var(--ac-ice);
+  color: var(--ac-ink);
+}
+
+.ac-wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 640px) { .ac-wrap { padding: 0 24px; } }
+
+/* Top Cyber Info Bar */
+.ac-topstrip {
+  background: var(--ac-midnight); color: #a5f3fc; font-size: 11.5px; padding: 6px 0; border-bottom: 1px solid rgba(6, 182, 212, 0.25);
+}
+.ac-topstrip-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ac-topstrip a { color: #cffafe; text-decoration: none; }
+
+/* Floating Sticky Glass Navbar */
+.ac-header-wrap {
+  position: sticky; top: 0; z-index: 50; background: linear-gradient(180deg, rgba(2, 6, 23, 0.92), rgba(8, 47, 73, 0.92));
+  backdrop-filter: blur(12px); border-bottom: 1px solid rgba(6, 182, 212, 0.3); padding: 10px 0;
+}
+.ac-header-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.ac-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+.ac-brand img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(6,182,212,0.45)); }
+.ac-nav-pill-box {
+  display: none; background: rgba(255,255,255,0.07); border: 1px solid rgba(165, 243, 252, 0.2); border-radius: 999px; padding: 4px 16px;
+}
+@media (min-width: 1280px) { .ac-nav-pill-box { display: block; } }
+.ac-nav-list { display: flex; list-style: none; margin: 0; padding: 0; align-items: center; gap: 18px; }
+.ac-nav-list > li > a {
+  color: #ecfeff !important; font-size: 12px; font-weight: 700; text-decoration: none; padding: 7px 6px; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; transition: all .2s;
+}
+.ac-nav-list > li > a:hover, .ac-nav-list > li > a.is-active { background: rgba(6, 182, 212, 0.22); color: #67e8f9 !important; }
+.ac-nav-list .mtsn1-spmb-cta,
+.ac-nav-list a[href*="ppdb"] {
+  background: linear-gradient(135deg, #06b6d4, #7c3aed) !important; color: #ffffff !important; border: none !important;
+  padding: 7px 14px !important; border-radius: 999px !important; font-size: 11.5px !important; font-weight: 800 !important; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+}
+
+/* Centered Cyber STEM Hero + Instant Search + Overlapping Floating Stat Cards */
+.ac-hero {
+  background: radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.35), transparent 45%),
+              radial-gradient(circle at 80% 10%, rgba(6, 182, 212, 0.32), transparent 45%),
+              linear-gradient(180deg, var(--ac-midnight) 0%, var(--ac-ocean) 100%);
+  color: #ffffff; padding: 34px 0 68px; text-align: center;
+}
+.ac-hero-search {
+  max-width: 580px; margin: 16px auto 24px; display: flex; align-items: center; background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(103, 232, 249, 0.35); border-radius: 999px; padding: 5px 6px 5px 18px; backdrop-filter: blur(8px);
+}
+.ac-hero-search input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 13px; }
+.ac-hero-search input::placeholder { color: #bae6fd; }
+.ac-hero-search button {
+  background: linear-gradient(135deg, #06b6d4, #0891b2); color: #020617; font-weight: 900; font-size: 12px; border: none; border-radius: 999px; padding: 9px 18px; cursor: pointer;
+}
+.ac-wide-slider {
+  position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 16/7; max-width: 1100px; margin: 0 auto;
+  border: 1px solid rgba(103, 232, 249, 0.3); box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65); background: #020617;
+}
+@media (max-width: 640px) { .ac-wide-slider { aspect-ratio: 16/9; border-radius: 16px; } }
+.ac-wide-slider img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
+.ac-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.4); transition: all .25s; }
+.ac-dot.is-active { width: 24px; background: var(--ac-cyan); }
+
+/* Floating Overlapping Stat Strip */
+.ac-float-stats-wrap { margin-top: -38px; position: relative; z-index: 20; margin-bottom: 26px; }
+.ac-float-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 768px) { .ac-float-stats { grid-template-columns: repeat(4, 1fr); } }
+.ac-float-card {
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border: 1px solid #bae6fd; border-radius: 18px;
+  padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 14px 32px rgba(8, 47, 73, 0.12);
+}
+
+/* Layanan Pill Grid */
+.ac-layanan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 36px; }
+@media (min-width: 640px) { .ac-layanan-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1024px) { .ac-layanan-grid { grid-template-columns: repeat(7, 1fr); } }
+.ac-layanan-card {
+  background: #ffffff; border: 1px solid #bae6fd; border-radius: 18px; padding: 14px 10px; text-align: center; text-decoration: none; color: var(--ac-ink); transition: all .22s;
+}
+.ac-layanan-card:hover { border-color: var(--ac-cyan); transform: translateY(-3px); box-shadow: 0 12px 24px rgba(6, 182, 212, 0.14); }
+
+/* Elevated Dual Dashboard Hub (Multimedia Video/Galeri Left + Info/Agenda Right) */
+.ac-sec { padding: 38px 0; }
+.ac-hub-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
+@media (min-width: 1024px) { .ac-hub-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.ac-glass-panel {
+  background: #ffffff; border: 1px solid #bae6fd; border-radius: 24px; padding: 20px; box-shadow: 0 8px 24px rgba(14, 116, 144, 0.06);
+}
+
+/* Masonry Showcase Prestasi & Berita */
+.ac-grid-4 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+@media (min-width: 640px) { .ac-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .ac-grid-4 { grid-template-columns: repeat(4, 1fr); } }
+.ac-grid-3 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media (min-width: 768px) { .ac-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+.ac-editorial-dark {
+  background: linear-gradient(135deg, #082f49 0%, #0f172a 60%, #3b0764 100%);
+  color: #fff; border-radius: 28px; padding: 28px; display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center;
+  border: 1px solid rgba(103, 232, 249, 0.25); box-shadow: 0 20px 50px rgba(2, 6, 23, 0.2);
+}
+@media (min-width: 768px) { .ac-editorial-dark { grid-template-columns: 230px 1fr; } }
+
+.ac-btn-cyber {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px;
+  background: linear-gradient(135deg, #0891b2, #7c3aed); color: #fff !important; font-size: 12px; font-weight: 800; text-decoration: none;
+}
+
+/* Pre-Footer CTA + Curved Midnight Footer */
+.ac-prefooter {
+  background: linear-gradient(90deg, #0891b2, #2563eb, #7c3aed); color: #fff; padding: 30px 0;
+}
+.ac-footer { background: var(--ac-midnight); color: #94a3b8; padding: 46px 0 28px; }
+.ac-footer-grid { display: grid; grid-template-columns: 1fr; gap: 28px; margin-bottom: 26px; }
+@media (min-width: 768px) { .ac-footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1.1fr; } }
+.ac-footer h5 { color: #67e8f9; font-size: 12.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 12px; }
+.ac-footer a { color: #94a3b8; text-decoration: none; font-size: 12.5px; }
+.ac-footer a:hover { color: #67e8f9; }
+
+/* Inner Pages & Nav Dropdown Override */
+body.mtsn1-variant-aurora .mtsn1-backtotop { background: linear-gradient(135deg, #06b6d4, #7c3aed); }
+body.mtsn1-variant-aurora .mtsn1-btn-primary { background: var(--ac-cyan-dark); color: #fff; }
+body.mtsn1-variant-aurora .text-emerald-700,
+body.mtsn1-variant-aurora .text-emerald-800 { color: var(--ac-cyan-dark) !important; }
+body.mtsn1-variant-aurora .bg-emerald-600,
+body.mtsn1-variant-aurora .bg-emerald-700 { background-color: var(--ac-cyan-dark) !important; }
+body.mtsn1-variant-aurora .border-emerald-500 { border-color: var(--ac-cyan) !important; }
+body.mtsn1-variant-aurora header nav li > div > div {
+  background: var(--ac-ocean) !important; border-color: rgba(103, 232, 249, 0.4) !important;
+}
