@@ -79,6 +79,9 @@ $total_gtk = $gtk_query->found_posts;
         <button type="button" data-filter="tu" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 transition">
           Tata Usaha (TU)
         </button>
+        <button type="button" data-filter="outsourcing" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 transition">
+          Outsourcing
+        </button>
       </div>
 
       <div class="text-xs font-semibold text-slate-500">
@@ -100,22 +103,30 @@ $total_gtk = $gtk_query->found_posts;
             $mapel_terms = get_the_terms( $id, 'mapel' );
 
             $jab_name  = ( ! empty( $jab_terms ) && ! is_wp_error( $jab_terms ) ) ? $jab_terms[0]->name : 'Tenaga Pendidik';
-            $stts_name = ( ! empty( $stts_terms ) && ! is_wp_error( $stts_terms ) ) ? $stts_terms[0]->name : 'Aktif';
+            $stts_list = ( ! empty( $stts_terms ) && ! is_wp_error( $stts_terms ) ) ? wp_list_pluck( $stts_terms, 'name' ) : array( 'Aktif' );
+            $stts_name = $stts_list[0];
             $mapel_name= ( ! empty( $mapel_terms ) && ! is_wp_error( $mapel_terms ) ) ? $mapel_terms[0]->name : '';
 
-            // Classification for JS filtering
-            $stts_lower = strtolower( $stts_name );
-            $jab_lower  = strtolower( $jab_name );
-            $is_pns     = ( stripos( $stts_lower, 'pns' ) !== false && stripos( $stts_lower, 'non' ) === false );
-            $is_pppk    = ( stripos( $stts_lower, 'pppk' ) !== false || stripos( $stts_lower, 'p3k' ) !== false );
-            $is_honorer = ( stripos( $stts_lower, 'honorer' ) !== false || stripos( $stts_lower, 'non' ) !== false || stripos( $stts_lower, 'gtt' ) !== false || stripos( $stts_lower, 'ptt' ) !== false );
-            $is_tu      = ( stripos( $jab_lower, 'tata usaha' ) !== false || stripos( $jab_lower, 'tu' ) !== false || stripos( $jab_lower, 'staf' ) !== false );
-            $is_guru    = ! $is_tu;
+            // Classification for JS filtering (cek seluruh status yang dicentang)
+            $stts_all_lower = strtolower( implode( ' ', $stts_list ) );
+            $jab_lower      = strtolower( $jab_name );
+            $is_pns         = ( stripos( $stts_all_lower, 'pns' ) !== false && stripos( $stts_all_lower, 'non' ) === false );
+            $is_pppk        = ( stripos( $stts_all_lower, 'pppk' ) !== false || stripos( $stts_all_lower, 'p3k' ) !== false );
+            $is_outsourcing = ( stripos( $stts_all_lower, 'outsourc' ) !== false || stripos( $stts_all_lower, 'outsorc' ) !== false );
+            $is_honorer     = ( stripos( $stts_all_lower, 'honorer' ) !== false || stripos( $stts_all_lower, 'non' ) !== false || stripos( $stts_all_lower, 'gtt' ) !== false || stripos( $stts_all_lower, 'ptt' ) !== false );
+            $is_tu          = ( stripos( $jab_lower, 'tata usaha' ) !== false || stripos( $jab_lower, 'tu' ) !== false || stripos( $jab_lower, 'staf' ) !== false );
+            $is_non_guru    = ( $is_tu || $is_outsourcing || stripos( $jab_lower, 'kebersihan' ) !== false || stripos( $jab_lower, 'satpam' ) !== false || stripos( $jab_lower, 'keamanan' ) !== false || stripos( $jab_lower, 'penjaga' ) !== false || stripos( $jab_lower, 'pramubakti' ) !== false );
+            $is_guru        = ! $is_non_guru;
+
+            if ( $is_outsourcing ) {
+                $stts_name = 'Outsourcing';
+            }
 
             $classes = array();
             if ( $is_pns ) $classes[] = 'type-pns';
             if ( $is_pppk ) $classes[] = 'type-pppk';
             if ( $is_honorer ) $classes[] = 'type-honorer';
+            if ( $is_outsourcing ) $classes[] = 'type-outsourcing';
             if ( $is_guru ) $classes[] = 'type-guru';
             if ( $is_tu ) $classes[] = 'type-tu';
 
@@ -125,6 +136,8 @@ $total_gtk = $gtk_query->found_posts;
                 $badge_style = 'bg-emerald-600 text-white';
             } elseif ( $is_pppk ) {
                 $badge_style = 'bg-amber-400 text-slate-950 font-black';
+            } elseif ( $is_outsourcing ) {
+                $badge_style = 'bg-blue-600 text-white';
             } elseif ( $is_honorer ) {
                 $badge_style = 'bg-amber-600 text-white';
             }
@@ -243,6 +256,8 @@ document.addEventListener('DOMContentLoaded', function () {
         matchesTab = card.classList.contains('type-guru');
       } else if (activeFilter === 'tu') {
         matchesTab = card.classList.contains('type-tu');
+      } else if (activeFilter === 'outsourcing') {
+        matchesTab = card.classList.contains('type-outsourcing');
       }
 
       if (matchesSearch && matchesTab) {
