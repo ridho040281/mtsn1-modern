@@ -429,6 +429,76 @@ if ( ! function_exists( 'mtsn1_get_homepage_bundle' ) ) {
             set_transient( 'mtsn1_header_ticker_v1', $ticker_items, 10 * MINUTE_IN_SECONDS );
         }
 
+        // 12. Ekskul & Quotes (untuk layout sekolah modern)
+        $ekskul   = array();
+        $ekskul_q = new WP_Query( array(
+            'post_type'      => 'ekskul',
+            'posts_per_page' => 8,
+            'post_status'    => 'publish',
+            'no_found_rows'  => true,
+        ) );
+        if ( $ekskul_q->have_posts() ) {
+            while ( $ekskul_q->have_posts() ) {
+                $ekskul_q->the_post();
+                $ekskul[] = array(
+                    'title' => get_the_title(),
+                    'link'  => get_permalink(),
+                    'thumb' => get_the_post_thumbnail_url( get_the_ID(), 'medium' ),
+                );
+            }
+            wp_reset_postdata();
+        }
+        if ( empty( $ekskul ) ) {
+            $ekskul = array(
+                array( 'title' => 'Robotik & AI', 'emoji' => '🤖', 'link' => home_url( '/prestasi' ) ),
+                array( 'title' => "Tahfidzul Qur'an", 'emoji' => '📖', 'link' => home_url( '/profil' ) ),
+                array( 'title' => 'Pramuka Penggalang', 'emoji' => '⚜️', 'link' => home_url( '/berita' ) ),
+                array( 'title' => 'Marching Band', 'emoji' => '🥁', 'link' => home_url( '/prestasi' ) ),
+                array( 'title' => 'Pencak Silat', 'emoji' => '🥋', 'link' => home_url( '/prestasi' ) ),
+                array( 'title' => 'KIR Sains Riset', 'emoji' => '🔬', 'link' => home_url( '/prestasi' ) ),
+                array( 'title' => 'Futsal Putra', 'emoji' => '⚽', 'link' => home_url( '/prestasi' ) ),
+                array( 'title' => 'Kaligrafi & Seni', 'emoji' => '🎨', 'link' => home_url( '/galeri' ) ),
+            );
+        }
+
+        $quotes   = array();
+        $quotes_q = new WP_Query( array(
+            'post_type'      => 'quotes',
+            'posts_per_page' => 5,
+            'post_status'    => 'publish',
+            'no_found_rows'  => true,
+        ) );
+        if ( $quotes_q->have_posts() ) {
+            while ( $quotes_q->have_posts() ) {
+                $quotes_q->the_post();
+                $quotes[] = array(
+                    'name' => get_the_title(),
+                    'role' => 'Keluarga Besar MTsN 1 Blitar',
+                    'text' => wp_trim_words( wp_strip_all_tags( get_the_content() ), 32, '...' ),
+                );
+            }
+            wp_reset_postdata();
+        }
+        if ( empty( $quotes ) ) {
+            $quotes = array(
+                array(
+                    'name' => 'Wali Murid Kelas Unggulan',
+                    'role' => 'Orang Tua Siswa',
+                    'text' => 'Alhamdulillah pembiasaan ibadah harian, tahfidz, dan pendampingan prestasi akademik di MTsN 1 Blitar sangat terasa manfaatnya bagi putra-putri kami.',
+                ),
+                array(
+                    'name' => 'Tim Robotik & Riset MTsN 1',
+                    'role' => 'Siswa Berprestasi Internasional',
+                    'text' => 'Dukungan pembina ekskul dan fasilitas laboratorium membuat kami percaya diri bersaing di kompetisi tingkat nasional hingga internasional.',
+                ),
+                array(
+                    'name' => 'Alumni MTsN 1 Blitar',
+                    'role' => 'Mahasiswa PTN Negeri',
+                    'text' => 'Pondasi adab islami, literasi, dan semangat kompetisi dari madrasah menjadi bekal utama melanjutkan ke jenjang SMA unggulan dan perguruan tinggi.',
+                ),
+            );
+        }
+
         $cached = array(
             'slides'     => $slides_data,
             'editorial'  => $editorial,
@@ -441,6 +511,8 @@ if ( ! function_exists( 'mtsn1_get_homepage_bundle' ) ) {
             'videos'     => $videos,
             'galeri'     => $galeri,
             'ticker'     => $ticker_items,
+            'ekskul'     => $ekskul,
+            'quotes'     => $quotes,
             'layanan'    => function_exists( 'mtsn1_get_portal_layanan' ) ? mtsn1_get_portal_layanan() : array(),
             'medsos'     => function_exists( 'mtsn1_get_medsos' ) ? mtsn1_get_medsos() : array(),
             'stat_count' => max( 180, (int) ( wp_count_posts( 'prestasi' )->publish ?? 0 ) ),

@@ -1,0 +1,217 @@
+/* MTsN 1 CMS Sekolah Style — Terinspirasi https://demo.cmssekolah.id/ */
+:root {
+  --cs-p50: #eff6ff;
+  --cs-p100: #dbeafe;
+  --cs-p200: #bfdbfe;
+  --cs-p600: #2563eb;
+  --cs-p700: #1d4ed8;
+  --cs-p800: #1e40af;
+  --cs-p900: #1e3a8a;
+  --cs-p950: #172554;
+  --cs-s100: #fef3c7;
+  --cs-s300: #fcd34d;
+  --cs-s400: #fbbf24;
+  --cs-s500: #f59e0b;
+  --cs-s600: #d97706;
+  --cs-slate50: #f8fafc;
+  --cs-slate100: #f1f5f9;
+  --cs-slate600: #475569;
+  --cs-slate900: #0f172a;
+}
+
+body.mtsn1-variant-cms-sekolah {
+  background-color: #ffffff;
+  color: var(--cs-slate900);
+}
+
+.cs-wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 640px) { .cs-wrap { padding: 0 24px; } }
+@media (min-width: 1024px) { .cs-wrap { padding: 0 32px; } }
+
+/* 1. Fixed Transparent-to-White Navbar */
+.cs-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  background: transparent; border-bottom: 1px solid transparent; padding: 18px 0; transition: all .28s ease;
+}
+.cs-nav.is-scrolled {
+  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+  border-bottom-color: rgba(226, 232, 240, 0.7); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05); padding: 12px 0;
+}
+.cs-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cs-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+.cs-brand img { width: 40px; height: 40px; object-fit: contain; }
+.cs-brand-title { font-size: 17px; font-weight: 800; color: #ffffff; display: block; line-height: 1.1; transition: color .2s; }
+.cs-brand-sub { font-size: 11px; color: rgba(255, 255, 255, 0.8); display: block; transition: color .2s; }
+.cs-nav.is-scrolled .cs-brand-title { color: var(--cs-slate900); }
+.cs-nav.is-scrolled .cs-brand-sub { color: var(--cs-slate600); }
+
+.cs-nav-list { display: none; list-style: none; margin: 0; padding: 0; align-items: center; gap: 6px; }
+@media (min-width: 1280px) { .cs-nav-list { display: flex; } }
+.cs-nav-list > li > a {
+  color: rgba(255, 255, 255, 0.95) !important; font-size: 13px; font-weight: 700; text-decoration: none;
+  padding: 8px 12px; border-radius: 12px; display: inline-flex; align-items: center; gap: 5px; transition: all .2s;
+}
+.cs-nav-list > li > a:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff !important; }
+.cs-nav-list > li > a.is-active { background: rgba(255, 255, 255, 0.12); color: var(--cs-s300) !important; }
+
+.cs-nav.is-scrolled .cs-nav-list > li > a { color: #334155 !important; }
+.cs-nav.is-scrolled .cs-nav-list > li > a:hover { background: var(--cs-p50); color: var(--cs-p600) !important; }
+.cs-nav.is-scrolled .cs-nav-list > li > a.is-active { background: var(--cs-p50); color: var(--cs-p600) !important; }
+.cs-mobile-search-btn {
+  width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.16); color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.cs-nav.is-scrolled .cs-mobile-search-btn {
+  background: var(--cs-slate100); color: var(--cs-slate900); border-color: #cbd5e1;
+}
+
+.cs-nav-cta,
+.cs-nav-list .mtsn1-spmb-cta,
+.cs-nav-list a[href*="ppdb"] {
+  background: linear-gradient(90deg, var(--cs-s400), var(--cs-s500)) !important; color: var(--cs-p950) !important;
+  font-weight: 800 !important; font-size: 12.5px !important; padding: 9px 16px !important; border-radius: 12px !important;
+  border: none !important; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+}
+
+/* Spacer for non-homepage pages under fixed nav */
+.cs-fixed-spacer { height: 74px; }
+
+/* 2. Full-bleed Centered Hero Slider */
+.cs-hero {
+  position: relative; min-height: 85vh; display: flex; align-items: center; justify-content: center;
+  background-color: var(--cs-p950); overflow: hidden; padding: 110px 0 70px;
+}
+.cs-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .45s ease; }
+.cs-hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(23, 37, 84, 0.72) 0%, rgba(15, 23, 42, 0.52) 50%, rgba(23, 37, 84, 0.85) 100%);
+}
+.cs-hero-content { position: relative; z-index: 10; text-align: center; max-width: 820px; margin: 0 auto; padding: 0 16px; color: #fff; }
+.cs-hero-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 12px; font-weight: 700; color: var(--cs-s300); margin-bottom: 20px;
+}
+.cs-hero-h1 {
+  font-size: clamp(2.1rem, 5vw, 4.3rem); font-weight: 900; line-height: 1.08; letter-spacing: -0.03em; color: #ffffff; margin: 0 0 16px;
+}
+.cs-hero-sub { font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.84); max-width: 640px; margin: 0 auto 28px; font-weight: 400; }
+.cs-hero-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.cs-btn-gold {
+  display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 16px;
+  background: linear-gradient(90deg, var(--cs-s400), var(--cs-s500)); color: var(--cs-p950); font-weight: 800; font-size: 14px;
+  text-decoration: none; box-shadow: 0 8px 30px rgba(234, 179, 8, 0.32); transition: transform .2s;
+}
+.cs-btn-gold:hover { transform: translateY(-2px); }
+.cs-btn-glass {
+  display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff; font-weight: 700; font-size: 14px; text-decoration: none; transition: background .2s;
+}
+.cs-btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
+.cs-hero-dots { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 15; }
+.cs-dot { width: 12px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.48); transition: all .25s; cursor: pointer; }
+.cs-dot.is-active { width: 40px; background: var(--cs-s400); }
+
+/* Section Common Styling */
+.cs-sec-white { background: #ffffff; padding: 72px 0; }
+.cs-sec-slate { background: var(--cs-slate50); padding: 72px 0; }
+.cs-eyebrow { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.09em; color: var(--cs-p600); display: block; margin-bottom: 6px; }
+.cs-h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 900; color: var(--cs-slate900); letter-spacing: -0.02em; margin: 0; line-height: 1.2; }
+.cs-card {
+  background: #ffffff; border: 1px solid #f1f5f9; border-radius: 24px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04); transition: all .25s;
+}
+.cs-card:hover { box-shadow: 0 14px 36px rgba(37, 99, 235, 0.08); transform: translateY(-2px); }
+
+/* 3. Sambutan Kepala (5:7) */
+.cs-sambutan-grid { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; }
+@media (min-width: 1024px) { .cs-sambutan-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; } }
+.cs-portrait-wrap {
+  position: relative; max-width: 400px; margin: 0 auto; padding: 14px; border-radius: 40px;
+  background: linear-gradient(135deg, var(--cs-p100), var(--cs-s100));
+}
+.cs-portrait-inner { aspect-ratio: 3/4; border-radius: 32px; overflow: hidden; background: var(--cs-p950); }
+.cs-portrait-inner img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.cs-portrait-badge {
+  position: absolute; right: -8px; bottom: 22px; background: var(--cs-p700); color: #fff;
+  padding: 12px 18px; border-radius: 16px; box-shadow: 0 12px 26px rgba(29, 78, 216, 0.35);
+}
+
+/* 4. Berita Slider (2 cols) + Agenda (1 col) */
+.cs-berita-grid { display: grid; grid-template-columns: 1fr; gap: 36px; }
+@media (min-width: 1024px) { .cs-berita-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.cs-news-slider-track { display: grid; grid-template-columns: 1fr; gap: 20px; }
+@media (min-width: 768px) { .cs-news-slider-track { grid-template-columns: repeat(2, 1fr); } }
+
+/* 5. Program Unggulan + Portal Layanan */
+.cs-prog-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 34px; }
+.cs-prog-card { width: 100%; max-width: 340px; padding: 28px; text-align: left; }
+@media (min-width: 1280px) { .cs-prog-card { width: 310px; } }
+.cs-portal-mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 34px; }
+@media (min-width: 640px) { .cs-portal-mini-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1024px) { .cs-portal-mini-grid { grid-template-columns: repeat(7, 1fr); } }
+
+/* 6. Statistik Band */
+.cs-stats-band {
+  background: linear-gradient(90deg, var(--cs-p800), var(--cs-p900), var(--cs-p950));
+  color: #fff; padding: 64px 0; position: relative; overflow: hidden;
+}
+.cs-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; text-align: center; }
+@media (min-width: 768px) { .cs-stats-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* 7. Grid 4 & Grid 6 Ekskul & Grid 3 Testimoni */
+.cs-grid-4 { display: grid; grid-template-columns: 1fr; gap: 22px; }
+@media (min-width: 640px) { .cs-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .cs-grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+.cs-ekskul-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 30px; }
+@media (min-width: 640px) { .cs-ekskul-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1024px) { .cs-ekskul-grid { grid-template-columns: repeat(6, 1fr); } }
+
+.cs-grid-3 { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 30px; }
+@media (min-width: 768px) { .cs-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+/* 8. CTA Band */
+.cs-cta-band {
+  background: linear-gradient(90deg, var(--cs-p900), var(--cs-p800), var(--cs-p900));
+  color: #fff; padding: 76px 0; text-align: center;
+}
+
+/* 9. Footer (#172554) */
+.cs-footer { background: var(--cs-p950); color: rgba(255, 255, 255, 0.72); padding: 72px 0 36px; border-top: 1px solid var(--cs-p900); }
+.cs-footer-grid { display: grid; grid-template-columns: 1fr; gap: 32px; margin-bottom: 48px; }
+@media (min-width: 1024px) { .cs-footer-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr); } }
+.cs-footer h5 { color: #ffffff; font-size: 14px; font-weight: 800; margin: 0 0 14px; }
+.cs-footer a { color: rgba(255, 255, 255, 0.72); text-decoration: none; font-size: 13.5px; }
+.cs-footer a:hover { color: var(--cs-s400); }
+.cs-social-dot {
+  width: 38px; height: 38px; border-radius: 999px; background: var(--cs-p900); border: 1px solid var(--cs-p800);
+  display: inline-flex; align-items: center; justify-content: center; color: #fff; transition: all .2s;
+}
+.cs-social-dot:hover { background: var(--cs-s500); color: var(--cs-p950) !important; border-color: var(--cs-s500); }
+
+.cs-btn-dark {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 14px;
+  background: var(--cs-p950); color: #fff !important; font-weight: 800; font-size: 13px; text-decoration: none;
+}
+.cs-btn-dark:hover { background: var(--cs-p700); }
+
+/* Inner Pages & Nav Dropdown Override */
+body.mtsn1-variant-cms-sekolah .mtsn1-backtotop { background: var(--cs-p700); }
+body.mtsn1-variant-cms-sekolah .mtsn1-btn-primary { background: var(--cs-p700); color: #fff; }
+body.mtsn1-variant-cms-sekolah .text-emerald-700,
+body.mtsn1-variant-cms-sekolah .text-emerald-800 { color: var(--cs-p600) !important; }
+body.mtsn1-variant-cms-sekolah .bg-emerald-600,
+body.mtsn1-variant-cms-sekolah .bg-emerald-700 { background-color: var(--cs-p700) !important; }
+body.mtsn1-variant-cms-sekolah .border-emerald-500 { border-color: var(--cs-p600) !important; }
+body.mtsn1-variant-cms-sekolah header nav li > div > div {
+  background: #ffffff !important; border-color: #e2e8f0 !important; color: #0f172a !important;
+}
+body.mtsn1-variant-cms-sekolah header nav li > div > div a {
+  color: #334155 !important;
+}
+body.mtsn1-variant-cms-sekolah header nav li > div > div a:hover {
+  background: var(--cs-p50) !important; color: var(--cs-p600) !important;
+}
