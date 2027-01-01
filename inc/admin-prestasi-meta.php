@@ -779,6 +779,14 @@ function mtsn1_get_all_peringkat_data( $post_id ) {
 }
 
 /**
+ * Hitung jumlah capaian juara/medali dalam 1 postingan prestasi (minimal 1).
+ */
+function mtsn1_get_prestasi_juara_count( $post_id ) {
+    $all = mtsn1_get_all_peringkat_data( $post_id );
+    return max( 1, count( $all ) );
+}
+
+/**
  * Deteksi Dinamis Peringkat / Juara Berapa dari Judul (peringkat utama)
  */
 function mtsn1_get_peringkat_data( $post_id ) {

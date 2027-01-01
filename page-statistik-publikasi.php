@@ -8,40 +8,71 @@ get_header();
 
 global $wpdb;
 
-// 1. Data Ringkasan Utama
-$total_berita   = (int) wp_count_posts( 'post' )->publish;
-$total_prestasi = (int) wp_count_posts( 'prestasi' )->publish;
+// 1. Data Ringkasan Utama Berita & Query Seluruh Prestasi (dengan bobot multi-juara per flyer)
+$total_berita = (int) wp_count_posts( 'post' )->publish;
 
-// 2. Data Rincian Tingkat Prestasi
-$tingkat_raw = $wpdb->get_results(
-    "SELECT LOWER(TRIM(pm.meta_value)) as tingkat, COUNT(DISTINCT p.ID) as total
-     FROM {$wpdb->postmeta} pm
-     JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-     WHERE p.post_type = 'prestasi' AND p.post_status = 'publish' 
-     AND pm.meta_key IN ('_tingkat', 'tingkat_prestasi')
-     GROUP BY LOWER(TRIM(pm.meta_value))"
-);
+$all_prestasi = get_posts( array(
+    'post_type'      => 'prestasi',
+    'posts_per_page' => -1,
+    'post_status'    => 'publish',
+    'orderby'        => 'date',
+    'order'          => 'DESC',
+) );
 
-$tingkat_data = array(
+$classify_tingkat = function( $t ) {
+    $lower = strtolower( trim( (string) $t ) );
+    if ( strpos( $lower, 'internasional' ) !== false || strpos( $lower, 'international' ) !== false || strpos( $lower, 'world' ) !== false ) {
+        return 'internasional';
+    }
+    if ( strpos( $lower, 'nasional' ) !== false || strpos( $lower, 'national' ) !== false ) {
+        return 'nasional';
+    }
+    if ( strpos( $lower, 'provinsi' ) !== false || strpos( $lower, 'jatim' ) !== false || strpos( $lower, 'regional' ) !== false ) {
+        return 'provinsi';
+    }
+    if ( strpos( $lower, 'kab' ) !== false || strpos( $lower, 'kota' ) !== false || strpos( $lower, 'blitar' ) !== false ) {
+        return 'kabupaten/kota';
+    }
+    if ( strpos( $lower, 'kecamatan' ) !== false || strpos( $lower, 'wonodadi' ) !== false ) {
+        return 'kecamatan';
+    }
+    return 'kabupaten/kota';
+};
+
+$total_prestasi = 0;
+$tingkat_data   = array(
     'internasional'  => 0,
     'nasional'       => 0,
     'provinsi'       => 0,
     'kabupaten/kota' => 0,
     'kecamatan'      => 0,
 );
+$prestasi_stats_map   = array();
+$prestasi_monthly     = array();
+$prestasi_all_monthly = array();
 
-foreach ( $tingkat_raw as $tr ) {
-    $k = strtolower( trim( $tr->tingkat ) );
-    if ( strpos( $k, 'internasional' ) !== false ) {
-        $tingkat_data['internasional'] += (int) $tr->total;
-    } elseif ( strpos( $k, 'nasional' ) !== false ) {
-        $tingkat_data['nasional'] += (int) $tr->total;
-    } elseif ( strpos( $k, 'provinsi' ) !== false ) {
-        $tingkat_data['provinsi'] += (int) $tr->total;
-    } elseif ( strpos( $k, 'kab' ) !== false || strpos( $k, 'kota' ) !== false ) {
-        $tingkat_data['kabupaten/kota'] += (int) $tr->total;
-    } elseif ( strpos( $k, 'kecamatan' ) !== false ) {
-        $tingkat_data['kecamatan'] += (int) $tr->total;
+if ( ! empty( $all_prestasi ) ) {
+    foreach ( $all_prestasi as $p_item ) {
+        $pid         = (int) $p_item->ID;
+        $juara_count = function_exists( 'mtsn1_get_prestasi_juara_count' ) ? mtsn1_get_prestasi_juara_count( $pid ) : 1;
+        $t           = function_exists( 'mtsn1_get_tingkat_prestasi' ) ? mtsn1_get_tingkat_prestasi( $pid ) : get_post_meta( $pid, '_tingkat', true );
+        $bucket      = $classify_tingkat( $t );
+
+        $total_prestasi          += $juara_count;
+        $tingkat_data[ $bucket ] += $juara_count;
+
+        $ts_p = strtotime( $p_item->post_date );
+        $yr_p = $ts_p ? (int) date( 'Y', $ts_p ) : 0;
+        $mo_p = $ts_p ? (int) date( 'n', $ts_p ) : 0;
+        if ( $yr_p > 0 && $mo_p >= 1 && $mo_p <= 12 ) {
+            $prestasi_monthly[ $yr_p ][ $mo_p ] = ( $prestasi_monthly[ $yr_p ][ $mo_p ] ?? 0 ) + $juara_count;
+            $prestasi_all_monthly[ $mo_p ]      = ( $prestasi_all_monthly[ $mo_p ] ?? 0 ) + $juara_count;
+        }
+
+        $prestasi_stats_map[ $pid ] = array(
+            'juara_count' => $juara_count,
+            'tingkat'     => $t,
+        );
     }
 }
 
@@ -64,14 +95,13 @@ $chart_all_years = array();
 foreach ( $available_years as $yr ) {
     $yr = (int) $yr;
     $b_rows = $wpdb->get_results( $wpdb->prepare( "SELECT MONTH(post_date) as bln, count(*) as c FROM {$wpdb->posts} WHERE post_type = 'post' and post_status = 'publish' and YEAR(post_date) = %d GROUP BY MONTH(post_date)", $yr ) );
-    $p_rows = $wpdb->get_results( $wpdb->prepare( "SELECT MONTH(post_date) as bln, count(*) as c FROM {$wpdb->posts} WHERE post_type = 'prestasi' and post_status = 'publish' and YEAR(post_date) = %d GROUP BY MONTH(post_date)", $yr ) );
 
     $m_map = array();
     $max_v = 1;
     for ( $m = 1; $m <= 12; $m++ ) {
-        $bc = 0; $pc = 0;
+        $bc = 0;
         foreach ( $b_rows as $r ) { if ( (int) $r->bln === $m ) { $bc = (int) $r->c; break; } }
-        foreach ( $p_rows as $r ) { if ( (int) $r->bln === $m ) { $pc = (int) $r->c; break; } }
+        $pc = (int) ( $prestasi_monthly[ $yr ][ $m ] ?? 0 );
         if ( $bc > $max_v ) $max_v = $bc;
         if ( $pc > $max_v ) $max_v = $pc;
         $m_map[$m] = array( 'nama' => $nama_bulan[$m], 'berita' => $bc, 'prestasi' => $pc, 'total' => $bc + $pc );
@@ -87,14 +117,13 @@ foreach ( $available_years as $yr ) {
 
 // Tambahkan data agregat bulanan untuk opsi "Semua Tahun"
 $b_all = $wpdb->get_results( "SELECT MONTH(post_date) as bln, count(*) as c FROM {$wpdb->posts} WHERE post_type = 'post' and post_status = 'publish' GROUP BY MONTH(post_date)" );
-$p_all = $wpdb->get_results( "SELECT MONTH(post_date) as bln, count(*) as c FROM {$wpdb->posts} WHERE post_type = 'prestasi' and post_status = 'publish' GROUP BY MONTH(post_date)" );
 
 $m_all_map = array();
 $max_all_v = 1;
 for ( $m = 1; $m <= 12; $m++ ) {
-    $bc = 0; $pc = 0;
+    $bc = 0;
     foreach ( $b_all as $r ) { if ( (int) $r->bln === $m ) { $bc = (int) $r->c; break; } }
-    foreach ( $p_all as $r ) { if ( (int) $r->bln === $m ) { $pc = (int) $r->c; break; } }
+    $pc = (int) ( $prestasi_all_monthly[ $m ] ?? 0 );
     if ( $bc > $max_all_v ) $max_all_v = $bc;
     if ( $pc > $max_all_v ) $max_all_v = $pc;
     $m_all_map[$m] = array( 'nama' => $nama_bulan[$m], 'berita' => $bc, 'prestasi' => $pc, 'total' => $bc + $pc );
@@ -108,48 +137,7 @@ $chart_all_years[''] = array(
 );
 $chart_all_years['all'] = $chart_all_years[''];
 
-// 5. Query Seluruh Prestasi
-$all_prestasi = get_posts( array(
-    'post_type'      => 'prestasi',
-    'posts_per_page' => -1,
-    'post_status'    => 'publish',
-    'orderby'        => 'date',
-    'order'          => 'DESC',
-) );
-
-// Hitung rincian tingkat prestasi akurat dari seluruh data prestasi
-$tingkat_data = array(
-    'internasional'  => 0,
-    'nasional'       => 0,
-    'provinsi'       => 0,
-    'kabupaten/kota' => 0,
-    'kecamatan'      => 0,
-);
-
-if ( ! empty( $all_prestasi ) ) {
-    foreach ( $all_prestasi as $p_item ) {
-        $t = function_exists( 'mtsn1_get_tingkat_prestasi' ) ? mtsn1_get_tingkat_prestasi( $p_item->ID ) : get_post_meta( $p_item->ID, '_tingkat', true );
-        $lower = strtolower( trim( (string) $t ) );
-        if ( strpos( $lower, 'internasional' ) !== false || strpos( $lower, 'international' ) !== false || strpos( $lower, 'world' ) !== false ) {
-            $tingkat_data['internasional']++;
-        } elseif ( strpos( $lower, 'nasional' ) !== false || strpos( $lower, 'national' ) !== false ) {
-            $tingkat_data['nasional']++;
-        } elseif ( strpos( $lower, 'provinsi' ) !== false || strpos( $lower, 'jatim' ) !== false || strpos( $lower, 'regional' ) !== false ) {
-            $tingkat_data['provinsi']++;
-        } elseif ( strpos( $lower, 'kab' ) !== false || strpos( $lower, 'kota' ) !== false || strpos( $lower, 'blitar' ) !== false ) {
-            $tingkat_data['kabupaten/kota']++;
-        } elseif ( strpos( $lower, 'kecamatan' ) !== false || strpos( $lower, 'wonodadi' ) !== false ) {
-            $tingkat_data['kecamatan']++;
-        } else {
-            $tingkat_data['kabupaten/kota']++;
-        }
-    }
-}
-
-$tingkat_unggulan = $tingkat_data['internasional'] + $tingkat_data['nasional'];
-$tingkat_regional = $tingkat_data['provinsi'] + $tingkat_data['kabupaten/kota'] + $tingkat_data['kecamatan'];
-
-// 6. Query Seluruh Berita
+// 5. Query Seluruh Berita
 $all_berita = get_posts( array(
     'post_type'      => 'post',
     'posts_per_page' => -1,
@@ -599,7 +587,7 @@ $all_berita = get_posts( array(
         <div class="flex items-center gap-2">
           <button type="button" onclick="switchStatTab('prestasi')" id="btn-tab-prestasi" class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl font-black text-xs sm:text-sm transition-all bg-amber-500 text-slate-950 shadow-md cursor-pointer flex items-center gap-2">
             <i class="fa-solid fa-trophy"></i>
-            <span>Rekap Prestasi (<span id="total-count-prestasi"><?php echo count( $all_prestasi ); ?></span>)</span>
+            <span>Rekap Prestasi (<span id="total-count-prestasi"><?php echo esc_html( $total_prestasi ); ?></span>)</span>
           </button>
           <button type="button" onclick="switchStatTab('berita')" id="btn-tab-berita" class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer flex items-center gap-2">
             <i class="fa-solid fa-newspaper"></i>
@@ -672,7 +660,7 @@ $all_berita = get_posts( array(
 
         <!-- Indikator Jumlah Data yang Ditampilkan -->
         <div id="stat-counter-badge" class="text-xs font-bold text-slate-500">
-          Menampilkan <span id="count-visible" class="text-emerald-700 font-black"><?php echo count( $all_prestasi ); ?></span> data
+          Menampilkan <span id="count-visible" class="text-emerald-700 font-black"><?php echo esc_html( $total_prestasi ); ?></span> prestasi
         </div>
       </div>
 
@@ -694,23 +682,31 @@ $all_berita = get_posts( array(
               <?php
               $no = 1;
               foreach ( $all_prestasi as $prestasi ) :
-                  $pid     = $prestasi->ID;
-                  $peraih  = get_post_meta( $pid, '_peraih', true );
-                  $tingkat = function_exists( 'mtsn1_get_tingkat_prestasi' ) ? mtsn1_get_tingkat_prestasi( $pid ) : get_post_meta( $pid, '_tingkat', true );
-                  $year    = get_the_date( 'Y', $pid );
-                  $month   = get_the_date( 'n', $pid );
-                  $date    = get_the_date( 'd M Y', $pid );
+                  $pid         = (int) $prestasi->ID;
+                  $peraih      = get_post_meta( $pid, '_peraih', true );
+                  $p_stat      = $prestasi_stats_map[ $pid ] ?? array();
+                  $tingkat     = $p_stat['tingkat'] ?? ( function_exists( 'mtsn1_get_tingkat_prestasi' ) ? mtsn1_get_tingkat_prestasi( $pid ) : get_post_meta( $pid, '_tingkat', true ) );
+                  $juara_count = (int) ( $p_stat['juara_count'] ?? 1 );
+                  $year        = get_the_date( 'Y', $pid );
+                  $month       = get_the_date( 'n', $pid );
+                  $date        = get_the_date( 'd M Y', $pid );
               ?>
                 <tr class="stat-row hover:bg-amber-50/40 transition"
                     data-year="<?php echo esc_attr( $year ); ?>"
                     data-month="<?php echo esc_attr( $month ); ?>"
                     data-tingkat="<?php echo esc_attr( strtolower( $tingkat ) ); ?>"
+                    data-juara-count="<?php echo (int) $juara_count; ?>"
                     data-search="<?php echo esc_attr( strtolower( $prestasi->post_title . ' ' . $peraih . ' ' . $tingkat . ' ' . $year ) ); ?>">
                   <td class="py-3 px-3 font-bold text-slate-400 row-number"><?php echo esc_html( $no++ ); ?></td>
                   <td class="py-3 px-3">
-                    <a href="<?php echo esc_url( get_permalink( $pid ) ); ?>" class="font-bold text-slate-900 hover:text-amber-600 transition line-clamp-1">
-                      <?php echo esc_html( $prestasi->post_title ); ?>
-                    </a>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <a href="<?php echo esc_url( get_permalink( $pid ) ); ?>" class="font-bold text-slate-900 hover:text-amber-600 transition line-clamp-1">
+                        <?php echo esc_html( $prestasi->post_title ); ?>
+                      </a>
+                      <?php if ( $juara_count > 1 ) : ?>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap"><?php echo (int) $juara_count; ?>× Juara</span>
+                      <?php endif; ?>
+                    </div>
                   </td>
                   <td class="py-3 px-3 text-slate-600">
                     <?php echo $peraih ? esc_html( $peraih ) : '<span class="text-slate-400 italic">-</span>'; ?>
@@ -945,20 +941,21 @@ function updateStatMetrics(selYear) {
   pRows.forEach(function(row) {
     const rowYear = (row.getAttribute('data-year') || '').trim();
     if (!selYear || rowYear === selYear) {
-      totalP++;
+      const jCount = Math.max(1, parseInt(row.getAttribute('data-juara-count') || '1', 10) || 1);
+      totalP += jCount;
       const t = (row.getAttribute('data-tingkat') || '').toLowerCase().trim();
       if (t.indexOf('internasional') !== -1 || t.indexOf('international') !== -1 || t.indexOf('world') !== -1) {
-        countInter++;
+        countInter += jCount;
       } else if (t.indexOf('nasional') !== -1 || t.indexOf('national') !== -1) {
-        countNas++;
+        countNas += jCount;
       } else if (t.indexOf('provinsi') !== -1 || t.indexOf('jatim') !== -1 || t.indexOf('regional') !== -1) {
-        countProv++;
+        countProv += jCount;
       } else if (t.indexOf('kab') !== -1 || t.indexOf('kota') !== -1 || t.indexOf('blitar') !== -1) {
-        countKab++;
+        countKab += jCount;
       } else if (t.indexOf('kecamatan') !== -1 || t.indexOf('wonodadi') !== -1) {
-        countKec++;
+        countKec += jCount;
       } else {
-        countKab++;
+        countKab += jCount;
       }
     }
   });
@@ -1060,6 +1057,8 @@ function onFilterChange() {
 
   const rows = table.querySelectorAll('.stat-row');
   let visibleCount = 0;
+  let visibleJuaraCount = 0;
+  let totalJuaraCount = 0;
   let rowNumber = 1;
 
   rows.forEach(function(row) {
@@ -1067,6 +1066,8 @@ function onFilterChange() {
     const rowMonth = (row.getAttribute('data-month') || '').trim();
     const rowTingkat = (row.getAttribute('data-tingkat') || '').toLowerCase().trim();
     const rowSearch = (row.getAttribute('data-search') || '').toLowerCase().trim();
+    const jCount = currentTab === 'prestasi' ? Math.max(1, parseInt(row.getAttribute('data-juara-count') || '1', 10) || 1) : 1;
+    totalJuaraCount += jCount;
 
     const matchYear = (!selYear || rowYear === selYear);
     const matchMonth = (!selMonth || rowMonth === selMonth);
@@ -1087,6 +1088,7 @@ function onFilterChange() {
     if (matchYear && matchMonth && matchTingkat && matchSearch) {
       row.style.display = '';
       visibleCount++;
+      visibleJuaraCount += jCount;
       const numCell = row.querySelector('.row-number');
       if (numCell) numCell.textContent = rowNumber++;
     } else {
@@ -1095,12 +1097,14 @@ function onFilterChange() {
   });
 
   // Update Counter Badge
-  const countVisibleEl = document.getElementById('count-visible');
   const countBadgeEl = document.getElementById('stat-counter-badge');
   const labelKategori = currentTab === 'prestasi' ? 'Prestasi' : 'Berita';
-  if (countVisibleEl && countBadgeEl) {
-    countVisibleEl.textContent = visibleCount;
-    countBadgeEl.innerHTML = `Menampilkan <strong class="${currentTab === 'prestasi' ? 'text-amber-600' : 'text-emerald-700'}">${visibleCount}</strong> dari ${rows.length} ${labelKategori}`;
+  if (countBadgeEl) {
+    if (currentTab === 'prestasi' && (totalJuaraCount > rows.length || visibleJuaraCount !== visibleCount)) {
+      countBadgeEl.innerHTML = `Menampilkan <strong id="count-visible" class="text-amber-600">${visibleJuaraCount}</strong> prestasi (<span class="text-slate-700">${visibleCount} flyer</span>) dari ${totalJuaraCount} prestasi`;
+    } else {
+      countBadgeEl.innerHTML = `Menampilkan <strong id="count-visible" class="${currentTab === 'prestasi' ? 'text-amber-600' : 'text-emerald-700'}">${visibleCount}</strong> dari ${rows.length} ${labelKategori}`;
+    }
   }
 
   // Tampilkan pesan kosong jika 0

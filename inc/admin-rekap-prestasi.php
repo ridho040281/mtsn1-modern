@@ -205,28 +205,30 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
                 continue;
             }
 
-            $peraih = mtsn1_rekap_pres_get_peraih( $pid, $title );
-            $views  = function_exists( 'mtsn1_get_post_views' ) ? (int) mtsn1_get_post_views( $pid ) : 0;
-            $ts     = strtotime( $p->post_date );
+            $peraih      = mtsn1_rekap_pres_get_peraih( $pid, $title );
+            $views       = function_exists( 'mtsn1_get_post_views' ) ? (int) mtsn1_get_post_views( $pid ) : 0;
+            $juara_count = function_exists( 'mtsn1_get_prestasi_juara_count' ) ? mtsn1_get_prestasi_juara_count( $pid ) : 1;
+            $ts          = strtotime( $p->post_date );
 
             $rows[] = array(
-                'id'        => $pid,
-                'title'     => $title,
-                'permalink' => get_permalink( $pid ),
-                'edit_link' => get_edit_post_link( $pid ),
-                'date_raw'  => $p->post_date,
-                'date_fmt'  => sprintf( '%02d %s %04d', (int) date( 'd', $ts ), $months_id[ (int) date( 'n', $ts ) ], (int) date( 'Y', $ts ) ),
-                'year'      => (int) date( 'Y', $ts ),
-                'month'     => (int) date( 'n', $ts ),
-                'day'       => (int) date( 'j', $ts ),
-                'peraih'    => $peraih,
-                'tingkat'   => $tingkat,
-                'views'     => $views,
+                'id'          => $pid,
+                'title'       => $title,
+                'permalink'   => get_permalink( $pid ),
+                'edit_link'   => get_edit_post_link( $pid ),
+                'date_raw'    => $p->post_date,
+                'date_fmt'    => sprintf( '%02d %s %04d', (int) date( 'd', $ts ), $months_id[ (int) date( 'n', $ts ) ], (int) date( 'Y', $ts ) ),
+                'year'        => (int) date( 'Y', $ts ),
+                'month'       => (int) date( 'n', $ts ),
+                'day'         => (int) date( 'j', $ts ),
+                'peraih'      => $peraih,
+                'tingkat'     => $tingkat,
+                'views'       => $views,
+                'juara_count' => $juara_count,
             );
         }
     }
 
-    // Agregasi Tingkat Kejuaraan
+    // Agregasi Tingkat Kejuaraan (dihitung per capaian juara, bukan hanya per jumlah flyer)
     $tingkat_counts = array(
         'Internasional' => 0,
         'Nasional'      => 0,
@@ -235,13 +237,16 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
         'Kecamatan'     => 0,
     );
 
-    $total_prestasi = count( $rows );
+    $total_prestasi = 0;
+    $total_flyers   = count( $rows );
     $total_views    = 0;
 
     foreach ( $rows as $r ) {
-        $total_views += $r['views'];
+        $cnt             = max( 1, (int) ( $r['juara_count'] ?? 1 ) );
+        $total_prestasi += $cnt;
+        $total_views    += $r['views'];
         if ( isset( $tingkat_counts[ $r['tingkat'] ] ) ) {
-            $tingkat_counts[ $r['tingkat'] ]++;
+            $tingkat_counts[ $r['tingkat'] ] += $cnt;
         }
     }
 
@@ -287,10 +292,11 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
             $summary_table[ $m ] = $blank_bucket( $months_id[ $m ], $months_short[ $m ], $link );
         }
         foreach ( $rows as $r ) {
-            $m = $r['month'];
+            $m   = $r['month'];
+            $cnt = max( 1, (int) ( $r['juara_count'] ?? 1 ) );
             if ( isset( $summary_table[ $m ] ) ) {
-                $summary_table[ $m ]['total']++;
-                $summary_table[ $m ][ $r['tingkat'] ]++;
+                $summary_table[ $m ]['total'] += $cnt;
+                $summary_table[ $m ][ $r['tingkat'] ] += $cnt;
             }
         }
     } elseif ( 'bulanan' === $mode ) {
@@ -303,9 +309,10 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
             $summary_table[5] = $blank_bucket( 'Minggu 5 (Tgl 29–' . $days_in_month . ')', 'Mgg 5 (29-' . $days_in_month . ')' );
         }
         foreach ( $rows as $r ) {
-            $wk = min( count( $summary_table ), (int) ceil( $r['day'] / 7 ) );
-            $summary_table[ $wk ]['total']++;
-            $summary_table[ $wk ][ $r['tingkat'] ]++;
+            $wk  = min( count( $summary_table ), (int) ceil( $r['day'] / 7 ) );
+            $cnt = max( 1, (int) ( $r['juara_count'] ?? 1 ) );
+            $summary_table[ $wk ]['total'] += $cnt;
+            $summary_table[ $wk ][ $r['tingkat'] ] += $cnt;
         }
     } else {
         $years_asc = $available_years;
@@ -324,12 +331,13 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
             $summary_table[ $yr ] = $blank_bucket( 'Tahun ' . $yr, (string) $yr, $link );
         }
         foreach ( $rows as $r ) {
-            $yr = $r['year'];
+            $yr  = $r['year'];
+            $cnt = max( 1, (int) ( $r['juara_count'] ?? 1 ) );
             if ( ! isset( $summary_table[ $yr ] ) ) {
                 $summary_table[ $yr ] = $blank_bucket( 'Tahun ' . $yr, (string) $yr );
             }
-            $summary_table[ $yr ]['total']++;
-            $summary_table[ $yr ][ $r['tingkat'] ]++;
+            $summary_table[ $yr ]['total'] += $cnt;
+            $summary_table[ $yr ][ $r['tingkat'] ] += $cnt;
         }
         ksort( $summary_table );
     }
@@ -364,6 +372,7 @@ function mtsn1_rekap_prestasi_collect_data( $params = array() ) {
         'period_title'    => $period_title,
         'period_short'    => $period_short,
         'total_prestasi'      => $total_prestasi,
+        'total_flyers'        => $total_flyers,
         'total_internasional' => $total_internasional,
         'total_nasional'      => $total_nasional,
         'total_provinsi'      => $total_provinsi,
@@ -499,11 +508,15 @@ function mtsn1_handle_rekap_prestasi_export_excel() {
             <?php
             $no = 1;
             foreach ( $data['rows'] as $row ) :
+                $title_export = $row['title'];
+                if ( (int) ( $row['juara_count'] ?? 1 ) > 1 ) {
+                    $title_export .= ' [' . (int) $row['juara_count'] . ' Juara]';
+                }
             ?>
                 <tr>
                     <td class="ctr"><?php echo $no++; ?></td>
                     <td class="ctr"><?php echo esc_html( $row['date_fmt'] ); ?></td>
-                    <td colspan="3"><?php echo esc_html( $row['title'] ); ?></td>
+                    <td colspan="3"><?php echo esc_html( $title_export ); ?></td>
                     <td colspan="2"><?php echo esc_html( $row['peraih'] ); ?></td>
                     <td class="ctr"><?php echo esc_html( $row['tingkat'] ); ?></td>
                     <td><?php echo esc_url( $row['permalink'] ); ?></td>
@@ -1212,7 +1225,12 @@ function mtsn1_render_admin_rekap_prestasi_page() {
             <div class="mtsn1-kpi-card" style="--kpi-accent:#059669;">
                 <div class="mtsn1-kpi-label">Total Capaian Prestasi</div>
                 <div class="mtsn1-kpi-val"><?php echo esc_html( number_format_i18n( $data['total_prestasi'] ) ); ?></div>
-                <div class="mtsn1-kpi-sub">Periode <?php echo esc_html( $data['period_short'] ); ?></div>
+                <div class="mtsn1-kpi-sub">
+                    Periode <?php echo esc_html( $data['period_short'] ); ?>
+                    <?php if ( ! empty( $data['total_flyers'] ) && $data['total_prestasi'] > $data['total_flyers'] ) : ?>
+                        &bull; dari <?php echo esc_html( number_format_i18n( $data['total_flyers'] ) ); ?> flyer
+                    <?php endif; ?>
+                </div>
             </div>
             <div class="mtsn1-kpi-card" style="--kpi-accent:#7c3aed;">
                 <div class="mtsn1-kpi-label">Tingkat Internasional</div>
@@ -1366,7 +1384,7 @@ function mtsn1_render_admin_rekap_prestasi_page() {
             <div class="mtsn1-card-head">
                 <h2 class="mtsn1-card-title">
                     <span class="dot" style="background:#d97706;"></span>
-                    Daftar Rincian Prestasi &amp; Kejuaraan (<?php echo esc_html( number_format_i18n( $data['total_prestasi'] ) ); ?> Item)
+                    Daftar Rincian Prestasi &amp; Kejuaraan (<?php echo esc_html( number_format_i18n( $data['total_prestasi'] ) ); ?> Capaian<?php echo ( ! empty( $data['total_flyers'] ) && $data['total_prestasi'] > $data['total_flyers'] ) ? ' dari ' . esc_html( number_format_i18n( $data['total_flyers'] ) ) . ' Flyer' : ''; ?>)
                 </h2>
                 <div class="no-print" style="display:flex; align-items:center; gap:8px;">
                     <input type="text" id="mtsn1RpDetailSearch" placeholder="Cari cepat lomba / nama siswa..." style="height:32px; padding:0 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:12.5px; width:235px;">
@@ -1399,6 +1417,9 @@ function mtsn1_render_admin_rekap_prestasi_page() {
                                         <a href="<?php echo esc_url( $row['permalink'] ); ?>" target="_blank" style="color:#0f172a; text-decoration:none;">
                                             <?php echo esc_html( $row['title'] ); ?>
                                         </a>
+                                        <?php if ( (int) ( $row['juara_count'] ?? 1 ) > 1 ) : ?>
+                                            <span class="mtsn1-badge" style="margin-left:6px; background:#fef3c7; color:#78350f; border-color:#f59e0b;"><?php echo (int) $row['juara_count']; ?>× Juara</span>
+                                        <?php endif; ?>
                                     </td>
                                     <td style="font-size:12px; font-weight:600; color:#1e293b;"><?php echo esc_html( $row['peraih'] ); ?></td>
                                     <td style="text-align:center;">
